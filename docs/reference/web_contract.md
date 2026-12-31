@@ -221,7 +221,7 @@ strategies, deception levels) ever appears here.
 | `systems[].distance` | float | light-years, 1 decimal |
 | `systems[].spectral_type` | str \| null | e.g. `"M5.5V"`; drives the map colour |
 | `systems[].ra`, `.dec` | float \| null | J2000 degrees, for the 3D map |
-| `systems[].knowledge` | int | 0–100; 0 hides the description, 20 reveals a civilization (and lists an extinct one in `swan_song_targets`), 30 enables swan song recovery |
+| `systems[].knowledge` | int | 0–100; 0 hides the description, 20 reveals a civilization, lists an extinct one in `swan_song_targets` and enables swan song recovery |
 | `systems[].description` | str | what is known (empty while `knowledge` is 0), read in the observed frame: it describes the system as of `observed_year`, so a civilization that has already died on its own timeline is still described as alive until the light of that death arrives |
 | `systems[].round_trip_generations` | int | generations for a message and its reply |
 | `systems[].observed_year` | int | the year the light we are looking at left this system: `year - round(distance)`. Everything `description` says describes the system in *that* year, not now - show it as "observed as of {observed_year}". It can be at or below zero for a distant source (the WOW! source is 1,800 LY away), which the front-end writes as "{n} BC" on the astronomical convention (year 0 = 1 BC). `focus_research` states the same fact in its `message` |
