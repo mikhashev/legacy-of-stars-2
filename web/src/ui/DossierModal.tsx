@@ -85,8 +85,8 @@ export function DossierModal({ system, view, store }: { system: string; view: Vi
             </ul>
           </>
         )}
-        {s.next_response_gen !== null && (
-          <p class="dossier-meta">A reply is on its way; expected in Generation {s.next_response_gen}.</p>
+        {s.next_reply_window_gen !== null && (
+          <p class="dossier-meta">If anyone answers, the reply arrives around Generation {s.next_reply_window_gen}.</p>
         )}
         {threats.map((t) => (
           <p key={t.index} class="dossier-threat">

@@ -1,0 +1,18 @@
+# Proved rules and how they reach the code
+
+- [TimeSpec.lean](TimeSpec.lean) states the travel-time rules, proves that none of them beats
+  light, and prints the answer table. It needs only Lean itself, no Mathlib.
+- [time_table.csv](time_table.csv) is that table, generated. Each line holds until the next one.
+- [rules.json](rules.json) lists every rule with its engine function, its theorems and its test.
+
+`tests/test_time_spec.py` calls the real engine functions at every hundredth of a light-year from
+1 to 1,800 and compares them with the table. It also checks that everything `rules.json` names
+exists, and, where Lean is installed, that the table is what the specification prints today.
+
+After changing a rule: edit `TimeSpec.lean`, regenerate, run the tests.
+
+    lean --run spec/TimeSpec.lean > spec/time_table.csv
+    python -m unittest tests.test_time_spec
+
+The proofs are about the rules as written in Lean. That the engine follows them is shown by the
+comparison, not by a proof, and only for the four functions in the table.

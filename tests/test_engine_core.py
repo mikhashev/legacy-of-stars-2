@@ -16,6 +16,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src.game_interface import GameInterface  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 
@@ -156,6 +157,8 @@ class AttackTest(unittest.TestCase):
         with mock.patch(RANDOM, return_value=0.0), \
                 mock.patch.object(p.leakage_system, "determine_attack_type", return_value="laser_sail"):
             p.advance_generation()
+            self.assertEqual(p.pending_attack_warnings, [])   # the launch light is still on its way
+            see_launches(p)
             self.assertEqual(len(p.pending_attack_warnings), 1)
             warning = p.pending_attack_warnings[0]
             self.assertEqual(warning.attack_type, "laser_sail_probe")
@@ -171,15 +174,18 @@ class AttackTest(unittest.TestCase):
         with mock.patch(RANDOM, return_value=0.0), \
                 mock.patch.object(p.leakage_system, "determine_attack_type", return_value="fusion"):
             p.advance_generation()
+        see_launches(p)
         self.assertEqual(p.pending_attack_warnings[0].attack_type, "fusion_strike")
 
     def test_message_to_hostile_civ_schedules_attack(self):
         p, target = self._hostile_program()
+        sent, arrival = p.generation, p.attack_arrival_generation(target)
         p.send_message(target.name, "Hello")
+        see_launches(p)
         self.assertEqual(len(p.pending_attack_warnings), 1)
-        self.assertEqual(p.pending_attack_warnings[0].arrival_gen, p.attack_arrival_generation(target))
+        self.assertEqual(p.pending_attack_warnings[0].arrival_gen, arrival)
         # 10 LY: message out at c (10 years) + fleet back at 0.1c (100 years) = 110 years -> 5 generations
-        self.assertEqual(p.pending_attack_warnings[0].arrival_gen, p.generation + 5)
+        self.assertEqual(p.pending_attack_warnings[0].arrival_gen, sent + 5)
         self.assertNotIn("TODO", p.message)
 
     def test_fleets_never_arrive_before_two_generations(self):
@@ -190,8 +196,10 @@ class AttackTest(unittest.TestCase):
     def test_early_warning_network_adds_preparation_time(self):
         p, target = self._hostile_program()
         p.warning_time_bonus = 2
+        arrival = p.attack_arrival_generation(target)
         p.send_message(target.name, "Hello")
-        self.assertEqual(p.pending_attack_warnings[0].arrival_gen, p.attack_arrival_generation(target) + 2)
+        see_launches(p)
+        self.assertEqual(p.pending_attack_warnings[0].arrival_gen, arrival + 2)
 
 
 class StarSystemTest(unittest.TestCase):
@@ -310,6 +318,7 @@ class InterfaceTest(unittest.TestCase):
         target.true_strategy = "LA"
         target.civilization_stage = CivilizationStage.DIGITAL
         p.send_message(target.name, "Hello")
+        see_launches(p)
         ui = GameInterface(p)
         items = ui.build_menu()
         key = ui._current_keys["defend"]

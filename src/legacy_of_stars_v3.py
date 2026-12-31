@@ -113,6 +113,15 @@ def observed_change(before: Optional[CivState], after: Optional[CivState],
 MESSAGE_FATES = ("in_flight", "replied", "nobody", "died_in_flight", "silent")
 PUBLIC_MESSAGE_FATES = ("in_flight", "replied", "nobody", "unanswered")
 
+# Counters that move the moment a hidden decision is made. `view_state` leaves them out: a
+# "messages silent" that grows as the message is sent says there will be no reply.
+HIDDEN_STATS = frozenset({"messages_silent", "messages_died_in_flight", "passive_detections"})
+
+# What the warning adds about a fleet, by what set it off.
+MESSAGE_NOTE = " It left when our message reached them."
+TRAP_NOTE = " Their friendly transmission masked a launch signature behind it."
+LEAKAGE_NOTE = " They found us through our own electromagnetic leakage."
+
 
 def sent_message(text: str, generation: int, arrival_gen: int, expected_reply_year: int,
                  explanation_year: Optional[int] = None, fate: str = "in_flight") -> Dict[str, Any]:
@@ -757,7 +766,7 @@ class StarSystem:
         """Get the communication round trip time in generations (rounded up)"""
         years = self.distance * 2  # There and back
         generations = (years / 25)  # Each generation is ~25 years
-        return max(1, int(generations + 0.999))  # Round up to nearest generation
+        return max(1, math.ceil(generations))  # never before light could make the trip
 
     def one_way_generations(self) -> int:
         """Generations our signal needs to reach this system (half the round trip, rounded up)."""
@@ -994,10 +1003,9 @@ class ContactProgram:
         self.leakage_multiplier = 1.0  # 1.0 = full leakage, 0.0 = complete silence
         # Information attacks in flight: [system_name, arrival_generation]
         self.pending_info_attacks: List[List] = []
-        # Trap fleets hidden behind a friendly reply, not yet visible from Earth:
-        # {"system", "detect_gen", "arrival_gen", "source_stage"}. Hidden from the player until
-        # `detect_gen`, when the light of the launch arrives together with the bait.
-        self.pending_trap_attacks: List[Dict[str, Any]] = []
+        # Fleets under way whose launch light has not reached Earth: {"system", "detect_gen",
+        # "arrival_gen", "source_stage", "attack_type", "note"}. Hidden until `detect_gen`.
+        self.pending_launches: List[Dict[str, Any]] = []
         self.integration = IntegrationProgress()
         self.philosophical_events = PhilosophicalEvents()
         self.pending_philosophical_event = None  # event waiting for the player's choice
@@ -1120,7 +1128,7 @@ class ContactProgram:
             "active_doctrines": list(self.active_doctrines),
             "pending_attack_warnings": [warning.to_dict() for warning in self.pending_attack_warnings],
             "pending_info_attacks": [[name, arrival] for name, arrival in self.pending_info_attacks],
-            "pending_trap_attacks": [dict(entry) for entry in self.pending_trap_attacks],
+            "pending_launches": [dict(entry) for entry in self.pending_launches],
             "wow_signal": self.wow_signal.to_dict(),
             "swan_songs": self.swan_song_manager.to_dict(),
             "scanned_for_swan_song": sorted(self.scanned_for_swan_song),
@@ -1179,11 +1187,13 @@ class ContactProgram:
 
         program.pending_info_attacks = [[entry[0], int(entry[1])]
                                         for entry in data.get("pending_info_attacks", [])]
-        # A save written before traps were deferred has no key: its fleets are already warnings.
-        program.pending_trap_attacks = [
+        # A save written before launches were deferred has no key: its fleets are already warnings.
+        # `pending_trap_attacks` is the first version of the queue, when only baited traps used it.
+        program.pending_launches = [
             {"system": entry["system"], "detect_gen": int(entry["detect_gen"]),
-             "arrival_gen": int(entry["arrival_gen"]), "source_stage": entry.get("source_stage")}
-            for entry in data.get("pending_trap_attacks", [])
+             "arrival_gen": int(entry["arrival_gen"]), "source_stage": entry.get("source_stage"),
+             "attack_type": entry.get("attack_type", "fleet"), "note": entry.get("note", TRAP_NOTE)}
+            for entry in data.get("pending_launches", data.get("pending_trap_attacks", []))
             if entry.get("system") in program.star_systems]
 
         program.wow_signal = WOWSignalEvent.from_dict(data.get("wow_signal", {}), program)
@@ -1881,6 +1891,23 @@ class ContactProgram:
                       system=system.name, arrival_gen=arrival, eta=eta, attack_type=attack_type)
         return warning
 
+    def _launch_fleet(self, system, arrival_gen: int, detect_gen: int, attack_type: str = "fleet",
+                      note: str = "", source_stage: Optional[str] = None) -> None:
+        """A fleet sets out. Nobody on Earth knows until the light of the launch gets here.
+
+        `detect_gen` is when that light arrives; `_reveal_launches` turns the entry into a
+        warning then. The system is marked now so that it does not launch twice. Rounding to
+        whole generations can put the nearest stars' probes in the same generation as their own
+        launch light, so the strike is held to at least one generation after it.
+        """
+        system.has_detected_earth = True
+        self.pending_launches.append({
+            "system": system.name, "detect_gen": detect_gen,
+            "arrival_gen": max(arrival_gen, detect_gen + 1), "source_stage": source_stage,
+            "attack_type": attack_type, "note": note})
+        logging.critical(f"LAUNCH (not yet visible): {system.name} ({attack_type}) - seen Gen {detect_gen}, "
+                         f"arrives Gen {max(arrival_gen, detect_gen + 1)}")
+
     def process_information_attack(self, system_name: str):
         """An information-warfare attack (instant, delivered by signal)."""
         attack_type = random.choice(["corrupted_technology", "societal_manipulation", "false_hope_signal", "philosophical_weapon"])
@@ -2191,24 +2218,23 @@ or seek the answer to the ultimate question.
                     self.add_fermi_evidence("cooperation_evidence", amount,
                                             f"{'first' if first else 'second'} response from {name}")
                 logging.info(f"Response received from {name} (reply #{replies})")
-        self._activate_due_trap_attacks()
+        self._reveal_launches()
 
-    def _activate_due_trap_attacks(self) -> None:
-        """Trap fleets whose launch light reaches Earth by now become visible threats.
+    def _reveal_launches(self) -> None:
+        """Fleets whose launch light reaches Earth by now become visible threats.
 
-        The launch happened when our message was read, so its light travels with the friendly
-        reply: before that reply arrives nothing on Earth can know there is a fleet at all.
+        A fleet answering our message leaves when the message is read, so its light travels
+        with the reply: before then nothing on Earth can know there is a fleet at all.
         """
-        for entry in list(self.pending_trap_attacks):
+        for entry in list(self.pending_launches):
             if entry["detect_gen"] > self.generation:
                 continue
-            self.pending_trap_attacks.remove(entry)
+            self.pending_launches.remove(entry)
             source = self.star_systems.get(entry["system"])
             if source is None:
                 continue
-            self._schedule_attack(source, int(entry["arrival_gen"]), "fleet",
-                                  note=" Their friendly transmission masked a launch signature behind it.",
-                                  announce=True, source_stage=entry.get("source_stage"))
+            self._schedule_attack(source, int(entry["arrival_gen"]), entry["attack_type"],
+                                  note=entry["note"], source_stage=entry.get("source_stage"))
 
     def _mark_message_replied(self, system) -> None:
         """A reply just landed: close the oldest message on this system that was still open."""
@@ -2245,22 +2271,21 @@ or seek the answer to the ultimate question.
             self.stats["passive_detections"] += 1
             logging.critical(f"PASSIVE DETECTION: {system_name} ({now.strategy}) detected Earth via leakage")
             attack_type = self.leakage_system.determine_attack_type(system, system.distance)
-            leak_note = " They found us through our own electromagnetic leakage."
             launch_stage = now.stage.name if now.stage else None
             # The front check above means our leakage has already reached them; what remains is
-            # the one-way trip of whatever they send back.
+            # the one-way trip of whatever they send back - and of the light of its launch.
+            launch_light = self.generation + max(1, math.ceil(system.distance / 25))
             if attack_type == "information":
-                arrival = self.generation + max(1, math.ceil(system.distance / 25))
-                self.pending_info_attacks.append([system_name, arrival])
-                logging.info(f"LEAKAGE INFO ATTACK IN FLIGHT: {system_name} -> arrival Gen {arrival}")
+                self.pending_info_attacks.append([system_name, launch_light])
+                logging.info(f"LEAKAGE INFO ATTACK IN FLIGHT: {system_name} -> arrival Gen {launch_light}")
             elif attack_type == "laser_sail":
                 travel = self.leakage_system.calculate_travel_time(system.distance, "laser_sail")
-                self._schedule_attack(system, self.generation + travel, "laser_sail_probe", note=leak_note,
-                                      source_stage=launch_stage)
+                self._launch_fleet(system, self.generation + travel, launch_light, "laser_sail_probe",
+                                   note=LEAKAGE_NOTE, source_stage=launch_stage)
             else:
                 travel = self.leakage_system.calculate_travel_time(system.distance, "fusion")
-                self._schedule_attack(system, self.generation + travel, "fusion_strike", note=leak_note,
-                                      source_stage=launch_stage)
+                self._launch_fleet(system, self.generation + travel, launch_light, "fusion_strike",
+                                   note=LEAKAGE_NOTE, source_stage=launch_stage)
 
     def _deliver_pending_info_attacks(self) -> None:
         """Information attacks in flight land when their signal finally reaches Earth."""
@@ -2545,7 +2570,7 @@ You have answered one of humanity's greatest questions.
                                    "fate": public_message_fate(m, year)}
                                   for m in s.normalize_messages(s.messages_sent)],
                 "responses": list(s.received_messages),
-                "next_response_gen": min((a for _, a in s.pending_responses), default=None),
+                "next_reply_window_gen": self._next_reply_window(s),
                 "contacted": bool(s.received_messages),
                 "is_seeded": s.is_seeded,
             })
@@ -2626,12 +2651,25 @@ You have answered one of humanity's greatest questions.
             "wow": {"decided": self.wow_signal.decided, "replied": self.wow_signal.wow_replied,
                     "outcome": self.wow_signal.outcome},
             "achievements": list(self.achievements),
-            "stats": dict(self.stats),
+            "stats": {k: v for k, v in self.stats.items() if k not in HIDDEN_STATS},
             "generation_log": [dict(entry) for entry in self.generation_log],
             "actions": [{"id": a.id, "label": a.label, "cost": a.cost, "needs": list(a.needs)} for a in self.available_actions()],
             "game_over": self.game_over,
             "game_over_reason": self.game_over_reason,
         }
+
+    def _next_reply_window(self, system) -> Optional[int]:
+        """The next generation in which an answer to one of our messages could arrive, or None.
+
+        Worked out from what we sent and how far away it went, never from whether an answer is
+        coming: every message opens the same window, and most of them close empty.
+        """
+        if system.is_wow_source and self.wow_signal.outcome is None:
+            return None     # its window is the scripted one, already announced on sending
+        round_trip = system.get_round_trip_time()
+        windows = [m["generation"] + round_trip for m in system.normalize_messages(system.messages_sent)
+                   if public_message_fate(m, self.current_year) == "in_flight"]
+        return min((g for g in windows if g > self.generation), default=None)
 
     def genesis_targets(self) -> List[str]:
         """Systems an ark may be launched at: studied to 20 % knowledge, sterile, habitable,
@@ -2919,11 +2957,8 @@ You have answered one of humanity's greatest questions.
         # A hostile civilization that has already launched against us does not launch again per message
         if them.strategy in ("LA", "LBA") and system.has_detected_earth:
             settle("silent")
-            if any(t["system"] == system.name for t in self.pending_trap_attacks):
-                # The trap has not sprung yet: a different wording would give it away
-                self.message = self._await_reply_message(system_name, round_trip_time)
-            else:
-                self.message = f"Message sent to {system_name}. No response detected."
+            # Its fleet may still be unseen: a different wording would give it away
+            self.message = self._await_reply_message(system_name, round_trip_time)
             logging.info(f"{them.strategy}: {system_name} already committed to attack - no new fleet")
             return
 
@@ -2939,24 +2974,10 @@ You have answered one of humanity's greatest questions.
         # LA Strategy
         elif them.strategy == "LA":
             settle("silent")
-            # Deep-space monitoring picks up the launch signature of a hostile response
-            warning = self._schedule_attack(system, self.attack_arrival_generation(system), "fleet",
-                                            announce=False, source_stage=launch_stage)
-            eta = warning.get_etas_remaining(self.generation)
-            self.message = f"""⚠️⚠️⚠️ HOSTILE FLEET DETECTED ⚠️⚠️⚠️
-
-Aggressive response from {system_name}!
-Our message triggered a hostile reaction.
-
-Our signal crossed {system.distance:.1f} light-years at light speed; their fleet, limited to a tenth
-of that speed, needs far longer. Fleet ETA: Generation {warning.arrival_gen} (Year {self.start_year + (warning.arrival_gen - 1) * 25}).
-Time to prepare: {eta} generations.
-
-Use Defensive Actions in the menu to prepare.
-"""
-
-            logging.critical(f"HOSTILE FLEET DETECTED: {system_name}")
-            logging.warning(f"Attack ETA: Gen {self.generation + round_trip_time} ({round_trip_time} gens to prepare)")
+            # They read us one light-time from now; the light of their launch needs another
+            self._launch_fleet(system, self.attack_arrival_generation(system),
+                               self.generation + round_trip_time, note=MESSAGE_NOTE, source_stage=launch_stage)
+            self.message = self._await_reply_message(system_name, round_trip_time)
             return
 
         # LBA Strategy
@@ -2965,13 +2986,10 @@ Use Defensive Actions in the menu to prepare.
                 arrival_generation = self.generation + round_trip_time
 
                 # The fleet follows the friendly reply; slower than light, it arrives later
-                attack_gen = max(arrival_generation + 1, self.attack_arrival_generation(system))
+                attack_gen = self.attack_arrival_generation(system)
                 # The launch is as far away as the reply: Earth sees both in the same generation.
-                # Marked now so that further messages do not stack fleets.
-                system.has_detected_earth = True
-                self.pending_trap_attacks.append({
-                    "system": system.name, "detect_gen": arrival_generation,
-                    "arrival_gen": attack_gen, "source_stage": launch_stage})
+                self._launch_fleet(system, attack_gen, arrival_generation, note=TRAP_NOTE,
+                                   source_stage=launch_stage)
 
                 response_text = self._compose_alien_reply(system, "LBA", message_content, them)
                 system.pending_responses.append((response_text, arrival_generation))
@@ -2981,11 +2999,9 @@ Use Defensive Actions in the menu to prepare.
             else:
                 # Low deception LBA - silent attack, no bait
                 settle("silent")
-                self._schedule_attack(system, self.attack_arrival_generation(system), "fleet",
-                                      announce=False, source_stage=launch_stage)
-
+                self._launch_fleet(system, self.attack_arrival_generation(system),
+                                   self.generation + round_trip_time, note=MESSAGE_NOTE, source_stage=launch_stage)
                 self.message = self._await_reply_message(system_name, round_trip_time)
-                logging.critical(f"HOSTILE FLEET DETECTED (LBA low deception): {system_name}")
             return
 
         # LR Strategy

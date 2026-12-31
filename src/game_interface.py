@@ -274,8 +274,8 @@ class GameInterface:
                 latest = s["responses"][-1]
                 excerpt = latest if len(latest) <= 90 else latest[:87] + "..."
                 print(f"   Replies: {len(s['responses'])}  > \"{excerpt}\"")
-            if s["next_response_gen"] is not None:
-                print(f"   Next reply expected: Generation {s['next_response_gen']}")
+            if s["next_reply_window_gen"] is not None:
+                print(f"   If anyone answers: Generation {s['next_reply_window_gen']}")
         print()
 
     def print_intro(self) -> None:
@@ -488,8 +488,8 @@ class GameInterface:
             print(f"\nReplies received ({len(s['responses'])}):")
             for i, text in enumerate(s["responses"], 1):
                 print(f"  {i}. \"{text}\"")
-        if s["next_response_gen"] is not None:
-            print(f"\nA reply is on its way; expected in Generation {s['next_response_gen']}.")
+        if s["next_reply_window_gen"] is not None:
+            print(f"\nIf anyone answers, the reply arrives around Generation {s['next_reply_window_gen']}.")
         threats = [t for t in state["threats"] if t["source"] == s["name"]]
         for threat in threats:
             print(f"\n⚠️ {threat['type_label']} inbound: ETA {threat['eta']} generation(s), "

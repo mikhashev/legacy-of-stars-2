@@ -20,6 +20,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 from src import save_manager  # noqa: E402
 from src.game_interface import GameInterface, start_menu  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 
@@ -44,7 +45,8 @@ def busy_program(seed=21) -> ContactProgram:
     p.action_points = 5
     p.send_message(friend.name, "Hello friend")
     friend.pending_responses.append(("We hear you", p.generation + 1))
-    p.send_message(foe.name, "Hello foe")           # schedules an attack
+    p.send_message(foe.name, "Hello foe")           # provokes an attack
+    see_launches(p)
     p.defend_evacuate(0)
     p.focus_research(systems[2].name)
     p.generation = 10

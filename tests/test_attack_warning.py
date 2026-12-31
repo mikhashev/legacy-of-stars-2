@@ -14,6 +14,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src.attack_warning import ATTACK_TYPE_LABELS, AttackWarning  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 
@@ -36,18 +37,23 @@ class AttackWarningTest(unittest.TestCase):
         self.p.max_action_points = 3
 
     def test_message_creates_warning_with_preparation_time(self):
+        arrival = self.p.attack_arrival_generation(self.hostile)
         self.p.send_message(self.hostile.name, "Hello!")
+        self.assertEqual(self.p.pending_attack_warnings, [])
+        self.assertNotIn("HOSTILE", self.p.message)
+        see_launches(self.p)
         self.assertEqual(len(self.p.pending_attack_warnings), 1)
         warning = self.p.pending_attack_warnings[0]
         self.assertIs(warning.source, self.hostile)
-        self.assertEqual(warning.arrival_gen, self.p.attack_arrival_generation(self.hostile))
+        self.assertEqual(warning.arrival_gen, arrival)
         self.assertGreaterEqual(warning.get_etas_remaining(self.p.generation), 2)
         self.assertEqual(warning.type_label, ATTACK_TYPE_LABELS["fleet"])
-        self.assertIn("HOSTILE FLEET DETECTED", self.p.message)
+        self.assertTrue(any("HOSTILE LAUNCH DETECTED" in e.text for e in self.p.drain_events()))
         self.assertIn("defend", [a.id for a in self.p.available_actions()])
 
     def test_emergency_defense_requires_all_ap_and_halves_damage(self):
         self.p.send_message(self.hostile.name, "Hello!")  # 1 AP spent
+        see_launches(self.p)
         self.p.defend_emergency(0)
         self.assertIn("requires ALL action points", self.p.message)
         self.p.calculate_ap()
@@ -63,6 +69,7 @@ class AttackWarningTest(unittest.TestCase):
 
     def test_evacuation_costs_one_action_point_and_stacks(self):
         self.p.send_message(self.hostile.name, "Hello!")
+        see_launches(self.p)
         ap = self.p.action_points
         self.p.defend_evacuate(0)
         warning = self.p.pending_attack_warnings[0]
@@ -75,6 +82,7 @@ class AttackWarningTest(unittest.TestCase):
 
     def test_attack_resolves_on_arrival_and_warning_is_removed(self):
         self.p.send_message(self.hostile.name, "Hello!")
+        see_launches(self.p)
         warning = self.p.pending_attack_warnings[0]
         self.p.calculate_ap()
         self.p.defend_evacuate(0)
@@ -96,6 +104,7 @@ class AttackWarningTest(unittest.TestCase):
         self.hostile.true_strategy = "LBA"
         self.hostile.deception_level = 0.3
         self.p.send_message(self.hostile.name, "Peace!")
+        see_launches(self.p)
         self.assertEqual(len(self.p.pending_attack_warnings), 1)
         self.p.calculate_ap()
         with mock.patch(RANDOM, return_value=0.0):
@@ -107,6 +116,7 @@ class AttackWarningTest(unittest.TestCase):
 
     def test_diplomacy_never_works_on_a_pure_aggressor(self):
         self.p.send_message(self.hostile.name, "Peace!")
+        see_launches(self.p)
         self.p.calculate_ap()
         with mock.patch(RANDOM, return_value=0.0):
             self.p.defend_diplomacy(0)

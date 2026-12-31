@@ -141,7 +141,10 @@ test("scene time animates a message sphere from Earth to Proxima Centauri", asyn
   const inFlight = await page.evaluate(() =>
     window.__losMap!.messageLines().filter((l) => l.system === "Proxima Centauri"),
   );
-  expect(inFlight.length).toBe(1);
+  // Our signal, and the window in which an answer could come back: every message gets both.
+  expect(inFlight.length).toBe(2);
+  expect(inFlight[1]!.kind).toBe("reply");
+  expect(inFlight[1]!.label).toBe("possible reply · arrives Gen 2");
   expect(inFlight[0]!.kind).toBe("outgoing");
   expect(inFlight[0]!.launchGen).toBe(1);
   expect(inFlight[0]!.arrivalGen).toBe(2);
@@ -152,7 +155,7 @@ test("scene time animates a message sphere from Earth to Proxima Centauri", asyn
   // No ring yet - the light has not got there, and the ring means it has.
   expect(await page.evaluate(() => window.__losMap!.messageRings())).not.toContain("Proxima Centauri");
   // The label is really on the page, not just in the scene graph.
-  await expect(page.locator('.message-label[data-system="Proxima Centauri"]')).toHaveText(
+  await expect(page.locator('.message-label[data-kind="outgoing"][data-system="Proxima Centauri"]')).toHaveText(
     "message · arrives Gen 2",
   );
   await page.screenshot({ path: "test-results/message-inflight.png", fullPage: true });
@@ -233,7 +236,7 @@ test("scene time animates a message sphere from Earth to Proxima Centauri", asyn
   expect(arrived.lines.filter((l) => l.visible)).toEqual([]);
   expect(arrived.rings).toContain("Proxima Centauri");
   // The CSS2D layer keeps the element around and hides it once its pulse stops being drawn.
-  await expect(page.locator('.message-label[data-system="Proxima Centauri"]')).toBeHidden();
+  await expect(page.locator('.message-label[data-kind="outgoing"][data-system="Proxima Centauri"]')).toBeHidden();
   await dismissBlockingUi(page);
   await page.screenshot({ path: "test-results/message-arrived.png", fullPage: true });
 

@@ -23,6 +23,7 @@ from src.civ_timeline import (  # noqa: E402
 from src.legacy_of_stars_v3 import (  # noqa: E402
     START_YEAR, ContactProgram, StarSystem, public_message_fate)
 from src.wow_signal_event import WOW_SOURCE_NAME, create_wow_source_system  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 DISTANCE = 20.0
@@ -179,15 +180,15 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
         self.assertEqual(program.view_state()["threats"], [])
         self.assertNotIn("defend", [a.id for a in program.available_actions()])
         self.assertEqual(program.fermi_evidence["dark_forest_evidence"], 0)
-        self.assertEqual(len(program.pending_trap_attacks), 1)
+        self.assertEqual(len(program.pending_launches), 1)
 
         # A second message does not raise a second fleet.
         program.send_message(system.name, "Hello again")
         self.assertIn("If anyone answers", program.message)
-        self.assertEqual(len(program.pending_trap_attacks), 1)
+        self.assertEqual(len(program.pending_launches), 1)
 
         restored = ContactProgram.from_dict(program.to_dict(), offline=True)
-        self.assertEqual(restored.pending_trap_attacks, program.pending_trap_attacks)
+        self.assertEqual(restored.pending_launches, program.pending_launches)
 
         for game in (program, restored):
             source = game.star_systems[system.name]
@@ -200,7 +201,7 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
             game.generation = arrival_generation
             game._deliver_responses()
             self.assertEqual(len(source.received_messages), 1)
-            self.assertEqual(game.pending_trap_attacks, [])
+            self.assertEqual(game.pending_launches, [])
             self.assertEqual(len(game.pending_attack_warnings), 1)
             warning = game.pending_attack_warnings[0]
             self.assertIs(warning.source, source)
@@ -229,14 +230,26 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
     def test_a_save_without_deferred_traps_still_loads(self):
         program = make_program(make_system(), generation=4)
         data = program.to_dict()
-        del data["pending_trap_attacks"]
-        self.assertEqual(ContactProgram.from_dict(data, offline=True).pending_trap_attacks, [])
+        del data["pending_launches"]
+        self.assertEqual(ContactProgram.from_dict(data, offline=True).pending_launches, [])
+
+    def test_a_trap_saved_by_the_first_version_of_the_queue_still_springs(self):
+        program = make_program(make_system(), generation=4)
+        data = program.to_dict()
+        del data["pending_launches"]
+        data["pending_trap_attacks"] = [
+            {"system": "Tau Ceti", "detect_gen": 6, "arrival_gen": 13, "source_stage": "DIGITAL"}]
+        restored = ContactProgram.from_dict(data, offline=True)
+        see_launches(restored)
+        self.assertEqual(restored.pending_attack_warnings[0].attack_type, "fleet")
+        self.assertEqual(restored.pending_attack_warnings[0].arrival_gen, 13)
 
     def test_a_fleet_is_as_advanced_as_its_builders_were_at_launch(self):
         system = make_system(strategy="LA", stage=CivilizationStage.DIGITAL,
                              events=[CivEvent(2200, "stage", "INTERSTELLAR")])
         program = make_program(system, generation=4)
         program.send_message(system.name, "Hello")
+        see_launches(program)
         warning = program.pending_attack_warnings[0]
         self.assertEqual(warning.source_stage_name, "DIGITAL")
         # By the time the fleet lands its builders are interstellar; the fleet is not.
@@ -255,6 +268,7 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
         system = make_system(strategy="LA")
         program = make_program(system, generation=4)
         program.send_message(system.name, "Hello")
+        see_launches(program)
         restored = ContactProgram.from_dict(program.to_dict(), offline=True)
         self.assertEqual(restored.pending_attack_warnings[0].source_stage_name, "DIGITAL")
 
@@ -373,6 +387,7 @@ class PresentFrameTest(unittest.TestCase):
         system = make_system("Ross 128", 10.0, strategy="LA")
         program = make_program(system, generation=4)
         self.assertTrue(self._leakage(program, system))
+        see_launches(program)
         self.assertEqual(program.pending_attack_warnings[0].source_stage_name, "DIGITAL")
 
     def test_a_hostile_civilization_already_dead_today_does_not(self):

@@ -100,7 +100,7 @@ export function messageFade(sentGen: number, distanceLy: number, t: number): num
 }
 
 /**
- * The generation a reply left the star: `next_response_gen` is when it *lands* on Earth, and
+ * The generation a reply left the star: `next_reply_window_gen` is when it would *land* on Earth, and
  * it flew at light speed, so it started `distance / 25` generations earlier. The engine only
  * ever states the arrival, which is why this is derived here and not read off the state.
  */
@@ -140,7 +140,7 @@ export function messageProgress(sentGen: number, distanceLy: number, t: number):
 
 /**
  * The same fraction for an inbound reply, measured from the star towards Earth. The engine
- * only states when the reply *lands* (`next_response_gen`), so the launch is walked back
+ * only states when the reply *lands* (`next_reply_window_gen`), so the launch is walked back
  * through `replyLaunchGen` exactly as the reply sphere does.
  */
 export function replyProgress(nextResponseGen: number, distanceLy: number, t: number): number {

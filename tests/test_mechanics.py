@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src.legacy_of_stars_v3 import CivilizationStage, CONTACT_VICTORY_GOAL, ContactProgram  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 GENESIS_RANDOM = "src.genesis_project.random.random"
@@ -123,9 +124,10 @@ class ResponseEvidenceTest(unittest.TestCase):
         p.send_message(hostile.name, "Hello")
         p.send_message(hostile.name, "Hello again")
         p.send_message(hostile.name, "Anyone there?")
+        self.assertIn("If anyone answers", p.message)
+        see_launches(p)
         self.assertEqual(len(p.pending_attack_warnings), 1)
         self.assertEqual(p.fermi_evidence["dark_forest_evidence"], 1)
-        self.assertIn("No response detected", p.message)
 
     def test_contact_victory_after_goal_responders(self):
         p = make_program(seed=2)
@@ -438,6 +440,7 @@ class ViewStateTest(unittest.TestCase):
         quiet_galaxy(p)
         source = make_living(next(iter(p.star_systems.values())), "LA")
         p.send_message(source.name, "Hi")
+        see_launches(p)
         p.pending_philosophical_event = p.philosophical_events.events["expansion_instinct"]
         state = p.view_state()
         self.assertEqual(len(state["threats"]), 1)

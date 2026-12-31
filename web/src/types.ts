@@ -253,7 +253,8 @@ export interface StarSystem {
   observations: Observation[];
   messages_sent: SentMessage[];
   responses: string[];
-  next_response_gen: number | null;
+  /** The next generation an answer *could* arrive: from our messages, not from a known reply. */
+  next_reply_window_gen: number | null;
   contacted: boolean;
   is_seeded: boolean;
 }

@@ -359,15 +359,15 @@ export class SceneEffects {
         );
       }
 
-      // A reply is in flight whenever the engine has named the generation it lands in.
-      if (system.next_response_gen !== null) {
-        const key = `in|${system.name}|${system.next_response_gen}`;
+      // Where a reply would be if one is coming. Drawn for every message: nobody knows yet.
+      if (system.next_reply_window_gen !== null) {
+        const key = `in|${system.name}|${system.next_reply_window_gen}`;
         seen.add(key);
         budget -= 1;
         if (!this.spheres.has(key)) {
           this.spheres.set(
             key,
-            this.createSphere(key, system.name, "reply", system.next_response_gen, system.distance, INCOMING_COLOR),
+            this.createSphere(key, system.name, "reply", system.next_reply_window_gen, system.distance, INCOMING_COLOR),
           );
         }
       }
@@ -407,8 +407,8 @@ export class SceneEffects {
   }
 
   /**
-   * The routes: one per transmission still in flight, and one per reply the engine has named
-   * an arrival generation for. A message that has landed keeps no line - the star wears a
+   * The routes: one per transmission still in flight, and one per window
+   * in which a reply could arrive. A message that has landed keeps no line - the star wears a
    * cyan ring from then on (`StarMap.applyEntry`), which is the "we have spoken to them" mark.
    */
   private syncMessageLines(state: EffectsState): void {
@@ -435,16 +435,16 @@ export class SceneEffects {
         );
       }
 
-      if (system.next_response_gen !== null && budget > 0) {
-        const key = `line-in|${system.name}|${system.next_response_gen}`;
+      if (system.next_reply_window_gen !== null && budget > 0) {
+        const key = `line-in|${system.name}|${system.next_reply_window_gen}`;
         seen.add(key);
         budget -= 1;
         if (!this.messageLines.has(key)) {
           this.messageLines.set(
             key,
             this.createMessageLine(key, system.name, "reply",
-                                   replyLaunchGen(system.next_response_gen, system.distance),
-                                   system.next_response_gen, system.distance),
+                                   replyLaunchGen(system.next_reply_window_gen, system.distance),
+                                   system.next_reply_window_gen, system.distance),
           );
         }
       }
@@ -479,7 +479,7 @@ export class SceneEffects {
     labelEl.className = "message-label";
     labelEl.dataset["kind"] = kind;
     labelEl.dataset["system"] = system;
-    labelEl.textContent = `${kind === "outgoing" ? "message" : "reply"} · arrives Gen ${arrivalGen}`;
+    labelEl.textContent = `${kind === "outgoing" ? "message" : "possible reply"} · arrives Gen ${arrivalGen}`;
     const label = new CSS2DObject(labelEl);
     // Beside the pulse, not under it: a message that has just left Earth has its pulse *on*
     // Earth, and a label hanging below would lie across the very route it is describing.

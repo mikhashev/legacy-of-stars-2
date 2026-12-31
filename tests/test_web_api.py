@@ -20,6 +20,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 from src import save_manager  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
 from src.web_api import GameSession, action_ids  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 PLAIN_TYPES = (dict, list, str, int, float, bool, type(None))
 
@@ -63,6 +64,7 @@ def hostile_system(program):
     system.has_detected_earth = False
     program.action_points = program.max_action_points = 4
     program.send_message(system.name, "Hello")
+    see_launches(program)
     program.message = ""
     return system
 

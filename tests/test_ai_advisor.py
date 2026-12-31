@@ -14,6 +14,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src.ai_strategic_advisor import AIStrategicAdvisor  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, CONTACT_VICTORY_GOAL, ContactProgram  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 
@@ -71,6 +72,7 @@ class BriefingContentTest(unittest.TestCase):
         silent.messages_sent.append(("Anyone?", 1))
         p.action_points = 3
         p.send_message(hostile.name, "Hello")
+        see_launches(p)
         p.public_support = 25
         return p, friend, silent, hostile
 
