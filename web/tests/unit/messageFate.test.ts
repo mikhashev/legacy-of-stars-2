@@ -57,15 +57,20 @@ describe("inFlightHint", () => {
   });
 
   it("states the receipt year and how much more history the reply will carry", () => {
-    // expected_reply_year = send + 2d; receipt = expected - d.
+    // expected_reply_year = send + 2d; receipt = expected - d; n = receipt - observed.
     const text = inFlightHint({ fate: "in_flight", expected_reply_year: 2077 }, 25, 2002);
-    expect(text).toBe("our message reaches them in 2052; they will have 75 more years of history than we have seen");
+    expect(text).toBe("our message reaches them in 2052; they will have 50 more years of history than we have seen");
   });
 
   it("singular 'year' for exactly one", () => {
-    const text = inFlightHint({ fate: "in_flight", expected_reply_year: 2003 }, 1, 2002);
+    const text = inFlightHint({ fate: "in_flight", expected_reply_year: 2004 }, 1, 2002);
     expect(text).toContain("1 more year of history");
     expect(text).not.toContain("1 more years");
+  });
+
+  it("no more history when the message lands in the year we are already observing", () => {
+    const text = inFlightHint({ fate: "in_flight", expected_reply_year: 2027 }, 25, 2002);
+    expect(text).toContain("reaches them in 2002; they will have 0 more years of history");
   });
 });
 

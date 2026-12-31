@@ -77,9 +77,10 @@ export function lastChangeObservation(observations: readonly Observation[]): Obs
  * "our message reaches them in {receipt_year}; they will have {n} more years of history than
  * we have seen" - the dossier line for an in-flight message (docs/plans/civilization_timelines_plan.md
  * §8). `receipt_year` is when our signal lands (`expected_reply_year - distance`, half the
- * round trip already stored); `n = expected_reply_year - observed_year` is how many years past
- * what we last saw of them the reply, if any, will be speaking from. `null` for anything but an
- * in-flight message - a resolved one has nothing left to count down.
+ * round trip already stored); `n = receipt_year - observed_year` is how many years past what we
+ * last saw of them they will be when they read it - and answer, if they do: the way back adds
+ * nothing to the history a reply speaks from. `null` for anything but an in-flight message - a
+ * resolved one has nothing left to count down.
  */
 export function inFlightHint(
   message: Pick<SentMessage, "fate" | "expected_reply_year">,
@@ -88,7 +89,7 @@ export function inFlightHint(
 ): string | null {
   if (message.fate !== "in_flight" || message.expected_reply_year === undefined) return null;
   const receiptYear = message.expected_reply_year - Math.round(distanceLy);
-  const n = Math.max(0, Math.round(message.expected_reply_year - observedYear));
+  const n = Math.max(0, Math.round(receiptYear - observedYear));
   return `our message reaches them in ${formatYear(receiptYear)}; they will have ${n} more year${
     n === 1 ? "" : "s"
   } of history than we have seen`;
