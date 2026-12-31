@@ -1752,7 +1752,7 @@ class ContactProgram:
         
         elif tech.special == "dark_forest_protocol":
             self.leakage_multiplier = 0.0
-            self.public_support -= 50
+            self.public_support = max(0, self.public_support - 50)
             logging.info(f"DARK FOREST PROTOCOL ACTIVATED: {tech.name}")
             self.message += f"\n🌑 Dark Forest Protocol: Complete electromagnetic silence (-50% public support)"
         
