@@ -7,6 +7,7 @@ already dead in the year our message arrives. Nothing the player is told at send
 that away; the sky says it later, in its own year, when the light of the death gets here.
 """
 import os
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -21,7 +22,7 @@ from src.civ_timeline import (  # noqa: E402
     TIMELINE_HORIZON_YEARS, CivEvent, CivilizationStage, CivState, CivTimeline)
 from src.legacy_of_stars_v3 import (  # noqa: E402
     START_YEAR, ContactProgram, StarSystem, public_message_fate)
-from src.wow_signal_event import WOW_SOURCE_NAME  # noqa: E402
+from src.wow_signal_event import WOW_SOURCE_NAME, create_wow_source_system  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 DISTANCE = 20.0
@@ -506,6 +507,60 @@ class WowReceiptFrameTest(unittest.TestCase):
             self.assertLessEqual(max((e.year for e in source.timeline.events), default=0),
                                  START_YEAR + TIMELINE_HORIZON_YEARS)
             self.assertIsInstance(source.timeline_state(self.EVALUATION_YEAR).alive, bool)
+
+
+    def _assert_sent_the_burst(self, source, label):
+        # The light of 1977 left the source in 177: somebody has to have been there to send it.
+        state = source.observed(START_YEAR)
+        self.assertEqual(state, source.timeline_state(177), label)
+        self.assertTrue(state.alive, label)
+        self.assertGreaterEqual(state.stage.value, CivilizationStage.EARLY_RADIO.value, label)
+
+    def test_an_inhabited_source_was_there_to_send_the_burst(self):
+        inhabited = fallen_silent = 0
+        for seed in range(41, 81):   # forty seeds, one of which dies out before 3777
+            program = ContactProgram(seed=seed, offline=True)
+            source = create_wow_source_system(program)
+            if not source.has_civilization:
+                continue
+            inhabited += 1
+            self._assert_sent_the_burst(source, seed)
+            fallen_silent += not source.timeline_state(self.EVALUATION_YEAR).alive
+        self.assertGreater(inhabited, 0)
+        self.assertLess(inhabited, 40)          # the natural transient is still possible
+        self.assertGreater(fallen_silent, 0)    # and so is a sender gone before our reply lands
+
+    def _seed_with_an_impossible_first_roll(self):
+        """A seed whose first inhabited roll could not have sent the burst, and its next draw."""
+        for seed in range(1, 41):
+            program = ContactProgram(seed=seed, offline=True)
+            with mock.patch("src.wow_signal_event._could_emit_burst", return_value=True):
+                source = create_wow_source_system(program)   # the first roll, taken as it falls
+            if source.has_civilization and not source.timeline_state(177).alive:
+                return seed, random.random()
+        self.fail("no seed needed a re-roll")
+
+    def test_the_re_roll_leaves_the_shared_random_stream_alone(self):
+        seed, next_draw = self._seed_with_an_impossible_first_roll()
+        program = ContactProgram(seed=seed, offline=True)
+        self._assert_sent_the_burst(create_wow_source_system(program), seed)
+        self.assertEqual(random.random(), next_draw)
+
+    def test_a_source_no_re_roll_can_supply_still_sent_the_burst(self):
+        seed, next_draw = self._seed_with_an_impossible_first_roll()
+        timelines = []
+        for _ in range(2):
+            program = ContactProgram(seed=seed, offline=True)
+            with mock.patch.object(StarSystem, "reroll_civilization", lambda system, salt: None):
+                source = create_wow_source_system(program)
+            self.assertEqual(random.random(), next_draw)
+            self.assertTrue(source.has_civilization)
+            self.assertFalse(source.is_extinct)
+            self.assertEqual(source.timeline.origin_year, 77)
+            self.assertEqual(source.observed(START_YEAR).stage, CivilizationStage.EARLY_RADIO)
+            self._assert_sent_the_burst(source, seed)
+            timelines.append(source.timeline.to_dict())
+        self.assertEqual(timelines[0], timelines[1])
 
 
 class PublicFateTest(unittest.TestCase):
