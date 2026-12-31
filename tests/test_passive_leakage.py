@@ -15,6 +15,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
 from src.passive_leakage import BASE_DETECTION, PassiveLeakageSystem  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 
@@ -149,9 +150,11 @@ class DelayedInformationAttackTest(unittest.TestCase):
         with mock.patch(RANDOM, return_value=0.0), \
                 mock.patch.object(p.leakage_system, "determine_attack_type", return_value="laser_sail"):
             p.advance_generation()
+        launched = p.generation
+        see_launches(p)
         warning = p.pending_attack_warnings[0]
         # Our leakage already reached them; 228.6 years of flight is 10 generations.
-        self.assertEqual(warning.arrival_gen, p.generation + 10)
+        self.assertEqual(warning.arrival_gen, launched + 10)
 
     def test_pending_attacks_survive_a_save(self):
         p, target = hostile_program(40.0)

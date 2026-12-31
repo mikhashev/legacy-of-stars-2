@@ -61,8 +61,8 @@ function SystemRow({
           Replies: {s.responses.length} &gt; &ldquo;{excerpt(lastResponse)}&rdquo;
         </div>
       )}
-      {s.next_response_gen !== null && (
-        <div class="system-line">Next reply expected: Generation {s.next_response_gen}</div>
+      {s.next_reply_window_gen !== null && (
+        <div class="system-line">If anyone answers: Generation {s.next_reply_window_gen}</div>
       )}
     </li>
   );

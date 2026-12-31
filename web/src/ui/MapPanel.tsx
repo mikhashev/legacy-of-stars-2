@@ -74,8 +74,8 @@ function SelectedCard({ system, view, store }: { system: StarSystem; view: ViewS
       )}
       <p class="map-card-description">{system.description || "Nothing studied yet."}</p>
       {lastResponse && <p class="map-card-reply">&ldquo;{excerpt(lastResponse)}&rdquo;</p>}
-      {system.next_response_gen !== null && (
-        <p class="map-card-meta">Next reply expected: Generation {system.next_response_gen}</p>
+      {system.next_reply_window_gen !== null && (
+        <p class="map-card-meta">If anyone answers: Generation {system.next_reply_window_gen}</p>
       )}
       {lastMessage && (
         <p class="map-card-meta map-card-fate" data-fate={lastMessage.fate}>

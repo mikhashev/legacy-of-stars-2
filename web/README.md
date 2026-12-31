@@ -202,8 +202,9 @@ issues no draw calls, which is also why the background twinkle holds still on an
 centred on Earth with radius `min(distance, 25 * (t - generation))` LY, mapped through the same
 logarithmic compression the stars are, so it touches its star exactly when its light gets
 there; it dims as it grows and is gone 0.35 generations after arrival. A reply
-(`next_response_gen`) is the same shell centred on the star, launched `distance / 25`
-generations before it lands - the engine only ever states the arrival, so the launch is derived.
+(`next_reply_window_gen`) is the same shell centred on the star, launched `distance / 25`
+generations before it lands - the engine only ever states when an answer could arrive, so the launch is derived - and the
+shell is drawn for every message, whether or not anyone will answer.
 Outgoing is cyan, incoming warm white; both are the same shader with a different colour.
 
 **Fleets.** Every `threats[]` entry draws a dashed straight line from its source star to Earth

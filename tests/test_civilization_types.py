@@ -184,7 +184,7 @@ class AgeToStageTest(unittest.TestCase):
     def test_round_trip_generations(self):
         self.assertEqual(StarSystem("A", 4.2).get_round_trip_time(), 1)
         self.assertEqual(StarSystem("B", 12.5).get_round_trip_time(), 1)
-        self.assertEqual(StarSystem("C", 12.6).get_round_trip_time(), 2)
+        self.assertEqual(StarSystem("C", 12.51).get_round_trip_time(), 2)
         self.assertEqual(StarSystem("D", 50.0).get_round_trip_time(), 4)
 
 
