@@ -1,0 +1,44 @@
+[
+  {
+    "rule": "A reply never arrives before light could go there and back",
+    "engine": "src.legacy_of_stars_v3:StarSystem.get_round_trip_time",
+    "column": "round_trip",
+    "theorems": ["reply_not_before_light"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
+    "rule": "Our signal never arrives before light could get there",
+    "engine": "src.legacy_of_stars_v3:StarSystem.one_way_generations",
+    "column": "one_way",
+    "theorems": ["signal_not_before_light"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
+    "rule": "A fleet answering our message lands no earlier than the light of its launch",
+    "engine": "src.legacy_of_stars_v3:ContactProgram.attack_arrival_generation",
+    "column": "fleet",
+    "theorems": ["fleet_not_before_launch_light"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
+    "rule": "An ark is slower than light",
+    "engine": "src.genesis_project:ark_arrival_generation",
+    "column": "ark",
+    "theorems": ["ark_not_before_light"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
+    "rule": "What the player sees after a message does not depend on who is there until a reply could arrive",
+    "engine": "src.legacy_of_stars_v3:ContactProgram.send_message",
+    "column": null,
+    "theorems": [],
+    "test": "tests.test_two_worlds:TwoWorldsTest.test_a_message_says_nothing_before_its_reply_could_arrive"
+  },
+  {
+    "rule": "A fleet is unknown until the light of its launch arrives",
+    "engine": "src.legacy_of_stars_v3:ContactProgram._reveal_launches",
+    "column": null,
+    "theorems": [],
+    "test": "tests.test_two_worlds:TwoWorldsTest.test_a_launch_provoked_by_leakage_is_unknown_until_its_light_arrives"
+  }
+]
