@@ -169,10 +169,67 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
         program = make_program(system, generation=4)
         self.assertEqual(system.observed(program.current_year).strategy, "LB")
         program.send_message(system.name, "Hello")
-        self.assertEqual(len(program.pending_attack_warnings), 1)
         self.assertEqual(len(system.pending_responses), 1)   # the friendly bait still comes
         # The wording must not distinguish a trap's bait from any other silent send.
         self.assertIn("If anyone answers, the reply arrives around Generation", program.message)
+
+        # The launch is 20 light-years away and 20 years in the future: nothing shows it yet.
+        self.assertEqual(program.pending_attack_warnings, [])
+        self.assertEqual(program.view_state()["threats"], [])
+        self.assertNotIn("defend", [a.id for a in program.available_actions()])
+        self.assertEqual(program.fermi_evidence["dark_forest_evidence"], 0)
+        self.assertEqual(len(program.pending_trap_attacks), 1)
+
+        # A second message does not raise a second fleet.
+        program.send_message(system.name, "Hello again")
+        self.assertIn("If anyone answers", program.message)
+        self.assertEqual(len(program.pending_trap_attacks), 1)
+
+        restored = ContactProgram.from_dict(program.to_dict(), offline=True)
+        self.assertEqual(restored.pending_trap_attacks, program.pending_trap_attacks)
+
+        for game in (program, restored):
+            source = game.star_systems[system.name]
+            arrival_generation = source.pending_responses[0][1]
+            game.generation = arrival_generation - 1
+            game._deliver_responses()
+            self.assertEqual(game.pending_attack_warnings, [])
+
+            # The bait lands, and the light of the launch with it.
+            game.generation = arrival_generation
+            game._deliver_responses()
+            self.assertEqual(len(source.received_messages), 1)
+            self.assertEqual(game.pending_trap_attacks, [])
+            self.assertEqual(len(game.pending_attack_warnings), 1)
+            warning = game.pending_attack_warnings[0]
+            self.assertIs(warning.source, source)
+            self.assertEqual(warning.source_stage_name, "DIGITAL")
+            self.assertGreater(warning.arrival_gen, arrival_generation)
+            self.assertEqual(game.fermi_evidence["dark_forest_evidence"], 1)
+            self.assertEqual(len(game.view_state()["threats"]), 1)
+            self.assertIn("defend", [a.id for a in game.available_actions()])
+
+    def test_advancing_reveals_a_trap_fleet_once_and_only_with_its_bait(self):
+        system = make_system(strategy="LBA", deception=0.7)
+        program = make_program(system, generation=4)
+        program.send_message(system.name, "Hello")
+        arrival_generation = system.pending_responses[0][1]
+        with mock.patch(RANDOM, return_value=0.99):
+            while program.generation < arrival_generation:
+                self.assertEqual(program.pending_attack_warnings, [])
+                program.advance_generation()
+        self.assertEqual(len(system.received_messages), 1)
+        self.assertEqual(len(program.pending_attack_warnings), 1)
+        self.assertEqual(program.stats["attacks_scheduled"], 1)
+        warnings = [e for e in program.drain_events() if e.kind == "attack_warning"]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("masked a launch signature", warnings[0].text)
+
+    def test_a_save_without_deferred_traps_still_loads(self):
+        program = make_program(make_system(), generation=4)
+        data = program.to_dict()
+        del data["pending_trap_attacks"]
+        self.assertEqual(ContactProgram.from_dict(data, offline=True).pending_trap_attacks, [])
 
     def test_a_fleet_is_as_advanced_as_its_builders_were_at_launch(self):
         system = make_system(strategy="LA", stage=CivilizationStage.DIGITAL,
