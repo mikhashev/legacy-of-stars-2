@@ -342,6 +342,7 @@ class SendMessageGatesTest(unittest.TestCase):
     def test_post_biological_gate(self):
         p = make_program(seed=9)
         system = make_living(next(iter(p.star_systems.values())), "LB", CivilizationStage.POST_BIOLOGICAL)
+        system.knowledge = 20  # studied: the refusal states nothing the player cannot already see
         ap = p.action_points
         p.send_message(system.name, "Hello")
         self.assertEqual(p.action_points, ap)
@@ -350,6 +351,18 @@ class SendMessageGatesTest(unittest.TestCase):
         p.send_message(system.name, "Hello")
         self.assertEqual(p.action_points, ap - 1)
         self.assertEqual(p.stats["messages_sent"], 1)
+
+    def test_an_unstudied_post_biological_star_is_not_revealed_for_free(self):
+        p = make_program(seed=9)
+        system = make_living(next(iter(p.star_systems.values())), "LB", CivilizationStage.POST_BIOLOGICAL)
+        system.knowledge = 0
+        ap = p.action_points
+        p.send_message(system.name, "Hello")
+        self.assertEqual(p.action_points, ap - 1)
+        self.assertEqual(p.message, p._await_reply_message(system.name, system.get_round_trip_time()))
+        self.assertEqual(system.pending_responses, [])  # still nobody we know how to address
+        public = next(s for s in p.view_state()["systems"] if s["name"] == system.name)
+        self.assertEqual(public["messages_sent"][-1]["fate"], "in_flight")
 
     def test_laser_sails_transmission_bonus(self):
         p = make_program(seed=9)

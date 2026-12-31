@@ -274,6 +274,90 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
         self.assertIn("If anyone answers, the reply arrives around Generation", unique.pop())
 
 
+class SendRevealsOnlyWhatWasStudiedTest(unittest.TestCase):
+    """The answer to a send may not say more about the target than the telescopes already have."""
+
+    AWAITING = "If anyone answers, the reply arrives around Generation"
+
+    def _public_message(self, program, system):
+        public = next(s for s in program.view_state()["systems"] if s["name"] == system.name)
+        return public["messages_sent"][-1]
+
+    def _ascending_system(self):
+        # INTERSTELLAR in 2032 (the last light we have), POST_BIOLOGICAL when they read us in 2072.
+        return make_system(stage=CivilizationStage.INTERSTELLAR, knowledge=30,
+                           events=[CivEvent(2060, "stage", "POST_BIOLOGICAL")])
+
+    def test_a_civilization_that_ascends_in_flight_cannot_answer_ordinary_radio(self):
+        system = self._ascending_system()
+        program = make_program(system, generation=4)
+        with mock.patch(RANDOM, return_value=0.0):
+            program.send_message(system.name, "Hello")
+        self.assertEqual(program.action_points, 3)
+        self.assertEqual(system.pending_responses, [])
+        # The ascension is still 28 years of light away: neither the text nor the fate knows it.
+        self.assertIn(self.AWAITING, program.message)
+        self.assertEqual(only_message(system)["fate"], "silent")
+        public = self._public_message(program, system)
+        self.assertEqual(public["fate"], "in_flight")
+        self.assertIsNone(public["explanation_year"])
+
+    def test_a_civilization_that_ascends_in_flight_answers_once_we_can_address_it(self):
+        system = self._ascending_system()
+        program = make_program(system, generation=4)
+        program.can_contact_post_biological = True
+        with mock.patch(RANDOM, return_value=0.0):
+            program.send_message(system.name, "Hello")
+        self.assertEqual(len(system.pending_responses), 1)
+        self.assertIn(self.AWAITING, program.message)
+
+    def test_an_observed_ascension_is_refused_for_free(self):
+        system = self._ascending_system()
+        program = make_program(system, generation=6)    # 2102: observed 2082, already ascended
+        program.send_message(system.name, "Hello")
+        self.assertEqual(program.action_points, 4)
+        self.assertEqual(system.messages_sent, [])
+        self.assertIn("Post-Biological Transition", program.message)
+
+    def test_an_unstudied_star_reads_the_same_whoever_is_or_is_not_there(self):
+        sterile = make_system(knowledge=0)
+        sterile.has_civilization = False
+        sterile._clear_civilization()
+        targets = {
+            "sterile": sterile,
+            "extinct": make_system(knowledge=0,
+                                   events=[CivEvent(1900, "extinct", {"has_swan_song": True})]),
+            "pre-radio": make_system(knowledge=0, stage=CivilizationStage.PRE_RADIO),
+            "living": make_system(knowledge=0),
+        }
+        seen = {}
+        for label, system in targets.items():
+            program = make_program(system, generation=4)
+            with mock.patch(RANDOM, return_value=0.0):
+                program.send_message(system.name, "Hello")
+            self.assertEqual(program.action_points, 3, label)
+            seen[label] = (program.message, self._public_message(program, system))
+        self.assertIn(self.AWAITING, seen["living"][0])
+        self.assertEqual(seen["living"][1]["fate"], "in_flight")
+        for label, outcome in seen.items():
+            self.assertEqual(outcome, seen["living"], label)
+
+    def test_studying_the_star_later_releases_the_explanation(self):
+        system = make_system(knowledge=0, events=[CivEvent(1900, "extinct", {"has_swan_song": True})])
+        program = make_program(system, generation=4)
+        program.send_message(system.name, "Hello")
+        self.assertIsNone(self._public_message(program, system)["explanation_year"])
+        system.knowledge = 20
+        self.assertEqual(self._public_message(program, system)["explanation_year"], 1920)
+
+    def test_a_studied_dead_or_empty_system_is_still_known_at_once(self):
+        dead = make_system(knowledge=20, events=[CivEvent(1900, "extinct", {"has_swan_song": True})])
+        program = make_program(dead, generation=4)
+        program.send_message(dead.name, "Hello")
+        self.assertEqual(program.message, f"Message sent to {dead.name}. No response detected.")
+        self.assertEqual(self._public_message(program, dead)["fate"], "nobody")
+
+
 class PresentFrameTest(unittest.TestCase):
     """Passive leakage is answered by whoever is there now: our radio arrived long ago."""
 

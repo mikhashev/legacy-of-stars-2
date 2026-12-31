@@ -352,13 +352,17 @@ class SkyChangeGuaranteeTest(unittest.TestCase):
 # 30-generation playtest policy happens to interact with that one changed system (e.g. messaging
 # it now gets a real fate instead of "nobody"). See `_start_new_game`'s docstring for what this
 # does and why (including why an earlier, whole-selection-redraw version was rejected).
+#
+# The 39 messages this run sends to unstudied stars where nobody could answer moved from "nobody"
+# to "silent" when `send_message` stopped telling the player so at send time. Only that label
+# moved: every other counter is as it was.
 SEED1_STATS = {
     "messages_sent": 59, "responses_received": 5, "attacks_scheduled": 0, "attacks_survived": 0,
     "attacks_landed": 0, "info_attacks": 0, "swan_songs_found": 0, "systems_discovered": 28,
     "events_resolved": 2, "techs_researched": 21, "worlds_seeded": 0, "passive_detections": 0,
     # T2 added the per-message fates. The counters above are unchanged, which is the point:
     # the receipt frame reads a different year, it does not draw a different random number.
-    "messages_replied": 5, "messages_nobody": 39, "messages_died_in_flight": 3, "messages_silent": 12,
+    "messages_replied": 5, "messages_nobody": 0, "messages_died_in_flight": 3, "messages_silent": 51,
 }
 SEED1_DESCRIPTIONS = [
     ("Proxima Centauri", "No signs of civilization detected."),

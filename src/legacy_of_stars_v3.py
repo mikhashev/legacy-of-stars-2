@@ -2537,7 +2537,11 @@ You have answered one of humanity's greatest questions.
                 "messages_sent": [{"text": m["text"], "generation": m["generation"],
                                    "arrival_gen": m["arrival_gen"],
                                    "expected_reply_year": m["expected_reply_year"],
-                                   "explanation_year": public_explanation_year(m, year),
+                                   # An unstudied system explains nothing: even a past date
+                                   # would say that somebody lived, and died, there.
+                                   "explanation_year": (
+                                       public_explanation_year(m, year)
+                                       if s.knowledge >= OBSERVATION_KNOWLEDGE_REQUIRED else None),
                                    "fate": public_message_fate(m, year)}
                                   for m in s.normalize_messages(s.messages_sent)],
                 "responses": list(s.received_messages),
@@ -2828,9 +2832,13 @@ You have answered one of humanity's greatest questions.
 
         system = self.star_systems[system_name]
 
-        # Post-biological minds cannot be addressed with radio-era protocols
-        if (system.has_civilization and not system.is_extinct
-                and system.civilization_stage == CivilizationStage.POST_BIOLOGICAL
+        # Post-biological minds cannot be addressed with radio-era protocols. The refusal is free,
+        # so it may only state what a studied system already shows us: for an unstudied one it
+        # would be reconnaissance at no cost.
+        observed = system.observed(self.current_year)
+        if (system.knowledge >= OBSERVATION_KNOWLEDGE_REQUIRED
+                and observed.alive
+                and observed.stage == CivilizationStage.POST_BIOLOGICAL
                 and not self.can_contact_post_biological):
             self.message = (f"{system_name}: the structured signals from this system follow no protocol we can "
                             "address. Research Post-Biological Transition to attempt contact.")
@@ -2876,22 +2884,31 @@ You have answered one of humanity's greatest questions.
         round_trip_time = system.get_round_trip_time()
 
         def can_answer(state) -> bool:
-            """Somebody is there, and radio-capable enough to make sense of a radio message."""
-            return bool(state.alive and state.stage is not None
-                        and state.stage.value >= CivilizationStage.EARLY_RADIO.value)
+            """Somebody is there, and addressable with our current communication protocols."""
+            if not (state.alive and state.stage is not None
+                    and state.stage.value >= CivilizationStage.EARLY_RADIO.value):
+                return False
+            if state.stage == CivilizationStage.POST_BIOLOGICAL and not self.can_contact_post_biological:
+                return False
+            return True
 
         if not can_answer(them):
             # Nobody will read this. What we may *say* about it depends on what Earth can see:
-            # if our telescopes already show an empty or extinct system, today's wording still
-            # tells the whole truth. If they show a living radio civilization, the silence has
-            # to stay a silence - the observed frame will explain it when the light arrives.
-            if (not them.alive) and them.died_year is not None:
+            # if a studied system already looks empty or extinct, today's wording still tells the
+            # whole truth. If it shows a living radio civilization, or was never studied at all,
+            # the silence has to stay a silence - the observed frame will explain it when the
+            # light arrives and somebody is watching.
+            known_unable = (system.knowledge >= OBSERVATION_KNOWLEDGE_REQUIRED
+                            and not can_answer(observed))
+            if known_unable:
+                settle("nobody", send_year)
+            elif (not them.alive) and them.died_year is not None:
                 settle("died_in_flight", int(them.died_year) + light_years)
                 logging.info(f"{system_name}: nobody left by {receipt_year}; the light of that death "
                              f"reaches Earth in {entry['explanation_year']}")
             else:
-                settle("nobody", send_year)
-            if can_answer(system.observed(send_year)):
+                settle("silent")
+            if not known_unable:
                 self.message = self._await_reply_message(system_name, round_trip_time)
             elif system.has_civilization and system.is_extinct:
                 self.message = f"Message sent to {system_name}. No response detected."
