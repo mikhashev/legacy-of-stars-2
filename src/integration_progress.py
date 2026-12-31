@@ -32,7 +32,7 @@ class IntegrationProgress:
             source: Technology or event that caused integration
         """
         old_level = self.integration_level
-        self.integration_level = min(1.0, self.integration_level + amount)
+        self.integration_level = max(0.0, min(1.0, self.integration_level + amount))
         
         # Record milestone
         self.integration_events.append({

@@ -32,6 +32,13 @@ class IntegrationProgressTest(unittest.TestCase):
         self.assertEqual(len(integration.integration_events), 3)
         self.assertEqual(integration.integration_events[0]["source"], "Synthetic Biology")
 
+    def test_a_setback_never_takes_integration_below_zero(self):
+        integration = IntegrationProgress()
+        integration.add_integration(0.05, "First steps")
+        integration.add_integration(-0.1, "Biological Primacy")
+        self.assertEqual(integration.integration_level, 0.0)
+        self.assertEqual(integration.integration_events[-1]["new_level"], 0.0)
+
     def test_filter_risk_modifier_by_level_after_grace_period(self):
         integration = IntegrationProgress()
         self.assertEqual(integration.get_filter_risk_modifier(40), 1.2)

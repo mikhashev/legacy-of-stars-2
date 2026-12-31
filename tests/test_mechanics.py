@@ -2,6 +2,7 @@
 Phase 3 mechanics: events, Fermi evidence sources, Genesis, dead flags wired, mirror contact, view_state.
 """
 import json
+import math
 import os
 import sys
 import unittest
@@ -184,10 +185,34 @@ class GenesisTest(unittest.TestCase):
             p.genesis.advance_generation(p)
         self.assertTrue(target.has_civilization)
         self.assertEqual(target.true_strategy, "LB")
-        self.assertEqual(len(target.received_messages), 1)
+        # Their greeting is still crossing the light-years between us: Earth knows nothing of it.
+        arrival = world.greeting_arrival_gen
+        self.assertEqual(arrival, p.generation + max(1, math.ceil(target.distance / 25)))
+        greeting = world.pending_greeting
+        support, knowledge = p.public_support, p.knowledge_base = 40, 30
+        while p.generation < arrival:
+            self.assertEqual(target.received_messages, [])
+            self.assertEqual(p.fermi_evidence["cooperation_evidence"], 0)
+            self.assertNotIn("Parents of the Stars", p.achievements)
+            self.assertNotIn(target, p.contacted_systems())
+            view = p.view_state()["genesis"]
+            self.assertIsNone(view["worlds"][0]["outcome"])
+            self.assertNotIn(greeting, str(view))
+            self.assertNotIn("Allied", view["summary"])
+            p.generation += 1
+            p.genesis.advance_generation(p)
+        self.assertEqual(target.received_messages, [greeting])
+        self.assertIsNone(world.pending_greeting)
+        self.assertEqual((p.public_support, p.knowledge_base), (support + 20, knowledge + 10))
+        self.assertEqual(p.view_state()["genesis"]["worlds"][0]["outcome"], "ally")
+        self.assertIn("Allied", p.genesis.get_summary())
         self.assertEqual(p.fermi_evidence["cooperation_evidence"], 2)
         self.assertIn("Parents of the Stars", p.achievements)
         self.assertIn(target, p.contacted_systems())
+        p.generation += 1
+        p.genesis.advance_generation(p)     # heard once, not every generation after
+        self.assertEqual(target.received_messages, [greeting])
+        self.assertEqual(p.fermi_evidence["cooperation_evidence"], 2)
 
     def test_hostile_outcome_schedules_attack(self):
         p = self._unlocked_program()
@@ -342,6 +367,7 @@ class SendMessageGatesTest(unittest.TestCase):
     def test_post_biological_gate(self):
         p = make_program(seed=9)
         system = make_living(next(iter(p.star_systems.values())), "LB", CivilizationStage.POST_BIOLOGICAL)
+        system.knowledge = 20  # studied: the refusal states nothing the player cannot already see
         ap = p.action_points
         p.send_message(system.name, "Hello")
         self.assertEqual(p.action_points, ap)
@@ -350,6 +376,18 @@ class SendMessageGatesTest(unittest.TestCase):
         p.send_message(system.name, "Hello")
         self.assertEqual(p.action_points, ap - 1)
         self.assertEqual(p.stats["messages_sent"], 1)
+
+    def test_an_unstudied_post_biological_star_is_not_revealed_for_free(self):
+        p = make_program(seed=9)
+        system = make_living(next(iter(p.star_systems.values())), "LB", CivilizationStage.POST_BIOLOGICAL)
+        system.knowledge = 0
+        ap = p.action_points
+        p.send_message(system.name, "Hello")
+        self.assertEqual(p.action_points, ap - 1)
+        self.assertEqual(p.message, p._await_reply_message(system.name, system.get_round_trip_time()))
+        self.assertEqual(system.pending_responses, [])  # still nobody we know how to address
+        public = next(s for s in p.view_state()["systems"] if s["name"] == system.name)
+        self.assertEqual(public["messages_sent"][-1]["fate"], "in_flight")
 
     def test_laser_sails_transmission_bonus(self):
         p = make_program(seed=9)

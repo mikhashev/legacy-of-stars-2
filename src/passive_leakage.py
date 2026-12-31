@@ -14,7 +14,6 @@ changes how far the front has travelled - it only changes how loud we are inside
 
 import math
 import random
-import logging
 from typing import Dict
 
 # The leakage front started with high-power broadcasting in the 1930s and expands at c.
@@ -138,26 +137,6 @@ class PassiveLeakageSystem:
             multiplier = 0.0
 
         return multiplier
-
-        front = self.leakage_front(year)
-        for system_name, system in hostile_systems:
-            # Skip if already detected Earth
-            if hasattr(system, 'has_detected_earth') and system.has_detected_earth:
-                continue
-
-            # Our leakage has not reached them yet
-            if system.distance > front:
-                continue
-
-            detection_chance = self.calculate_detection_probability(system.distance, year, leakage_mult)
-
-            # Roll for detection
-            if random.random() < detection_chance:
-                detected_by.append((system_name, system))
-                system.has_detected_earth = True  # Mark as detected to prevent duplicates
-                logging.critical(f"PASSIVE DETECTION: {system_name} detected Earth (chance: {detection_chance*100:.2f}%)")
-
-        return detected_by
 
     def determine_attack_type(self, detecting_system: any, distance: float) -> str:
         """

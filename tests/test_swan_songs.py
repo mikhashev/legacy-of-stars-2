@@ -34,8 +34,10 @@ class SwanSongManagerTest(unittest.TestCase):
     def test_discovery_thresholds(self):
         manager = SwanSongManager()
         manager.create_swan_song("Proxima Centauri", 2000, 100000)
-        self.assertIn("Insufficient knowledge", manager.discover_swan_song("Proxima Centauri", 20)["error"])
-        with mock.patch(SONG_RANDOM, return_value=0.9):  # roll fails at 50% knowledge (66% chance)
+        self.assertIn("Insufficient knowledge", manager.discover_swan_song("Proxima Centauri", 15)["error"])
+        with mock.patch(SONG_RANDOM, return_value=0.51):  # roll fails at 20% knowledge (50% chance)
+            self.assertIn("50% detection probability", manager.discover_swan_song("Proxima Centauri", 20)["error"])
+        with mock.patch(SONG_RANDOM, return_value=0.9):  # roll fails at 50% knowledge (87.5% chance)
             self.assertIn("Deep scan in progress", manager.discover_swan_song("Proxima Centauri", 50)["error"])
         result = manager.discover_swan_song("Proxima Centauri", 100)  # 100% chance
         self.assertNotIn("error", result)
@@ -132,6 +134,21 @@ class SwanSongActionTest(unittest.TestCase):
         self.assertIn("Deep scan in progress", p.message)
         self.assertEqual(p.action_points, 0)
         self.assertIn(system.name, p.swan_song_targets())  # a failed roll may be retried
+
+    def test_a_scan_offered_below_thirty_percent_can_succeed(self):
+        p, system = self._extinct_program()
+        system.knowledge = 25
+        self.assertIn(system.name, p.swan_song_targets())
+        p.action_points = 2
+        with mock.patch(SONG_RANDOM, return_value=0.57):  # just above the 56.25 % chance
+            p.listen_for_swan_song(system.name)
+        self.assertIn("Deep scan in progress", p.message)
+        self.assertNotIn("Insufficient knowledge", p.message)
+        with mock.patch(SONG_RANDOM, return_value=0.56):  # just below it
+            p.listen_for_swan_song(system.name)
+        self.assertIn("SWAN SONG DISCOVERED", p.message)
+        self.assertEqual(p.action_points, 0)
+        self.assertNotIn(system.name, p.swan_song_targets())
 
     def test_non_extinct_system_has_nothing_to_hear(self):
         p, _ = self._extinct_program()

@@ -994,6 +994,10 @@ class ContactProgram:
         self.leakage_multiplier = 1.0  # 1.0 = full leakage, 0.0 = complete silence
         # Information attacks in flight: [system_name, arrival_generation]
         self.pending_info_attacks: List[List] = []
+        # Trap fleets hidden behind a friendly reply, not yet visible from Earth:
+        # {"system", "detect_gen", "arrival_gen", "source_stage"}. Hidden from the player until
+        # `detect_gen`, when the light of the launch arrives together with the bait.
+        self.pending_trap_attacks: List[Dict[str, Any]] = []
         self.integration = IntegrationProgress()
         self.philosophical_events = PhilosophicalEvents()
         self.pending_philosophical_event = None  # event waiting for the player's choice
@@ -1116,6 +1120,7 @@ class ContactProgram:
             "active_doctrines": list(self.active_doctrines),
             "pending_attack_warnings": [warning.to_dict() for warning in self.pending_attack_warnings],
             "pending_info_attacks": [[name, arrival] for name, arrival in self.pending_info_attacks],
+            "pending_trap_attacks": [dict(entry) for entry in self.pending_trap_attacks],
             "wow_signal": self.wow_signal.to_dict(),
             "swan_songs": self.swan_song_manager.to_dict(),
             "scanned_for_swan_song": sorted(self.scanned_for_swan_song),
@@ -1174,6 +1179,12 @@ class ContactProgram:
 
         program.pending_info_attacks = [[entry[0], int(entry[1])]
                                         for entry in data.get("pending_info_attacks", [])]
+        # A save written before traps were deferred has no key: its fleets are already warnings.
+        program.pending_trap_attacks = [
+            {"system": entry["system"], "detect_gen": int(entry["detect_gen"]),
+             "arrival_gen": int(entry["arrival_gen"]), "source_stage": entry.get("source_stage")}
+            for entry in data.get("pending_trap_attacks", [])
+            if entry.get("system") in program.star_systems]
 
         program.wow_signal = WOWSignalEvent.from_dict(data.get("wow_signal", {}), program)
         program.swan_song_manager = SwanSongManager.from_dict(data.get("swan_songs", {}), program.ai, program.content)
@@ -1741,7 +1752,7 @@ class ContactProgram:
         
         elif tech.special == "dark_forest_protocol":
             self.leakage_multiplier = 0.0
-            self.public_support -= 50
+            self.public_support = max(0, self.public_support - 50)
             logging.info(f"DARK FOREST PROTOCOL ACTIVATED: {tech.name}")
             self.message += f"\n🌑 Dark Forest Protocol: Complete electromagnetic silence (-50% public support)"
         
@@ -2032,7 +2043,7 @@ YOUR CHOICE:
             self.public_support -= 15
             self.emit("crisis", "🌍 EVENT: Ecological collapse. Public support -15%.")
 
-        # Responses arriving this generation
+        # Responses arriving this generation, and the trap fleets some of them were hiding
         self._deliver_responses()
 
         # Information attacks whose signal reaches Earth this generation
@@ -2180,6 +2191,24 @@ or seek the answer to the ultimate question.
                     self.add_fermi_evidence("cooperation_evidence", amount,
                                             f"{'first' if first else 'second'} response from {name}")
                 logging.info(f"Response received from {name} (reply #{replies})")
+        self._activate_due_trap_attacks()
+
+    def _activate_due_trap_attacks(self) -> None:
+        """Trap fleets whose launch light reaches Earth by now become visible threats.
+
+        The launch happened when our message was read, so its light travels with the friendly
+        reply: before that reply arrives nothing on Earth can know there is a fleet at all.
+        """
+        for entry in list(self.pending_trap_attacks):
+            if entry["detect_gen"] > self.generation:
+                continue
+            self.pending_trap_attacks.remove(entry)
+            source = self.star_systems.get(entry["system"])
+            if source is None:
+                continue
+            self._schedule_attack(source, int(entry["arrival_gen"]), "fleet",
+                                  note=" Their friendly transmission masked a launch signature behind it.",
+                                  announce=True, source_stage=entry.get("source_stage"))
 
     def _mark_message_replied(self, system) -> None:
         """A reply just landed: close the oldest message on this system that was still open."""
@@ -2508,7 +2537,11 @@ You have answered one of humanity's greatest questions.
                 "messages_sent": [{"text": m["text"], "generation": m["generation"],
                                    "arrival_gen": m["arrival_gen"],
                                    "expected_reply_year": m["expected_reply_year"],
-                                   "explanation_year": public_explanation_year(m, year),
+                                   # An unstudied system explains nothing: even a past date
+                                   # would say that somebody lived, and died, there.
+                                   "explanation_year": (
+                                       public_explanation_year(m, year)
+                                       if s.knowledge >= OBSERVATION_KNOWLEDGE_REQUIRED else None),
                                    "fate": public_message_fate(m, year)}
                                   for m in s.normalize_messages(s.messages_sent)],
                 "responses": list(s.received_messages),
@@ -2583,7 +2616,7 @@ You have answered one of humanity's greatest questions.
             "victory": self.victory,
             "philosophical_victory": self.philosophical_victory,
             "genesis": {"unlocked": self.genesis.unlocked, "summary": self.genesis.get_summary(),
-                        "worlds": self.genesis.to_dict()["worlds"],
+                        "worlds": [world.public_dict() for world in self.genesis.seeded_worlds.values()],
                         "targets": self.genesis_targets()},
             "swan_song_targets": self.swan_song_targets(),
             "pending_event": None if event is None else {
@@ -2799,9 +2832,13 @@ You have answered one of humanity's greatest questions.
 
         system = self.star_systems[system_name]
 
-        # Post-biological minds cannot be addressed with radio-era protocols
-        if (system.has_civilization and not system.is_extinct
-                and system.civilization_stage == CivilizationStage.POST_BIOLOGICAL
+        # Post-biological minds cannot be addressed with radio-era protocols. The refusal is free,
+        # so it may only state what a studied system already shows us: for an unstudied one it
+        # would be reconnaissance at no cost.
+        observed = system.observed(self.current_year)
+        if (system.knowledge >= OBSERVATION_KNOWLEDGE_REQUIRED
+                and observed.alive
+                and observed.stage == CivilizationStage.POST_BIOLOGICAL
                 and not self.can_contact_post_biological):
             self.message = (f"{system_name}: the structured signals from this system follow no protocol we can "
                             "address. Research Post-Biological Transition to attempt contact.")
@@ -2847,22 +2884,31 @@ You have answered one of humanity's greatest questions.
         round_trip_time = system.get_round_trip_time()
 
         def can_answer(state) -> bool:
-            """Somebody is there, and radio-capable enough to make sense of a radio message."""
-            return bool(state.alive and state.stage is not None
-                        and state.stage.value >= CivilizationStage.EARLY_RADIO.value)
+            """Somebody is there, and addressable with our current communication protocols."""
+            if not (state.alive and state.stage is not None
+                    and state.stage.value >= CivilizationStage.EARLY_RADIO.value):
+                return False
+            if state.stage == CivilizationStage.POST_BIOLOGICAL and not self.can_contact_post_biological:
+                return False
+            return True
 
         if not can_answer(them):
             # Nobody will read this. What we may *say* about it depends on what Earth can see:
-            # if our telescopes already show an empty or extinct system, today's wording still
-            # tells the whole truth. If they show a living radio civilization, the silence has
-            # to stay a silence - the observed frame will explain it when the light arrives.
-            if (not them.alive) and them.died_year is not None:
+            # if a studied system already looks empty or extinct, today's wording still tells the
+            # whole truth. If it shows a living radio civilization, or was never studied at all,
+            # the silence has to stay a silence - the observed frame will explain it when the
+            # light arrives and somebody is watching.
+            known_unable = (system.knowledge >= OBSERVATION_KNOWLEDGE_REQUIRED
+                            and not can_answer(observed))
+            if known_unable:
+                settle("nobody", send_year)
+            elif (not them.alive) and them.died_year is not None:
                 settle("died_in_flight", int(them.died_year) + light_years)
                 logging.info(f"{system_name}: nobody left by {receipt_year}; the light of that death "
                              f"reaches Earth in {entry['explanation_year']}")
             else:
-                settle("nobody", send_year)
-            if can_answer(system.observed(send_year)):
+                settle("silent")
+            if not known_unable:
                 self.message = self._await_reply_message(system_name, round_trip_time)
             elif system.has_civilization and system.is_extinct:
                 self.message = f"Message sent to {system_name}. No response detected."
@@ -2873,7 +2919,11 @@ You have answered one of humanity's greatest questions.
         # A hostile civilization that has already launched against us does not launch again per message
         if them.strategy in ("LA", "LBA") and system.has_detected_earth:
             settle("silent")
-            self.message = f"Message sent to {system_name}. No response detected."
+            if any(t["system"] == system.name for t in self.pending_trap_attacks):
+                # The trap has not sprung yet: a different wording would give it away
+                self.message = self._await_reply_message(system_name, round_trip_time)
+            else:
+                self.message = f"Message sent to {system_name}. No response detected."
             logging.info(f"{them.strategy}: {system_name} already committed to attack - no new fleet")
             return
 
@@ -2916,7 +2966,12 @@ Use Defensive Actions in the menu to prepare.
 
                 # The fleet follows the friendly reply; slower than light, it arrives later
                 attack_gen = max(arrival_generation + 1, self.attack_arrival_generation(system))
-                self._schedule_attack(system, attack_gen, "fleet", announce=False, source_stage=launch_stage)
+                # The launch is as far away as the reply: Earth sees both in the same generation.
+                # Marked now so that further messages do not stack fleets.
+                system.has_detected_earth = True
+                self.pending_trap_attacks.append({
+                    "system": system.name, "detect_gen": arrival_generation,
+                    "arrival_gen": attack_gen, "source_stage": launch_stage})
 
                 response_text = self._compose_alien_reply(system, "LBA", message_content, them)
                 system.pending_responses.append((response_text, arrival_generation))

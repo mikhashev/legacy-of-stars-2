@@ -7,6 +7,7 @@ already dead in the year our message arrives. Nothing the player is told at send
 that away; the sky says it later, in its own year, when the light of the death gets here.
 """
 import os
+import random
 import sys
 import unittest
 from pathlib import Path
@@ -21,7 +22,7 @@ from src.civ_timeline import (  # noqa: E402
     TIMELINE_HORIZON_YEARS, CivEvent, CivilizationStage, CivState, CivTimeline)
 from src.legacy_of_stars_v3 import (  # noqa: E402
     START_YEAR, ContactProgram, StarSystem, public_message_fate)
-from src.wow_signal_event import WOW_SOURCE_NAME  # noqa: E402
+from src.wow_signal_event import WOW_SOURCE_NAME, create_wow_source_system  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
 DISTANCE = 20.0
@@ -169,10 +170,67 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
         program = make_program(system, generation=4)
         self.assertEqual(system.observed(program.current_year).strategy, "LB")
         program.send_message(system.name, "Hello")
-        self.assertEqual(len(program.pending_attack_warnings), 1)
         self.assertEqual(len(system.pending_responses), 1)   # the friendly bait still comes
         # The wording must not distinguish a trap's bait from any other silent send.
         self.assertIn("If anyone answers, the reply arrives around Generation", program.message)
+
+        # The launch is 20 light-years away and 20 years in the future: nothing shows it yet.
+        self.assertEqual(program.pending_attack_warnings, [])
+        self.assertEqual(program.view_state()["threats"], [])
+        self.assertNotIn("defend", [a.id for a in program.available_actions()])
+        self.assertEqual(program.fermi_evidence["dark_forest_evidence"], 0)
+        self.assertEqual(len(program.pending_trap_attacks), 1)
+
+        # A second message does not raise a second fleet.
+        program.send_message(system.name, "Hello again")
+        self.assertIn("If anyone answers", program.message)
+        self.assertEqual(len(program.pending_trap_attacks), 1)
+
+        restored = ContactProgram.from_dict(program.to_dict(), offline=True)
+        self.assertEqual(restored.pending_trap_attacks, program.pending_trap_attacks)
+
+        for game in (program, restored):
+            source = game.star_systems[system.name]
+            arrival_generation = source.pending_responses[0][1]
+            game.generation = arrival_generation - 1
+            game._deliver_responses()
+            self.assertEqual(game.pending_attack_warnings, [])
+
+            # The bait lands, and the light of the launch with it.
+            game.generation = arrival_generation
+            game._deliver_responses()
+            self.assertEqual(len(source.received_messages), 1)
+            self.assertEqual(game.pending_trap_attacks, [])
+            self.assertEqual(len(game.pending_attack_warnings), 1)
+            warning = game.pending_attack_warnings[0]
+            self.assertIs(warning.source, source)
+            self.assertEqual(warning.source_stage_name, "DIGITAL")
+            self.assertGreater(warning.arrival_gen, arrival_generation)
+            self.assertEqual(game.fermi_evidence["dark_forest_evidence"], 1)
+            self.assertEqual(len(game.view_state()["threats"]), 1)
+            self.assertIn("defend", [a.id for a in game.available_actions()])
+
+    def test_advancing_reveals_a_trap_fleet_once_and_only_with_its_bait(self):
+        system = make_system(strategy="LBA", deception=0.7)
+        program = make_program(system, generation=4)
+        program.send_message(system.name, "Hello")
+        arrival_generation = system.pending_responses[0][1]
+        with mock.patch(RANDOM, return_value=0.99):
+            while program.generation < arrival_generation:
+                self.assertEqual(program.pending_attack_warnings, [])
+                program.advance_generation()
+        self.assertEqual(len(system.received_messages), 1)
+        self.assertEqual(len(program.pending_attack_warnings), 1)
+        self.assertEqual(program.stats["attacks_scheduled"], 1)
+        warnings = [e for e in program.drain_events() if e.kind == "attack_warning"]
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("masked a launch signature", warnings[0].text)
+
+    def test_a_save_without_deferred_traps_still_loads(self):
+        program = make_program(make_system(), generation=4)
+        data = program.to_dict()
+        del data["pending_trap_attacks"]
+        self.assertEqual(ContactProgram.from_dict(data, offline=True).pending_trap_attacks, [])
 
     def test_a_fleet_is_as_advanced_as_its_builders_were_at_launch(self):
         system = make_system(strategy="LA", stage=CivilizationStage.DIGITAL,
@@ -215,6 +273,90 @@ class ReceiptFrameDecidesTest(unittest.TestCase):
         unique = set(texts.values())
         self.assertEqual(len(unique), 1, texts)
         self.assertIn("If anyone answers, the reply arrives around Generation", unique.pop())
+
+
+class SendRevealsOnlyWhatWasStudiedTest(unittest.TestCase):
+    """The answer to a send may not say more about the target than the telescopes already have."""
+
+    AWAITING = "If anyone answers, the reply arrives around Generation"
+
+    def _public_message(self, program, system):
+        public = next(s for s in program.view_state()["systems"] if s["name"] == system.name)
+        return public["messages_sent"][-1]
+
+    def _ascending_system(self):
+        # INTERSTELLAR in 2032 (the last light we have), POST_BIOLOGICAL when they read us in 2072.
+        return make_system(stage=CivilizationStage.INTERSTELLAR, knowledge=30,
+                           events=[CivEvent(2060, "stage", "POST_BIOLOGICAL")])
+
+    def test_a_civilization_that_ascends_in_flight_cannot_answer_ordinary_radio(self):
+        system = self._ascending_system()
+        program = make_program(system, generation=4)
+        with mock.patch(RANDOM, return_value=0.0):
+            program.send_message(system.name, "Hello")
+        self.assertEqual(program.action_points, 3)
+        self.assertEqual(system.pending_responses, [])
+        # The ascension is still 28 years of light away: neither the text nor the fate knows it.
+        self.assertIn(self.AWAITING, program.message)
+        self.assertEqual(only_message(system)["fate"], "silent")
+        public = self._public_message(program, system)
+        self.assertEqual(public["fate"], "in_flight")
+        self.assertIsNone(public["explanation_year"])
+
+    def test_a_civilization_that_ascends_in_flight_answers_once_we_can_address_it(self):
+        system = self._ascending_system()
+        program = make_program(system, generation=4)
+        program.can_contact_post_biological = True
+        with mock.patch(RANDOM, return_value=0.0):
+            program.send_message(system.name, "Hello")
+        self.assertEqual(len(system.pending_responses), 1)
+        self.assertIn(self.AWAITING, program.message)
+
+    def test_an_observed_ascension_is_refused_for_free(self):
+        system = self._ascending_system()
+        program = make_program(system, generation=6)    # 2102: observed 2082, already ascended
+        program.send_message(system.name, "Hello")
+        self.assertEqual(program.action_points, 4)
+        self.assertEqual(system.messages_sent, [])
+        self.assertIn("Post-Biological Transition", program.message)
+
+    def test_an_unstudied_star_reads_the_same_whoever_is_or_is_not_there(self):
+        sterile = make_system(knowledge=0)
+        sterile.has_civilization = False
+        sterile._clear_civilization()
+        targets = {
+            "sterile": sterile,
+            "extinct": make_system(knowledge=0,
+                                   events=[CivEvent(1900, "extinct", {"has_swan_song": True})]),
+            "pre-radio": make_system(knowledge=0, stage=CivilizationStage.PRE_RADIO),
+            "living": make_system(knowledge=0),
+        }
+        seen = {}
+        for label, system in targets.items():
+            program = make_program(system, generation=4)
+            with mock.patch(RANDOM, return_value=0.0):
+                program.send_message(system.name, "Hello")
+            self.assertEqual(program.action_points, 3, label)
+            seen[label] = (program.message, self._public_message(program, system))
+        self.assertIn(self.AWAITING, seen["living"][0])
+        self.assertEqual(seen["living"][1]["fate"], "in_flight")
+        for label, outcome in seen.items():
+            self.assertEqual(outcome, seen["living"], label)
+
+    def test_studying_the_star_later_releases_the_explanation(self):
+        system = make_system(knowledge=0, events=[CivEvent(1900, "extinct", {"has_swan_song": True})])
+        program = make_program(system, generation=4)
+        program.send_message(system.name, "Hello")
+        self.assertIsNone(self._public_message(program, system)["explanation_year"])
+        system.knowledge = 20
+        self.assertEqual(self._public_message(program, system)["explanation_year"], 1920)
+
+    def test_a_studied_dead_or_empty_system_is_still_known_at_once(self):
+        dead = make_system(knowledge=20, events=[CivEvent(1900, "extinct", {"has_swan_song": True})])
+        program = make_program(dead, generation=4)
+        program.send_message(dead.name, "Hello")
+        self.assertEqual(program.message, f"Message sent to {dead.name}. No response detected.")
+        self.assertEqual(self._public_message(program, dead)["fate"], "nobody")
 
 
 class PresentFrameTest(unittest.TestCase):
@@ -365,6 +507,60 @@ class WowReceiptFrameTest(unittest.TestCase):
             self.assertLessEqual(max((e.year for e in source.timeline.events), default=0),
                                  START_YEAR + TIMELINE_HORIZON_YEARS)
             self.assertIsInstance(source.timeline_state(self.EVALUATION_YEAR).alive, bool)
+
+
+    def _assert_sent_the_burst(self, source, label):
+        # The light of 1977 left the source in 177: somebody has to have been there to send it.
+        state = source.observed(START_YEAR)
+        self.assertEqual(state, source.timeline_state(177), label)
+        self.assertTrue(state.alive, label)
+        self.assertGreaterEqual(state.stage.value, CivilizationStage.EARLY_RADIO.value, label)
+
+    def test_an_inhabited_source_was_there_to_send_the_burst(self):
+        inhabited = fallen_silent = 0
+        for seed in range(41, 81):   # forty seeds, one of which dies out before 3777
+            program = ContactProgram(seed=seed, offline=True)
+            source = create_wow_source_system(program)
+            if not source.has_civilization:
+                continue
+            inhabited += 1
+            self._assert_sent_the_burst(source, seed)
+            fallen_silent += not source.timeline_state(self.EVALUATION_YEAR).alive
+        self.assertGreater(inhabited, 0)
+        self.assertLess(inhabited, 40)          # the natural transient is still possible
+        self.assertGreater(fallen_silent, 0)    # and so is a sender gone before our reply lands
+
+    def _seed_with_an_impossible_first_roll(self):
+        """A seed whose first inhabited roll could not have sent the burst, and its next draw."""
+        for seed in range(1, 41):
+            program = ContactProgram(seed=seed, offline=True)
+            with mock.patch("src.wow_signal_event._could_emit_burst", return_value=True):
+                source = create_wow_source_system(program)   # the first roll, taken as it falls
+            if source.has_civilization and not source.timeline_state(177).alive:
+                return seed, random.random()
+        self.fail("no seed needed a re-roll")
+
+    def test_the_re_roll_leaves_the_shared_random_stream_alone(self):
+        seed, next_draw = self._seed_with_an_impossible_first_roll()
+        program = ContactProgram(seed=seed, offline=True)
+        self._assert_sent_the_burst(create_wow_source_system(program), seed)
+        self.assertEqual(random.random(), next_draw)
+
+    def test_a_source_no_re_roll_can_supply_still_sent_the_burst(self):
+        seed, next_draw = self._seed_with_an_impossible_first_roll()
+        timelines = []
+        for _ in range(2):
+            program = ContactProgram(seed=seed, offline=True)
+            with mock.patch.object(StarSystem, "reroll_civilization", lambda system, salt: None):
+                source = create_wow_source_system(program)
+            self.assertEqual(random.random(), next_draw)
+            self.assertTrue(source.has_civilization)
+            self.assertFalse(source.is_extinct)
+            self.assertEqual(source.timeline.origin_year, 77)
+            self.assertEqual(source.observed(START_YEAR).stage, CivilizationStage.EARLY_RADIO)
+            self._assert_sent_the_burst(source, seed)
+            timelines.append(source.timeline.to_dict())
+        self.assertEqual(timelines[0], timelines[1])
 
 
 class PublicFateTest(unittest.TestCase):

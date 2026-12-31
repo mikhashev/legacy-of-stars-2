@@ -10,6 +10,8 @@ reply() or stay_silent().
 import logging
 import random
 
+from .civ_timeline import TIMELINE_HORIZON_YEARS, CivilizationStage, generate_timeline
+
 DEFAULT_REPLY_MESSAGE = (
     "Greetings from Earth. We are humanity, a civilization of 4 billion individuals on the "
     "third planet of a yellow star. We seek knowledge and friendship among the stars. This "
@@ -25,6 +27,35 @@ WOW_SOURCE_SPECTRAL_TYPE = "G2V? (candidate 2MASS 19281982-2640123)"
 WOW_SOURCE_RA = 293.7    # J2000, degrees
 WOW_SOURCE_DEC = -27.0   # J2000, degrees
 WOW_SOURCE_CIV_CHANCE = 0.5  # the other half of the outcomes: the burst was a natural transient
+WOW_EMISSION_ATTEMPTS = 64   # re-rolls allowed to find a civilization that could have sent the burst
+
+
+def _could_emit_burst(system, emission_year: int) -> bool:
+    """Whether somebody radio-capable was alive there in the year the burst left the source."""
+    state = system.timeline_state(emission_year)
+    return bool(state.alive and state.stage is not None
+                and state.stage.value >= CivilizationStage.EARLY_RADIO.value)
+
+
+def _write_burst_sender(system, emission_year: int, salt: str) -> None:
+    """Give the source a young radio civilization that was certainly there to send the burst.
+
+    The last resort when no re-roll produced one. History is rolled forward from the year after
+    the emission, so what becomes of them by the time our reply lands is as open as ever.
+    """
+    from .legacy_of_stars_v3 import START_YEAR  # local import avoids a circular dependency
+
+    origin_year = emission_year - 100
+    system._clear_civilization()
+    system.has_civilization = True
+    system.civilization_age = START_YEAR - origin_year
+    system.civilization_stage = CivilizationStage.EARLY_RADIO
+    system.civilization_type = "biological_pure"
+    system.civilization_attitude = 0.5
+    system.true_strategy = "LB"  # they broadcast: that is how we know of them
+    system.timeline = generate_timeline(
+        random.Random(salt), origin_year, system._state_from_fields(),
+        START_YEAR + TIMELINE_HORIZON_YEARS, first_change_year=emission_year + 1)
 
 
 def create_wow_source_system(program):
@@ -32,7 +63,9 @@ def create_wow_source_system(program):
 
     Half the time nobody lives there and the 1977 burst was natural; otherwise the civilization
     is rolled with the ordinary generator, so its age, stage, strategy and type are as honest as
-    any other system's.
+    any other system's - on the one condition that it was alive and radio-capable when the burst
+    left it, 1,800 years before we heard it. A roll that fails the condition is repeated on an
+    isolated, salted stream, so the shared `random` stream never notices.
     """
     from .legacy_of_stars_v3 import StarSystem  # local import avoids a circular dependency
 
@@ -48,6 +81,14 @@ def create_wow_source_system(program):
     system.has_civilization = random.random() < WOW_SOURCE_CIV_CHANCE
     if system.has_civilization:
         system._roll_civilization(random)
+        emission_year = int(program.start_year - round(system.distance))
+        salt = f"wow_emission:{program.civ_seed_base}"
+        for attempt in range(1, WOW_EMISSION_ATTEMPTS + 1):
+            if _could_emit_burst(system, emission_year):
+                break
+            system.reroll_civilization(f"{salt}:{attempt}")
+        if not _could_emit_burst(system, emission_year):
+            _write_burst_sender(system, emission_year, f"{salt}:fallback")
     else:
         system._clear_civilization()
 

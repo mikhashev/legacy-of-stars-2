@@ -39,6 +39,31 @@ class LeakageFrontTest(unittest.TestCase):
         self.assertAlmostEqual(self.leakage.loudness(2100), 0.4)
 
 
+class DarkForestProtocolTest(unittest.TestCase):
+    def _activated(self, support):
+        p = ContactProgram(seed=4, offline=True)
+        p.public_support = support
+        p._apply_tech_special_effect(p.technologies["dark_forest_protocol"])
+        return p
+
+    def test_total_silence_costs_fifty_support_but_never_goes_negative(self):
+        for before, after in ((80, 30), (50, 0), (30, 0)):
+            p = self._activated(before)
+            self.assertEqual(p.public_support, after)
+            self.assertEqual(p.view_state()["status"]["public_support"], after)
+            self.assertEqual(p.leakage_multiplier, 0.0)
+
+    def test_the_multiplier_follows_the_mitigation_technologies(self):
+        p = ContactProgram(seed=4, offline=True)
+        leakage = PassiveLeakageSystem()
+        self.assertEqual(leakage.get_leakage_multiplier(p.technologies), 1.0)
+        p.technologies["directional_transmission"].researched = True
+        p.technologies["radio_silence_protocol"].researched = True
+        self.assertAlmostEqual(leakage.get_leakage_multiplier(p.technologies), 0.35)
+        p.technologies["dark_forest_protocol"].researched = True
+        self.assertEqual(leakage.get_leakage_multiplier(p.technologies), 0.0)
+
+
 class DetectionProbabilityTest(unittest.TestCase):
     def setUp(self):
         self.leakage = PassiveLeakageSystem()

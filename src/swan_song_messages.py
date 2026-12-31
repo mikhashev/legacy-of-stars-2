@@ -219,12 +219,12 @@ class SwanSongManager:
         if swan_song.discovered:
             return {"error": "Swan song already discovered"}
 
-        # Minimum 30% knowledge required
-        if system_knowledge < 30:
-            return {"error": "Insufficient knowledge. Need 30%+ to detect artifacts."}
+        # Minimum 20% knowledge required: the level at which the game offers the scan at all
+        if system_knowledge < 20:
+            return {"error": "Insufficient knowledge. Need 20%+ to detect artifacts."}
 
-        # Discovery chance: 50% at 30 knowledge, 100% at 60+
-        discovery_chance = min(1.0, (system_knowledge - 30) / 30 * 0.5 + 0.5)
+        # Discovery chance: 50% at 20 knowledge, 100% at 60+
+        discovery_chance = min(1.0, (system_knowledge - 20) / 40 * 0.5 + 0.5)
         if random.random() > discovery_chance:
             return {"error": f"Deep scan in progress... ({int(discovery_chance * 100)}% detection probability)"}
 
