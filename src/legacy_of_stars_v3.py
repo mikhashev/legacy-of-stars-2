@@ -2616,7 +2616,7 @@ You have answered one of humanity's greatest questions.
             "victory": self.victory,
             "philosophical_victory": self.philosophical_victory,
             "genesis": {"unlocked": self.genesis.unlocked, "summary": self.genesis.get_summary(),
-                        "worlds": self.genesis.to_dict()["worlds"],
+                        "worlds": [world.public_dict() for world in self.genesis.seeded_worlds.values()],
                         "targets": self.genesis_targets()},
             "swan_song_targets": self.swan_song_targets(),
             "pending_event": None if event is None else {

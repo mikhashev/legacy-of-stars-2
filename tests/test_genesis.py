@@ -120,6 +120,23 @@ class GenesisProjectTest(unittest.TestCase):
         self.assertEqual(restored.seeded_worlds["Vega"].arrival_gen, 16)
         self.assertEqual(restored.to_dict(), genesis.to_dict())
 
+    def test_a_greeting_in_flight_survives_a_round_trip(self):
+        genesis = GenesisProject()
+        world = genesis.seeded_worlds["Vega"] = SeededWorld("Vega", 12, arrival_gen=16)
+        world.evolution_stage, world.resolved, world.outcome = 4, True, "ally"
+        world.pending_greeting, world.greeting_arrival_gen = "Hello, parents.", 58
+        restored = GenesisProject.from_dict(genesis.to_dict())
+        self.assertEqual(restored.seeded_worlds["Vega"].pending_greeting, "Hello, parents.")
+        self.assertEqual(restored.seeded_worlds["Vega"].greeting_arrival_gen, 58)
+        self.assertEqual(restored.to_dict(), genesis.to_dict())
+
+    def test_old_save_without_a_greeting_has_none_in_flight(self):
+        world = SeededWorld.from_dict({"system_name": "Vega", "seed_gen": 12, "arrival_gen": 16,
+                                       "evolution_stage": 4, "resolved": True, "outcome": "ally"})
+        self.assertIsNone(world.pending_greeting)
+        self.assertIsNone(world.greeting_arrival_gen)
+        self.assertNotIn("pending_greeting", world.to_dict())
+
     def test_old_save_without_arrival_defaults_to_the_seed_generation(self):
         world = SeededWorld.from_dict({"system_name": "Vega", "seed_gen": 12, "evolution_stage": 1})
         self.assertEqual(world.arrival_gen, 12)

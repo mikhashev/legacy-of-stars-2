@@ -2,6 +2,7 @@
 Phase 3 mechanics: events, Fermi evidence sources, Genesis, dead flags wired, mirror contact, view_state.
 """
 import json
+import math
 import os
 import sys
 import unittest
@@ -184,10 +185,34 @@ class GenesisTest(unittest.TestCase):
             p.genesis.advance_generation(p)
         self.assertTrue(target.has_civilization)
         self.assertEqual(target.true_strategy, "LB")
-        self.assertEqual(len(target.received_messages), 1)
+        # Their greeting is still crossing the light-years between us: Earth knows nothing of it.
+        arrival = world.greeting_arrival_gen
+        self.assertEqual(arrival, p.generation + max(1, math.ceil(target.distance / 25)))
+        greeting = world.pending_greeting
+        support, knowledge = p.public_support, p.knowledge_base = 40, 30
+        while p.generation < arrival:
+            self.assertEqual(target.received_messages, [])
+            self.assertEqual(p.fermi_evidence["cooperation_evidence"], 0)
+            self.assertNotIn("Parents of the Stars", p.achievements)
+            self.assertNotIn(target, p.contacted_systems())
+            view = p.view_state()["genesis"]
+            self.assertIsNone(view["worlds"][0]["outcome"])
+            self.assertNotIn(greeting, str(view))
+            self.assertNotIn("Allied", view["summary"])
+            p.generation += 1
+            p.genesis.advance_generation(p)
+        self.assertEqual(target.received_messages, [greeting])
+        self.assertIsNone(world.pending_greeting)
+        self.assertEqual((p.public_support, p.knowledge_base), (support + 20, knowledge + 10))
+        self.assertEqual(p.view_state()["genesis"]["worlds"][0]["outcome"], "ally")
+        self.assertIn("Allied", p.genesis.get_summary())
         self.assertEqual(p.fermi_evidence["cooperation_evidence"], 2)
         self.assertIn("Parents of the Stars", p.achievements)
         self.assertIn(target, p.contacted_systems())
+        p.generation += 1
+        p.genesis.advance_generation(p)     # heard once, not every generation after
+        self.assertEqual(target.received_messages, [greeting])
+        self.assertEqual(p.fermi_evidence["cooperation_evidence"], 2)
 
     def test_hostile_outcome_schedules_attack(self):
         p = self._unlocked_program()

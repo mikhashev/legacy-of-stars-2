@@ -46,6 +46,9 @@ class SeededWorld:
         self.is_destroyed = False
         self.resolved = False     # reached spaceflight and chose a side
         self.outcome: Optional[str] = None  # "ally" | "hostile"
+        # An ally's greeting crosses the gap at light speed: its text, and when Earth hears it.
+        self.pending_greeting: Optional[str] = None
+        self.greeting_arrival_gen: Optional[int] = None
 
     def get_age_since_arrival(self, current_gen: int) -> int:
         """Generations since the ark landed; negative while it is still in transit."""
@@ -56,7 +59,7 @@ class SeededWorld:
         return STAGE_NAMES[min(self.evolution_stage, len(STAGE_NAMES) - 1)]
 
     def to_dict(self) -> Dict:
-        return {
+        data = {
             "system_name": self.system_name,
             "seed_gen": self.seed_gen,
             "arrival_gen": self.arrival_gen,
@@ -66,6 +69,18 @@ class SeededWorld:
             "resolved": self.resolved,
             "outcome": self.outcome,
         }
+        if self.pending_greeting is not None:
+            data["pending_greeting"] = self.pending_greeting
+            data["greeting_arrival_gen"] = self.greeting_arrival_gen
+        return data
+
+    def public_dict(self) -> Dict:
+        """The world as the player may see it: a greeting still in flight has not been heard."""
+        data = self.to_dict()
+        if data.pop("pending_greeting", None) is not None:
+            del data["greeting_arrival_gen"]
+            data["resolved"], data["outcome"] = False, None
+        return data
 
     @classmethod
     def from_dict(cls, data: Dict) -> "SeededWorld":
@@ -80,6 +95,9 @@ class SeededWorld:
         world.is_destroyed = data.get("is_destroyed", False)
         world.resolved = data.get("resolved", False)
         world.outcome = data.get("outcome")
+        # Saves written before the greeting had a travel time have already delivered theirs.
+        world.pending_greeting = data.get("pending_greeting")
+        world.greeting_arrival_gen = data.get("greeting_arrival_gen")
         return world
 
 
@@ -156,6 +174,9 @@ class GenesisProject:
         """Update seeded worlds"""
         self.seeds_this_gen = 0
         for world in list(self.seeded_worlds.values()):
+            if (world.pending_greeting is not None and world.greeting_arrival_gen is not None
+                    and game.generation >= world.greeting_arrival_gen):
+                self._deliver_greeting(world, game)
             if world.is_destroyed or world.resolved:
                 continue
             age = world.get_age_since_arrival(game.generation)
@@ -218,21 +239,35 @@ class GenesisProject:
         else:
             system.true_strategy = "LB"
             system.civilization_attitude = 0.9
-            greeting = game.content.genesis_greeting(ctx)
-            system.received_messages.append(greeting)
-            game.public_support = min(100, game.public_support + 20)
-            game.knowledge_base = min(100, game.knowledge_base + 10)
-            game.emit("genesis",
-                      f"🤝 GENESIS SUCCESS: {system.name} greets us as Parents of the Stars.\n\"{greeting}\"\n\n"
-                      "A permanent alliance is formed. Public support +20%, knowledge +10%.",
-                      system=system.name, outcome="ally")
-            game.add_fermi_evidence("cooperation_evidence", 2, f"our creation on {system.name} became an ally")
-            game.unlock_achievement("Parents of the Stars")
+            # They greet us now; we hear it, and everything that follows from it, a light-time later.
+            world.pending_greeting = game.content.genesis_greeting(ctx)
+            world.greeting_arrival_gen = game.generation + max(1, math.ceil(system.distance / 25))
+            logging.info(f"GENESIS: greeting from {system.name} in flight, "
+                         f"arrival Gen {world.greeting_arrival_gen}")
 
         # A colony we planted has a known history: a static timeline from the year it was founded,
         # so every reader can go through `state_at()` (T1) whether the civilization was rolled or
         # written by hand.
         system.set_static_timeline(int(ctx["year"] - system.civilization_age))
+
+    def _deliver_greeting(self, world: SeededWorld, game) -> None:
+        """An allied colony's greeting reaches Earth: the alliance begins when we hear it."""
+        greeting = world.pending_greeting
+        world.pending_greeting = None
+        world.greeting_arrival_gen = None
+        system = game.star_systems.get(world.system_name)
+        if system is None:
+            return
+
+        system.received_messages.append(greeting)
+        game.public_support = min(100, game.public_support + 20)
+        game.knowledge_base = min(100, game.knowledge_base + 10)
+        game.emit("genesis",
+                  f"🤝 GENESIS SUCCESS: {system.name} greets us as Parents of the Stars.\n\"{greeting}\"\n\n"
+                  "A permanent alliance is formed. Public support +20%, knowledge +10%.",
+                  system=system.name, outcome="ally")
+        game.add_fermi_evidence("cooperation_evidence", 2, f"our creation on {system.name} became an ally")
+        game.unlock_achievement("Parents of the Stars")
 
     # ------------------------------------------------------------------ display / persistence
     def get_summary(self) -> str:
@@ -243,7 +278,7 @@ class GenesisProject:
             return "Genesis Project: Active (0 worlds seeded)"
         lines = [f"Genesis Project: {len(self.seeded_worlds)} world(s) seeded"]
         for name, world in self.seeded_worlds.items():
-            if world.resolved:
+            if world.resolved and world.pending_greeting is None:
                 status = "HOSTILE" if world.is_hostile else "Allied"
             else:
                 status = "Developing"
