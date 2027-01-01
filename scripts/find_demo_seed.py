@@ -31,6 +31,7 @@ the share that meet S1, S2 and S3. Nothing here loosens a condition; a search th
 says which condition failed how often and names the closest seeds.
 """
 import argparse
+import contextlib
 import json
 import logging
 import os
@@ -123,9 +124,20 @@ def judge(games) -> dict:
     return failed
 
 
+@contextlib.contextmanager
+def quiet():
+    """The engine's log off, and afterwards as it was: whoever calls this may be a test of that log."""
+    before = logging.root.manager.disable
+    logging.disable(logging.CRITICAL)
+    try:
+        yield
+    finally:
+        logging.disable(before)
+
+
+@quiet()
 def examine(seed: int) -> dict:
     """Play one seed with every profile and opening and judge it."""
-    logging.disable(logging.CRITICAL)
     games = [play_profile(seed, profile, opening) for opening in OPENINGS for profile in PROFILES]
     failed = judge(games)
     by_opening = {opening: judge([g for g in games if g["opening"] == opening]) for opening in OPENINGS}
@@ -200,9 +212,9 @@ def random_game(seed: int, run: int) -> dict:
     return facts
 
 
+@quiet()
 def robustness(seed: int, runs: int = ROBUSTNESS_RUNS) -> dict:
     """Of `runs` games of random legal actions, how many meet S1, S2 and S3."""
-    logging.disable(logging.CRITICAL)
     end = last_generation() + 1
     counts = Counter()
     for run in range(runs):

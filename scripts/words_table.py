@@ -87,13 +87,14 @@ def of_songs(seeds: Iterable[int]) -> Iterator[Dict[str, Any]]:
 
 
 def table(seeds: Iterable[int]) -> Dict[str, Any]:
+    before = logging.root.manager.disable
     logging.disable(logging.CRITICAL)
     seeds = list(seeds)
     with tempfile.TemporaryDirectory() as folder:
         for name, data in MADE_UP.items():
             (Path(folder) / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
         made_up = list(of_bank(content.ContentBank(Path(folder)), "made up", seeds))
-    logging.disable(logging.NOTSET)
+    logging.disable(before)
     return {"contexts": CONTEXTS, "made_up": MADE_UP, "texts": [*of_bank(content.ContentBank(), "real", seeds), *made_up], "songs": list(of_songs(seeds))}
 
 

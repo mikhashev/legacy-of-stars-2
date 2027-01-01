@@ -108,13 +108,14 @@ def landed(program: engine.ContactProgram, seed: int) -> Dict[str, Any]:
 
 
 def text(seeds: Iterable[int]) -> str:
+    before = logging.root.manager.disable
     logging.disable(logging.CRITICAL)
     seeds = list(seeds)
     rows = {"chances": lambda: chances(engine.ContactProgram(seed=1, offline=True)),
             "overheard": lambda: (overheard(program, seed) for seed in seeds), "landed": lambda: (landed(program, seed) for seed in seeds)}
     program = engine.ContactProgram(seed=1, offline=True)
     parts = [f'"{name}":[\n' + ",\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in made()) + "]" for name, made in rows.items()]
-    logging.disable(logging.NOTSET)
+    logging.disable(before)
     return "{" + ",\n".join(parts) + "}\n"
 
 
