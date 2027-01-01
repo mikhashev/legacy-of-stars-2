@@ -193,6 +193,8 @@ test("scene time carries a message sphere from Earth to the nearest star", async
   // that outgrows the rim. Nothing is asserted about the outcome; the point is that every
   // one of those paths runs without an error and within budget.
   for (let i = 0; i < 6; i += 1) {
+    // A programme that only waits is closed in these years; this one keeps the public with it.
+    await act(page, "public_outreach", {});
     const handed = await handOver(page);
     expect(handed.ended, `the game ended in generation ${handed.to}`).toBe(false);
   }

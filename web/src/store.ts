@@ -43,6 +43,7 @@ export type Dialog =
   | { kind: "threat"; spec: ActionSpec }
   | { kind: "defense"; spec: ActionSpec; threat: number }
   | { kind: "event" }
+  | { kind: "outreach"; spec: ActionSpec }
   | { kind: "advance" };
 
 /** The four screens of the compact layout (ui/compact.ts). A wide window shows all at once. */
@@ -536,7 +537,9 @@ export class Store {
     if (spec.needs.length === 0) {
       // Handing over gets its own path: the player sees what the generation was spent on and
       // confirms. Everything else with no parameters just runs.
-      if (spec.id === "advance_generation") this.patch({ dialog: { kind: "advance" }, sheet: null });
+      if (spec.id === "advance_generation") this.patch({ dialog: { kind: "advance" }, sheet: null, toast: null });
+      // A talk with Earth is a choice of words while a promise can still be made.
+      else if (spec.id === "public_outreach" && spec.pledge) this.patch({ dialog: { kind: "outreach", spec }, sheet: null });
       else void this.performDynamic(spec.id, {});
       return;
     }
@@ -586,6 +589,12 @@ export class Store {
 
   closeDialog(): void {
     this.patch({ dialog: null });
+  }
+
+  speakToEarth(pledge: boolean): void {
+    if (this.state.dialog?.kind !== "outreach" || this.state.busy) return;
+    this.patch({ dialog: null });
+    void this.perform("public_outreach", pledge ? { pledge: true } : {});
   }
 
   pickSystem(name: string): void {

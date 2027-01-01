@@ -43,8 +43,11 @@ function star(testid: string, attribute: string, name: string): string {
   return `[data-testid="${testid}"][${attribute}=${JSON.stringify(name)}]`;
 }
 
+/** Where the player turns to the public: the handover has been pricing quiet years since the start. */
+const LOW_SUPPORT = 40;
+
 /**
- * One generation of an ordinary player: research what the points cover, prepare against a
+ * One generation of an ordinary player: talk to Earth when support is low, research what the points cover, prepare against a
  * fleet nobody has prepared for, write to the nearest star not yet written to, and spend
  * what is left on observing. A refusal by the engine is noted, not a failure: a player is
  * told no as well.
@@ -54,6 +57,12 @@ async function playGeneration(page: Page, diary: string[]): Promise<void> {
   const onScreen = async (action: string): Promise<boolean> => (await byId(page, `action-${action}`).count()) > 0;
   let view = await state(page);
   const offered = (action: string): boolean => view.actions.some((spec) => spec.id === action);
+
+  if (view.status.public_support < LOW_SUPPORT && offered("public_outreach") && (await onScreen("public_outreach"))) {
+    const done = await tryAct(page, "public_outreach", { picks: ["careful"] });
+    note(`talk to Earth at support ${view.status.public_support}: ${done ? "done" : "refused"}`);
+    view = await state(page);
+  }
 
   if (offered("research_tech") && (await onScreen("research_tech"))) {
     const tech = view.technologies.available

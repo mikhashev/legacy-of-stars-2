@@ -1382,31 +1382,9 @@
      ],
      "kwargs": {},
      "text": "To whoever sent the signal that reached us at 1420 megahertz: we received it. This reply is short because we know it must travel far and long, and we wanted the first thing you learn about us to be that we answer when called. We are Earth. We are listening now. - Dr. Noah Lewis, on behalf of a intuitive, patient program"
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Ross 248",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2252,
-       "distance": "10.3",
-       "director": "Dr. Logan Jones"
-      }
-     ],
-     "kwargs": {},
-     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Ross 248 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
     }
    ],
-   "responses": {
-    "Ross 248": [
-     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Ross 248 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
-    ]
-   }
+   "responses": {}
   },
   {
    "seed": 1,
@@ -1425,31 +1403,9 @@
      ],
      "kwargs": {},
      "text": "To whoever sent the signal that reached us at 1420 megahertz: we received it. This reply is short because we know it must travel far and long, and we wanted the first thing you learn about us to be that we answer when called. We are Earth. We are listening now. - Dr. Noah Lewis, on behalf of a intuitive, patient program"
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2252,
-       "distance": "7.9",
-       "director": "Dr. Ava Jones"
-      }
-     ],
-     "kwargs": {},
-     "text": "Your transmission arrived at Wolf 359 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-2 instruments may not resolve all of it. It does not matter. You are heard."
     }
    ],
-   "responses": {
-    "Wolf 359": [
-     "Your transmission arrived at Wolf 359 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-2 instruments may not resolve all of it. It does not matter. You are heard."
-    ]
-   }
+   "responses": {}
   },
   {
    "seed": 2,
@@ -1477,11 +1433,29 @@
       {
        "system": "Barnard's Star",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Digital",
+       "year": 2127,
+       "distance": "6.0",
+       "director": "Dr. Benjamin Johnson"
+      }
+     ],
+     "kwargs": {},
+     "text": "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Interplanetary",
-       "year": 2202,
+       "year": 2227,
        "distance": "6.0",
-       "director": "Dr. Harper Davis"
+       "director": "Dr. William Brown"
       }
      ],
      "kwargs": {},
@@ -1490,6 +1464,7 @@
    ],
    "responses": {
     "Barnard's Star": [
+     "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it.",
      "Received, understood, cherished. Around Barnard's Star we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-2 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
     ]
    }
@@ -1520,29 +1495,11 @@
       {
        "system": "Barnard's Star",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 0,
+       "tech_tier": 1,
        "stage": "Digital",
-       "year": 2027,
+       "year": 2127,
        "distance": "6.0",
-       "director": "Dr. Amelia Miller"
-      }
-     ],
-     "kwargs": {},
-     "text": "Received, understood, cherished. Around Barnard's Star we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-0 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Barnard's Star",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2177,
-       "distance": "6.0",
-       "director": "Dr. William Davis"
+       "director": "Dr. Harper Brown"
       }
      ],
      "kwargs": {},
@@ -1556,29 +1513,11 @@
       {
        "system": "Barnard's Star",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2202,
+       "tech_tier": 1,
+       "stage": "Digital",
+       "year": 2127,
        "distance": "6.0",
-       "director": "Dr. Mason Lewis"
-      }
-     ],
-     "kwargs": {},
-     "text": "Received, understood, cherished. Around Barnard's Star we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-2 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Barnard's Star",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2202,
-       "distance": "6.0",
-       "director": "Dr. Mason Lewis"
+       "director": "Dr. Harper Brown"
       }
      ],
      "kwargs": {},
@@ -1587,9 +1526,7 @@
    ],
    "responses": {
     "Barnard's Star": [
-     "Received, understood, cherished. Around Barnard's Star we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-0 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
      "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it.",
-     "Received, understood, cherished. Around Barnard's Star we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-2 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
      "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
     ]
    }
@@ -1624,7 +1561,7 @@
        "stage": "Digital",
        "year": 2052,
        "distance": "6.0",
-       "director": "Dr. William Lewis"
+       "director": "Dr. Isabella Taylor"
       }
      ],
      "kwargs": {},
@@ -1640,9 +1577,45 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2127,
+       "year": 2077,
        "distance": "6.0",
-       "director": "Dr. Olivia Walker"
+       "director": "Dr. James Brown"
+      }
+     ],
+     "kwargs": {},
+     "text": "Received, understood, cherished. Around Barnard's Star we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Digital",
+       "year": 2077,
+       "distance": "6.0",
+       "director": "Dr. James Brown"
+      }
+     ],
+     "kwargs": {},
+     "text": "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Digital",
+       "year": 2177,
+       "distance": "6.0",
+       "director": "Dr. Harper Johnson"
       }
      ],
      "kwargs": {},
@@ -1658,13 +1631,13 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2152,
+       "year": 2177,
        "distance": "6.0",
-       "director": "Dr. Elijah Brown"
+       "director": "Dr. Harper Johnson"
       }
      ],
      "kwargs": {},
-     "text": "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
+     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Barnard's Star welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
     },
     {
      "function": "alien_reply",
@@ -1676,9 +1649,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2152,
+       "year": 2177,
        "distance": "6.0",
-       "director": "Dr. Elijah Brown"
+       "director": "Dr. Harper Johnson"
       }
      ],
      "kwargs": {},
@@ -1688,8 +1661,10 @@
    "responses": {
     "Barnard's Star": [
      "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it.",
-     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Barnard's Star welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
+     "Received, understood, cherished. Around Barnard's Star we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
      "Friends on Earth: we received your call at Barnard's Star and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it.",
+     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Barnard's Star welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
+     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Barnard's Star welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
      "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Barnard's Star welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
     ]
    }
@@ -1815,42 +1790,6 @@
     {
      "function": "alien_reply",
      "args": [
-      "LR",
-      "hybrid_integrated",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2052,
-       "distance": "7.9",
-       "director": "Dr. James Johnson"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth, this is Wolf 359. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "hybrid_integrated",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2077,
-       "distance": "7.9",
-       "director": "Dr. Ava Smith"
-      }
-     ],
-     "kwargs": {},
-     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Wolf 359, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
       "LB",
       "biological_pure",
       {
@@ -1860,7 +1799,7 @@
        "stage": "Interplanetary",
        "year": 2102,
        "distance": "4.2",
-       "director": "Dr. Logan Wilson"
+       "director": "Dr. Mason Taylor"
       }
      ],
      "kwargs": {},
@@ -1878,7 +1817,7 @@
        "stage": "Early Radio",
        "year": 2102,
        "distance": "7.9",
-       "director": "Dr. Logan Wilson"
+       "director": "Dr. Mason Taylor"
       }
      ],
      "kwargs": {},
@@ -1894,9 +1833,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Interplanetary",
-       "year": 2127,
+       "year": 2102,
        "distance": "4.2",
-       "director": "Dr. William Taylor"
+       "director": "Dr. Mason Taylor"
       }
      ],
      "kwargs": {},
@@ -1905,51 +1844,30 @@
     {
      "function": "alien_reply",
      "args": [
-      "LR",
-      "hybrid_integrated",
+      "LB",
+      "biological_pure",
       {
-       "system": "Wolf 359",
+       "system": "Proxima Centauri",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
-       "stage": "Early Radio",
+       "stage": "Interplanetary",
        "year": 2127,
-       "distance": "7.9",
-       "director": "Dr. William Taylor"
+       "distance": "4.2",
+       "director": "Dr. William Brown"
       }
      ],
      "kwargs": {},
-     "text": "Earth, this is Wolf 359. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "hybrid_integrated",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2127,
-       "distance": "7.9",
-       "director": "Dr. William Taylor"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth, this is Wolf 359. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.2 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
     }
    ],
    "responses": {
     "Wolf 359": [
-     "Earth, this is Wolf 359. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next.",
-     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Wolf 359, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third.",
-     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware.",
-     "Earth, this is Wolf 359. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next.",
-     "Earth, this is Wolf 359. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware."
     ],
     "Proxima Centauri": [
      "Your transmission arrived at Proxima Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-0 instruments may not resolve all of it. It does not matter. You are heard.",
      "Your transmission arrived at Proxima Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-0 instruments may not resolve all of it. It does not matter. You are heard.",
+     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.2 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.2 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.2 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
     ]
@@ -1976,44 +1894,25 @@
     {
      "function": "alien_reply",
      "args": [
-      "LR",
-      "hybrid_integrated",
+      "LB",
+      "digital_ascended",
       {
-       "system": "Barnard's Star",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2102,
-       "distance": "6.0",
-       "director": "Dr. Charlotte Johnson"
-      }
-     ],
-     "kwargs": {},
-     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "hybrid_integrated",
-      {
-       "system": "Barnard's Star",
+       "system": "Alpha Centauri",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Interplanetary",
        "year": 2227,
-       "distance": "6.0",
-       "director": "Dr. Charlotte Young"
+       "distance": "4.4",
+       "director": "Dr. Emma Harris"
       }
      ],
      "kwargs": {},
-     "text": "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+     "text": "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Alpha Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
     }
    ],
    "responses": {
-    "Barnard's Star": [
-     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third.",
-     "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+    "Alpha Centauri": [
+     "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Alpha Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
     ]
    }
   },
@@ -2034,14 +1933,36 @@
      ],
      "kwargs": {},
      "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Benjamin Williams, Earth, 1977"
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2052,
+       "distance": "6.0",
+       "director": "Dr. Harper Smith"
+      }
+     ],
+     "kwargs": {},
+     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
     }
    ],
-   "responses": {}
+   "responses": {
+    "Barnard's Star": [
+     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+    ]
+   }
   },
   {
    "seed": 4,
    "profile": "talker",
-   "generation": 13,
+   "generation": 9,
    "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Benjamin Williams, Earth, 1977",
    "calls": [
     {
@@ -2055,50 +1976,9 @@
      ],
      "kwargs": {},
      "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Benjamin Williams, Earth, 1977"
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "hybrid_integrated",
-      {
-       "system": "Barnard's Star",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2252,
-       "distance": "6.0",
-       "director": "Dr. Noah Williams"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "hybrid_integrated",
-      {
-       "system": "Barnard's Star",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2252,
-       "distance": "6.0",
-       "director": "Dr. Noah Williams"
-      }
-     ],
-     "kwargs": {},
-     "text": "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-2 hardware."
     }
    ],
-   "responses": {
-    "Barnard's Star": [
-     "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next.",
-     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-2 hardware."
-    ]
-   }
+   "responses": {}
   },
   {
    "seed": 5,
@@ -2157,42 +2037,6 @@
     {
      "function": "alien_reply",
      "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Alpha Centauri",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2052,
-       "distance": "4.4",
-       "director": "Dr. Charlotte Brown"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Alpha Centauri",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2077,
-       "distance": "4.4",
-       "director": "Dr. Liam Jones"
-      }
-     ],
-     "kwargs": {},
-     "text": "To the warm-blooded voices of Earth: your signal reached Alpha Centauri in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
       "LR",
       "digital_ascended",
       {
@@ -2202,7 +2046,7 @@
        "stage": "Interstellar",
        "year": 2102,
        "distance": "4.2",
-       "director": "Dr. Olivia Lewis"
+       "director": "Dr. Sophia Smith"
       }
      ],
      "kwargs": {},
@@ -2220,11 +2064,26 @@
        "stage": "Interplanetary",
        "year": 2102,
        "distance": "4.4",
-       "director": "Dr. Olivia Lewis"
+       "director": "Dr. Sophia Smith"
       }
      ],
      "kwargs": {},
      "text": "Your transmission arrived at Alpha Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
+    },
+    {
+     "function": "swan_song",
+     "args": [
+      "philosophy",
+      "failed_transition",
+      {
+       "system": "Ross 154",
+       "existence_duration": "4361 years",
+       "existence_years": 4361,
+       "extinct_years_ago": 2082
+      }
+     ],
+     "kwargs": {},
+     "text": "There is a question every thinking species eventually asks: does the cosmos want to be known? We asked it for ten thousand years at Ross 154 and we found no answer, only the asking. Now we end - not in fire, in fatigue. We leave you the question, which is worth more than any answer we could have given. Stars do not care. The universe does not remember. Only each other matters. Hold on to each other.\n\n[Analysis: recurring references to 'two natures at war' - the old body and the new mind. The transmission matches the profile of a civilization that failed the biological-technological transition.]"
     }
    ],
    "responses": {
@@ -2234,8 +2093,6 @@
     ],
     "Alpha Centauri": [
      "Your transmission arrived at Alpha Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard.",
-     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
-     "To the warm-blooded voices of Earth: your signal reached Alpha Centauri in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
      "Your transmission arrived at Alpha Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
     ]
    }
@@ -2306,7 +2163,7 @@
        "stage": "Digital",
        "year": 2077,
        "distance": "6.0",
-       "director": "Dr. Mason Miller"
+       "director": "Dr. Charlotte Walker"
       }
      ],
      "kwargs": {},
@@ -2324,7 +2181,7 @@
        "stage": "Interstellar",
        "year": 2077,
        "distance": "4.2",
-       "director": "Dr. Mason Miller"
+       "director": "Dr. Charlotte Walker"
       }
      ],
      "kwargs": {},
@@ -2510,24 +2367,79 @@
       "LR",
       "digital_ascended",
       {
+       "system": "Proxima Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interstellar",
+       "year": 2252,
+       "distance": "4.2",
+       "director": "Dr. Emma Miller"
+      }
+     ],
+     "kwargs": {},
+     "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Ross 248",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Digital",
+       "year": 2252,
+       "distance": "10.3",
+       "director": "Dr. Emma Miller"
+      }
+     ],
+     "kwargs": {},
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 10.3 light-years of dark between us and we intend to keep it that way for now."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "digital_ascended",
+      {
        "system": "Alpha Centauri",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Digital",
        "year": 2252,
        "distance": "4.4",
-       "director": "Dr. Sophia Taylor"
+       "director": "Dr. Emma Miller"
       }
      ],
      "kwargs": {},
      "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Ross 248",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Digital",
+       "year": 2252,
+       "distance": "10.3",
+       "director": "Dr. Emma Miller"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth. We received your transmission at Ross 248. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     }
    ],
    "responses": {
     "Proxima Centauri": [
      "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share.",
      "Earth: your message contains 'Greetings from Earth. We seek peaceful contact.'. We parsed the intent as curiosity and the risk as considerable. We are digital; we have time to be careful and so should you. This reply is routed through relays that reveal nothing about Proxima Centauri. Learn to do the same, then write again.",
-     "Earth: your message contains 'Greetings from Earth. We seek peaceful contact.'. We parsed the intent as curiosity and the risk as considerable. We are digital; we have time to be careful and so should you. This reply is routed through relays that reveal nothing about Proxima Centauri. Learn to do the same, then write again."
+     "Earth: your message contains 'Greetings from Earth. We seek peaceful contact.'. We parsed the intent as curiosity and the risk as considerable. We are digital; we have time to be careful and so should you. This reply is routed through relays that reveal nothing about Proxima Centauri. Learn to do the same, then write again.",
+     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
     ],
     "Barnard's Star": [
      "Earth. We received your transmission at Barnard's Star. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
@@ -2538,6 +2450,10 @@
     ],
     "Alpha Centauri": [
      "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+    ],
+    "Ross 248": [
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 10.3 light-years of dark between us and we intend to keep it that way for now.",
+     "Earth. We received your transmission at Ross 248. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     ]
    }
   },
@@ -2601,9 +2517,31 @@
      ],
      "kwargs": {},
      "text": "To whoever sent the signal that reached us at 1420 megahertz: we received it. This reply is short because we know it must travel far and long, and we wanted the first thing you learn about us to be that we answer when called. We are Earth. We are listening now. - Dr. Mason Taylor, on behalf of a diplomatic, bold, cautious program"
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "hybrid_integrated",
+      {
+       "system": "Proxima Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Digital",
+       "year": 2102,
+       "distance": "4.2",
+       "director": "Dr. Liam Brown"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth, this is Proxima Centauri. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
     }
    ],
-   "responses": {}
+   "responses": {
+    "Proxima Centauri": [
+     "Earth, this is Proxima Centauri. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+    ]
+   }
   },
   {
    "seed": 6,
@@ -2689,11 +2627,11 @@
        "stage": "Digital",
        "year": 2177,
        "distance": "4.2",
-       "director": "Dr. Benjamin Johnson"
+       "director": "Dr. Benjamin Lewis"
       }
      ],
      "kwargs": {},
-     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Proxima Centauri, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+     "text": "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware."
     },
     {
      "function": "alien_reply",
@@ -2705,13 +2643,13 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Digital",
-       "year": 2202,
+       "year": 2227,
        "distance": "4.2",
-       "director": "Dr. James Hall"
+       "director": "Dr. Ava Miller"
       }
      ],
      "kwargs": {},
-     "text": "Earth, this is Proxima Centauri. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+     "text": "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-2 hardware."
     },
     {
      "function": "alien_reply",
@@ -2725,7 +2663,7 @@
        "stage": "Digital",
        "year": 2252,
        "distance": "4.2",
-       "director": "Dr. Benjamin Harris"
+       "director": "Dr. Logan Williams"
       }
      ],
      "kwargs": {},
@@ -2737,8 +2675,8 @@
      "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-0 hardware.",
      "Earth, this is Proxima Centauri. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next.",
      "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-0 hardware.",
-     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Proxima Centauri, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third.",
-     "Earth, this is Proxima Centauri. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next.",
+     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware.",
+     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-2 hardware.",
      "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-2 hardware."
     ]
    }
@@ -2835,9 +2773,27 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2052,
+       "year": 2077,
        "distance": "8.3",
-       "director": "Dr. Emma Lee"
+       "director": "Dr. William Williams"
+      }
+     ],
+     "kwargs": {},
+     "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "digital_ascended",
+      {
+       "system": "Lalande 21185",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Digital",
+       "year": 2227,
+       "distance": "8.3",
+       "director": "Dr. Amelia Davis"
       }
      ],
      "kwargs": {},
@@ -2846,6 +2802,7 @@
    ],
    "responses": {
     "Lalande 21185": [
+     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share.",
      "Earth: your message contains 'Greetings from Earth. We seek peaceful contact.'. We parsed the intent as curiosity and the risk as considerable. We are digital; we have time to be careful and so should you. This reply is routed through relays that reveal nothing about Lalande 21185. Learn to do the same, then write again."
     ]
    }
@@ -2876,15 +2833,15 @@
       {
        "system": "Lalande 21185",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
+       "tech_tier": 1,
        "stage": "Digital",
-       "year": 2227,
+       "year": 2152,
        "distance": "8.3",
-       "director": "Dr. Logan Davis"
+       "director": "Dr. Logan Lewis"
       }
      ],
      "kwargs": {},
-     "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+     "text": "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Lalande 21185. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things."
     },
     {
      "function": "alien_reply",
@@ -2894,21 +2851,42 @@
       {
        "system": "Lalande 21185",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
+       "tech_tier": 1,
        "stage": "Digital",
-       "year": 2227,
+       "year": 2202,
        "distance": "8.3",
-       "director": "Dr. Logan Davis"
+       "director": "Dr. Amelia Young"
       }
      ],
      "kwargs": {},
-     "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+     "text": "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Lalande 21185. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Proxima Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2252,
+       "distance": "4.2",
+       "director": "Dr. William Davis"
+      }
+     ],
+     "kwargs": {},
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 4.2 light-years of dark between us and we intend to keep it that way for now."
     }
    ],
    "responses": {
+    "Proxima Centauri": [
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 4.2 light-years of dark between us and we intend to keep it that way for now."
+    ],
     "Lalande 21185": [
-     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share.",
-     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Lalande 21185. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things.",
+     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Lalande 21185. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things."
     ]
    }
   },
@@ -2957,7 +2935,7 @@
   {
    "seed": 8,
    "profile": "talker",
-   "generation": 13,
+   "generation": 9,
    "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Walker",
    "calls": [
     {
@@ -3032,6 +3010,24 @@
     {
      "function": "alien_reply",
      "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2052,
+       "distance": "6.0",
+       "director": "Dr. Charlotte Smith"
+      }
+     ],
+     "kwargs": {},
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 6.0 light-years of dark between us and we intend to keep it that way for now."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
       "LB",
       "biological_pure",
       {
@@ -3041,7 +3037,7 @@
        "stage": "Digital",
        "year": 2077,
        "distance": "4.4",
-       "director": "Dr. Olivia Young"
+       "director": "Dr. Harper Harris"
       }
      ],
      "kwargs": {},
@@ -3057,31 +3053,31 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Interplanetary",
-       "year": 2127,
+       "year": 2102,
        "distance": "6.0",
-       "director": "Dr. James Taylor"
+       "director": "Dr. Isabella Walker"
       }
      ],
      "kwargs": {},
-     "text": "Earth. We received your transmission at Barnard's Star. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 6.0 light-years of dark between us and we intend to keep it that way for now."
     },
     {
      "function": "alien_reply",
      "args": [
-      "LB",
+      "LR",
       "biological_pure",
       {
-       "system": "Alpha Centauri",
+       "system": "Barnard's Star",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
-       "stage": "Digital",
+       "stage": "Interplanetary",
        "year": 2127,
-       "distance": "4.4",
-       "director": "Dr. James Taylor"
+       "distance": "6.0",
+       "director": "Dr. Olivia Brown"
       }
      ],
      "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
+     "text": "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
     },
     {
      "function": "alien_reply",
@@ -3092,28 +3088,10 @@
        "system": "Alpha Centauri",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2252,
+       "stage": "Digital",
+       "year": 2202,
        "distance": "4.4",
-       "director": "Dr. William Young"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Alpha Centauri",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2252,
-       "distance": "4.4",
-       "director": "Dr. William Young"
+       "director": "Dr. Logan Clark"
       }
      ],
      "kwargs": {},
@@ -3129,9 +3107,45 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Interplanetary",
-       "year": 2252,
+       "year": 2227,
        "distance": "4.4",
-       "director": "Dr. William Young"
+       "director": "Dr. Noah Davis"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "biological_pure",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2227,
+       "distance": "4.4",
+       "director": "Dr. Noah Davis"
+      }
+     ],
+     "kwargs": {},
+     "text": "To the warm-blooded voices of Earth: your signal reached Alpha Centauri in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "biological_pure",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2227,
+       "distance": "4.4",
+       "director": "Dr. Noah Davis"
       }
      ],
      "kwargs": {},
@@ -3143,13 +3157,15 @@
      "Your transmission arrived at Alpha Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-0 instruments may not resolve all of it. It does not matter. You are heard.",
      "Your transmission arrived at Alpha Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard.",
      "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
-     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
+     "To the warm-blooded voices of Earth: your signal reached Alpha Centauri in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
      "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "To the warm-blooded voices of Earth: your signal reached Alpha Centauri in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
      "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
     ],
     "Barnard's Star": [
-     "Earth. We received your transmission at Barnard's Star. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 6.0 light-years of dark between us and we intend to keep it that way for now.",
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 6.0 light-years of dark between us and we intend to keep it that way for now.",
+     "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
     ]
    }
   },
@@ -3463,24 +3479,6 @@
      "function": "alien_reply",
      "args": [
       "LR",
-      "biological_pure",
-      {
-       "system": "Barnard's Star",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2052,
-       "distance": "6.0",
-       "director": "Dr. James Brown"
-      }
-     ],
-     "kwargs": {},
-     "text": "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
       "digital_ascended",
       {
        "system": "Lalande 21185",
@@ -3489,7 +3487,7 @@
        "stage": "Interstellar",
        "year": 2052,
        "distance": "8.3",
-       "director": "Dr. James Brown"
+       "director": "Dr. Isabella Brown"
       }
      ],
      "kwargs": {},
@@ -3507,7 +3505,25 @@
        "stage": "Digital",
        "year": 2052,
        "distance": "4.4",
-       "director": "Dr. James Brown"
+       "director": "Dr. Isabella Brown"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "biological_pure",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Digital",
+       "year": 2052,
+       "distance": "4.4",
+       "director": "Dr. Isabella Brown"
       }
      ],
      "kwargs": {},
@@ -3752,6 +3768,7 @@
     "Alpha Centauri": [
      "To the warm-blooded voices of Earth: your signal reached Alpha Centauri in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
      "To the warm-blooded voices of Earth: your signal reached Alpha Centauri in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
+     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "Your transmission arrived at Alpha Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard.",
      "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "Your transmission arrived at Alpha Centauri carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-2 instruments may not resolve all of it. It does not matter. You are heard."
@@ -3760,7 +3777,6 @@
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
      "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 6.0 light-years of dark between us and we intend to keep it that way for now.",
-     "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
      "Earth. We received your transmission at Barnard's Star. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
@@ -3824,7 +3840,7 @@
   {
    "seed": 10,
    "profile": "talker",
-   "generation": 13,
+   "generation": 6,
    "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Amelia Hall",
    "calls": [
     {
@@ -3877,51 +3893,11 @@
      ],
      "kwargs": {},
      "text": "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Wolf 359 in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "biological_pure",
-      {
-       "system": "Proxima Centauri",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2052,
-       "distance": "4.2",
-       "director": "Dr. Noah Wilson"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth. We received your transmission at Proxima Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "digital_ascended",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2077,
-       "distance": "7.9",
-       "director": "Dr. Liam Smith"
-      }
-     ],
-     "kwargs": {},
-     "text": "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Wolf 359 long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
     }
    ],
    "responses": {
     "Wolf 359": [
-     "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Wolf 359 in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime.",
-     "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Wolf 359 long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
-    ],
-    "Proxima Centauri": [
-     "Earth. We received your transmission at Proxima Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
+     "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Wolf 359 in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
     ]
    }
   },
@@ -4182,31 +4158,13 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Digital",
-       "year": 2202,
-       "distance": "7.9",
-       "director": "Dr. Elijah Johnson"
-      }
-     ],
-     "kwargs": {},
-     "text": "Signal acknowledged. We are the continuation of a people who once had bodies around Wolf 359. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "digital_ascended",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
        "year": 2227,
        "distance": "7.9",
-       "director": "Dr. Isabella Williams"
+       "director": "Dr. Amelia Miller"
       }
      ],
      "kwargs": {},
-     "text": "Signal acknowledged. We are the continuation of a people who once had bodies around Wolf 359. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
+     "text": "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Wolf 359 long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
     }
    ],
    "responses": {
@@ -4216,8 +4174,7 @@
      "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Wolf 359 long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect.",
      "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Wolf 359 in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime.",
      "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Wolf 359 long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect.",
-     "Signal acknowledged. We are the continuation of a people who once had bodies around Wolf 359. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly.",
-     "Signal acknowledged. We are the continuation of a people who once had bodies around Wolf 359. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
+     "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Wolf 359 long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
     ],
     "Proxima Centauri": [
      "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
@@ -4298,31 +4255,12 @@
      ],
      "kwargs": {},
      "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "digital_ascended",
-      {
-       "system": "Ross 154",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2102,
-       "distance": "9.7",
-       "director": "Dr. Isabella Lee"
-      }
-     ],
-     "kwargs": {},
-     "text": "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things."
     }
    ],
    "responses": {
     "Ross 154": [
      "Earth: your message contains 'Greetings from Earth. We seek peaceful contact.'. We parsed the intent as curiosity and the risk as considerable. We are digital; we have time to be careful and so should you. This reply is routed through relays that reveal nothing about Ross 154. Learn to do the same, then write again.",
-     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share.",
-     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things."
+     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
     ]
    }
   },
@@ -4379,31 +4317,12 @@
      ],
      "kwargs": {},
      "text": "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "digital_ascended",
-      {
-       "system": "Ross 154",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2227,
-       "distance": "9.7",
-       "director": "Dr. Charlotte Davis"
-      }
-     ],
-     "kwargs": {},
-     "text": "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-2 signal is very loud. Reduce it. Then we may speak of larger things."
     }
    ],
    "responses": {
     "Ross 154": [
      "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things.",
-     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things.",
-     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-2 signal is very loud. Reduce it. Then we may speak of larger things."
+     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Ross 154. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-1 signal is very loud. Reduce it. Then we may speak of larger things."
     ]
    }
   },
@@ -4455,19 +4374,38 @@
        "stage": "Digital",
        "year": 2127,
        "distance": "8.3",
-       "director": "Dr. Amelia Smith"
+       "director": "Dr. Mason Taylor"
       }
      ],
      "kwargs": {},
-     "text": "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
+     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Digital",
+       "year": 2177,
+       "distance": "4.4",
+       "director": "Dr. Ava Davis"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     }
    ],
    "responses": {
     "Alpha Centauri": [
-     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 4.4 light-years of dark between us and we intend to keep it that way for now."
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 4.4 light-years of dark between us and we intend to keep it that way for now.",
+     "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     ],
     "Lalande 21185": [
-     "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
+     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
     ]
    }
   },
@@ -4533,29 +4471,11 @@
       {
        "system": "Lalande 21185",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Digital",
-       "year": 2102,
-       "distance": "8.3",
-       "director": "Dr. William Lee"
-      }
-     ],
-     "kwargs": {},
-     "text": "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Digital",
        "year": 2227,
        "distance": "8.3",
-       "director": "Dr. Noah Clark"
+       "director": "Dr. Emma Walker"
       }
      ],
      "kwargs": {},
@@ -4573,20 +4493,19 @@
        "stage": "Digital",
        "year": 2252,
        "distance": "8.3",
-       "director": "Dr. Harper Lee"
+       "director": "Dr. Charlotte Young"
       }
      ],
      "kwargs": {},
-     "text": "Friends on Earth: we received your call at Lalande 21185 and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
+     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
     }
    ],
    "responses": {
     "Lalande 21185": [
      "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
      "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
-     "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
      "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
-     "Friends on Earth: we received your call at Lalande 21185 and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
+     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
     ]
    }
   },
@@ -4647,60 +4566,6 @@
     {
      "function": "alien_reply",
      "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2052,
-       "distance": "8.3",
-       "director": "Dr. Mason Miller"
-      }
-     ],
-     "kwargs": {},
-     "text": "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2052,
-       "distance": "8.3",
-       "director": "Dr. Mason Miller"
-      }
-     ],
-     "kwargs": {},
-     "text": "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Early Radio",
-       "year": 2077,
-       "distance": "8.3",
-       "director": "Dr. Amelia Clark"
-      }
-     ],
-     "kwargs": {},
-     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
       "LR",
       "biological_pure",
       {
@@ -4708,9 +4573,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2077,
+       "year": 2102,
        "distance": "4.4",
-       "director": "Dr. Amelia Clark"
+       "director": "Dr. Liam Wilson"
       }
      ],
      "kwargs": {},
@@ -4719,20 +4584,20 @@
     {
      "function": "alien_reply",
      "args": [
-      "LB",
-      "hybrid_integrated",
+      "LR",
+      "biological_pure",
       {
-       "system": "Lalande 21185",
+       "system": "Wolf 359",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
-       "stage": "Digital",
+       "stage": "Interplanetary",
        "year": 2127,
-       "distance": "8.3",
-       "director": "Dr. Logan Wilson"
+       "distance": "7.9",
+       "director": "Dr. Sophia Hall"
       }
      ],
      "kwargs": {},
-     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
+     "text": "Earth. We received your transmission at Wolf 359. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     },
     {
      "function": "alien_reply",
@@ -4746,7 +4611,7 @@
        "stage": "Digital",
        "year": 2127,
        "distance": "8.3",
-       "director": "Dr. Logan Wilson"
+       "director": "Dr. Sophia Hall"
       }
      ],
      "kwargs": {},
@@ -4762,63 +4627,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2177,
+       "year": 2152,
        "distance": "4.4",
-       "director": "Dr. Harper Harris"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Digital",
-       "year": 2177,
-       "distance": "8.3",
-       "director": "Dr. Harper Harris"
-      }
-     ],
-     "kwargs": {},
-     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "hybrid_integrated",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2202,
-       "distance": "8.3",
-       "director": "Dr. Liam Taylor"
-      }
-     ],
-     "kwargs": {},
-     "text": "Friends on Earth: we received your call at Lalande 21185 and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "biological_pure",
-      {
-       "system": "Alpha Centauri",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2227,
-       "distance": "4.4",
-       "director": "Dr. Noah Wilson"
+       "director": "Dr. James Brown"
       }
      ],
      "kwargs": {},
@@ -4827,20 +4638,56 @@
     {
      "function": "alien_reply",
      "args": [
-      "LB",
-      "hybrid_integrated",
+      "LR",
+      "biological_pure",
       {
-       "system": "Lalande 21185",
+       "system": "Wolf 359",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2227,
-       "distance": "8.3",
-       "director": "Dr. Noah Wilson"
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2177,
+       "distance": "7.9",
+       "director": "Dr. Liam Taylor"
       }
      ],
      "kwargs": {},
-     "text": "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 7.9 light-years of dark between us and we intend to keep it that way for now."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Wolf 359",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2202,
+       "distance": "7.9",
+       "director": "Dr. Emma Williams"
+      }
+     ],
+     "kwargs": {},
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 7.9 light-years of dark between us and we intend to keep it that way for now."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Wolf 359",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2227,
+       "distance": "7.9",
+       "director": "Dr. Sophia Wilson"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth. We received your transmission at Wolf 359. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     },
     {
      "function": "alien_reply",
@@ -4854,7 +4701,7 @@
        "stage": "Digital",
        "year": 2227,
        "distance": "4.4",
-       "director": "Dr. Noah Wilson"
+       "director": "Dr. Sophia Wilson"
       }
      ],
      "kwargs": {},
@@ -4872,32 +4719,49 @@
        "stage": "Interplanetary",
        "year": 2252,
        "distance": "4.4",
-       "director": "Dr. Benjamin Williams"
+       "director": "Dr. Ava Young"
       }
      ],
      "kwargs": {},
-     "text": "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
+     "text": "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Wolf 359",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2252,
+       "distance": "7.9",
+       "director": "Dr. Ava Young"
+      }
+     ],
+     "kwargs": {},
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 7.9 light-years of dark between us and we intend to keep it that way for now."
     }
    ],
    "responses": {
     "Alpha Centauri": [
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
-     "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
      "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 4.4 light-years of dark between us and we intend to keep it that way for now.",
      "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 4.4 light-years of dark between us and we intend to keep it that way for now.",
-     "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
+     "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
     ],
     "Lalande 21185": [
      "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-0 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
      "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-0 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
-     "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
-     "Received, understood, cherished. Around Lalande 21185 we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-1 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
-     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
-     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
-     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
-     "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully.",
-     "Friends on Earth: we received your call at Lalande 21185 and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it.",
      "We answer with both halves of ourselves: the part that still feels the sun on skin, and the part that can hold your entire broadcast in a single glance. Both are glad. Lalande 21185 welcomes Earth. Our first gift is a warning wrapped in a story, and our second is a question: what will you keep of yourselves when you begin to change? We kept our songs. Choose carefully, and joyfully."
+    ],
+    "Wolf 359": [
+     "Earth. We received your transmission at Wolf 359. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 7.9 light-years of dark between us and we intend to keep it that way for now.",
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 7.9 light-years of dark between us and we intend to keep it that way for now.",
+     "Earth. We received your transmission at Wolf 359. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 7.9 light-years of dark between us and we intend to keep it that way for now."
     ]
    }
   },
@@ -4923,24 +4787,43 @@
      "function": "alien_reply",
      "args": [
       "LB",
-      "digital_ascended",
+      "biological_pure",
       {
-       "system": "Wolf 359",
+       "system": "Sirius",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
+       "tech_tier": 1,
        "stage": "Interplanetary",
-       "year": 2227,
-       "distance": "7.9",
-       "director": "Dr. Liam Hall"
+       "year": 2127,
+       "distance": "8.6",
+       "director": "Dr. Charlotte Clark"
       }
      ],
      "kwargs": {},
-     "text": "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Wolf 359 in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
+     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "biological_pure",
+      {
+       "system": "Sirius",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2202,
+       "distance": "8.6",
+       "director": "Dr. Emma Walker"
+      }
+     ],
+     "kwargs": {},
+     "text": "Your transmission arrived at Sirius carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-2 instruments may not resolve all of it. It does not matter. You are heard."
     }
    ],
    "responses": {
-    "Wolf 359": [
-     "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Wolf 359 in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
+    "Sirius": [
+     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
+     "Your transmission arrived at Sirius carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-2 instruments may not resolve all of it. It does not matter. You are heard."
     ]
    }
   },
@@ -4997,30 +4880,11 @@
      ],
      "kwargs": {},
      "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Sirius",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
-       "year": 2252,
-       "distance": "8.6",
-       "director": "Dr. Noah Walker"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
     }
    ],
    "responses": {
     "Sirius": [
      "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
-     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
     ]
    }
@@ -5071,67 +4935,13 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Interplanetary",
-       "year": 2077,
-       "distance": "8.6",
-       "director": "Dr. Emma Young"
-      }
-     ],
-     "kwargs": {},
-     "text": "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Sirius",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2077,
-       "distance": "8.6",
-       "director": "Dr. Emma Young"
-      }
-     ],
-     "kwargs": {},
-     "text": "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Sirius",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
        "year": 2102,
        "distance": "8.6",
-       "director": "Dr. Sophia Brown"
+       "director": "Dr. William Davis"
       }
      ],
      "kwargs": {},
-     "text": "Your transmission arrived at Sirius carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Sirius",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2127,
-       "distance": "8.6",
-       "director": "Dr. Noah Miller"
-      }
-     ],
-     "kwargs": {},
-     "text": "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight."
+     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
     },
     {
      "function": "alien_reply",
@@ -5145,7 +4955,7 @@
        "stage": "Interplanetary",
        "year": 2152,
        "distance": "8.6",
-       "director": "Dr. Mason Johnson"
+       "director": "Dr. Logan Clark"
       }
      ],
      "kwargs": {},
@@ -5163,7 +4973,25 @@
        "stage": "Interplanetary",
        "year": 2177,
        "distance": "8.6",
-       "director": "Dr. Harper Miller"
+       "director": "Dr. Ava Walker"
+      }
+     ],
+     "kwargs": {},
+     "text": "Your transmission arrived at Sirius carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "biological_pure",
+      {
+       "system": "Sirius",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2202,
+       "distance": "8.6",
+       "director": "Dr. Sophia Harris"
       }
      ],
      "kwargs": {},
@@ -5173,11 +5001,9 @@
    "responses": {
     "Sirius": [
      "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
-     "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
+     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 8.6 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
      "Your transmission arrived at Sirius carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard.",
-     "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
-     "To the warm-blooded voices of Earth: your signal reached Sirius in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
      "Your transmission arrived at Sirius carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
     ]
    }
@@ -5265,15 +5091,15 @@
       {
        "system": "Lalande 21185",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
+       "tech_tier": 2,
        "stage": "Digital",
-       "year": 2152,
+       "year": 2252,
        "distance": "8.3",
-       "director": "Dr. Olivia Lee"
+       "director": "Dr. Charlotte Smith"
       }
      ],
      "kwargs": {},
-     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now."
+     "text": "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
     },
     {
      "function": "alien_reply",
@@ -5285,9 +5111,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Digital",
-       "year": 2202,
+       "year": 2252,
        "distance": "8.3",
-       "director": "Dr. Benjamin Hall"
+       "director": "Dr. Charlotte Smith"
       }
      ],
      "kwargs": {},
@@ -5298,7 +5124,7 @@
     "Lalande 21185": [
      "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
-     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now.",
+     "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
      "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now."
     ]
    }
@@ -5385,45 +5211,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2127,
+       "year": 2102,
        "distance": "8.3",
-       "director": "Dr. Isabella Davis"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "biological_pure",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Digital",
-       "year": 2152,
-       "distance": "8.3",
-       "director": "Dr. Charlotte Clark"
-      }
-     ],
-     "kwargs": {},
-     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "biological_pure",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Digital",
-       "year": 2177,
-       "distance": "8.3",
-       "director": "Dr. Isabella Walker"
+       "director": "Dr. Sophia Miller"
       }
      ],
      "kwargs": {},
@@ -5439,9 +5229,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 2,
        "stage": "Digital",
-       "year": 2252,
+       "year": 2227,
        "distance": "8.3",
-       "director": "Dr. Charlotte Hall"
+       "director": "Dr. Charlotte Walker"
       }
      ],
      "kwargs": {},
@@ -5452,8 +5242,6 @@
     "Lalande 21185": [
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
      "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire.",
-     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now.",
-     "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
      "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now.",
      "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now.",
      "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
@@ -5850,38 +5638,38 @@
     {
      "function": "alien_reply",
      "args": [
-      "LR",
-      "hybrid_integrated",
+      "LB",
+      "biological_pure",
       {
-       "system": "Barnard's Star",
+       "system": "Wolf 359",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
-       "stage": "Digital",
-       "year": 2077,
-       "distance": "6.0",
-       "director": "Dr. Sophia Wilson"
+       "stage": "Interplanetary",
+       "year": 2127,
+       "distance": "7.9",
+       "director": "Dr. Liam Young"
       }
      ],
      "kwargs": {},
-     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+     "text": "Your transmission arrived at Wolf 359 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
     },
     {
      "function": "alien_reply",
      "args": [
-      "LR",
-      "hybrid_integrated",
+      "LB",
+      "biological_pure",
       {
-       "system": "Barnard's Star",
+       "system": "Wolf 359",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
-       "stage": "Digital",
-       "year": 2127,
-       "distance": "6.0",
-       "director": "Dr. Isabella Lee"
+       "stage": "Interplanetary",
+       "year": 2152,
+       "distance": "7.9",
+       "director": "Dr. Emma Wilson"
       }
      ],
      "kwargs": {},
-     "text": "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware."
+     "text": "Your transmission arrived at Wolf 359 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
     },
     {
      "function": "alien_reply",
@@ -5895,11 +5683,11 @@
        "stage": "Digital",
        "year": 2152,
        "distance": "6.0",
-       "director": "Dr. Sophia Brown"
+       "director": "Dr. Emma Wilson"
       }
      ],
      "kwargs": {},
-     "text": "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware."
+     "text": "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
     },
     {
      "function": "alien_reply",
@@ -5911,27 +5699,9 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Interplanetary",
-       "year": 2177,
-       "distance": "7.9",
-       "director": "Dr. Benjamin Young"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interplanetary",
        "year": 2202,
        "distance": "7.9",
-       "director": "Dr. Ava Lewis"
+       "director": "Dr. Amelia Davis"
       }
      ],
      "kwargs": {},
@@ -5945,11 +5715,11 @@
       {
        "system": "Wolf 359",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
+       "tech_tier": 1,
        "stage": "Interplanetary",
        "year": 2202,
        "distance": "7.9",
-       "director": "Dr. Ava Lewis"
+       "director": "Dr. Amelia Davis"
       }
      ],
      "kwargs": {},
@@ -5967,7 +5737,7 @@
        "stage": "Digital",
        "year": 2252,
        "distance": "6.0",
-       "director": "Dr. Sophia Harris"
+       "director": "Dr. Noah Wilson"
       }
      ],
      "kwargs": {},
@@ -5981,14 +5751,13 @@
      "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-0 hardware.",
      "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third.",
      "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third.",
-     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third.",
-     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware.",
-     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware.",
+     "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next.",
      "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
     ],
     "Wolf 359": [
      "Your transmission arrived at Wolf 359 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard.",
-     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
+     "Your transmission arrived at Wolf 359 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard.",
+     "Your transmission arrived at Wolf 359 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard.",
      "To the warm-blooded voices of Earth: your signal reached Wolf 359 in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight.",
      "To the warm-blooded voices of Earth: your signal reached Wolf 359 in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight."
     ]
@@ -6011,153 +5780,6 @@
      ],
      "kwargs": {},
      "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson"
-    }
-   ],
-   "responses": {}
-  },
-  {
-   "seed": 17,
-   "profile": "balanced",
-   "generation": 13,
-   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson",
-   "calls": [
-    {
-     "function": "director_message",
-     "args": [
-      {
-       "director": "Dr. Ava Johnson",
-       "traits": "visionary, traditional, intuitive",
-       "year": 1977
-      }
-     ],
-     "kwargs": {},
-     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson"
-    }
-   ],
-   "responses": {}
-  },
-  {
-   "seed": 17,
-   "profile": "talker",
-   "generation": 13,
-   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson",
-   "calls": [
-    {
-     "function": "director_message",
-     "args": [
-      {
-       "director": "Dr. Ava Johnson",
-       "traits": "visionary, traditional, intuitive",
-       "year": 1977
-      }
-     ],
-     "kwargs": {},
-     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson"
-    }
-   ],
-   "responses": {}
-  },
-  {
-   "seed": 18,
-   "profile": "observer",
-   "generation": 13,
-   "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977",
-   "calls": [
-    {
-     "function": "director_message",
-     "args": [
-      {
-       "director": "Dr. Isabella Miller",
-       "traits": "analytical, intuitive, traditional",
-       "year": 1977
-      }
-     ],
-     "kwargs": {},
-     "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977"
-    }
-   ],
-   "responses": {}
-  },
-  {
-   "seed": 18,
-   "profile": "balanced",
-   "generation": 13,
-   "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977",
-   "calls": [
-    {
-     "function": "director_message",
-     "args": [
-      {
-       "director": "Dr. Isabella Miller",
-       "traits": "analytical, intuitive, traditional",
-       "year": 1977
-      }
-     ],
-     "kwargs": {},
-     "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977"
-    }
-   ],
-   "responses": {}
-  },
-  {
-   "seed": 18,
-   "profile": "talker",
-   "generation": 13,
-   "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977",
-   "calls": [
-    {
-     "function": "director_message",
-     "args": [
-      {
-       "director": "Dr. Isabella Miller",
-       "traits": "analytical, intuitive, traditional",
-       "year": 1977
-      }
-     ],
-     "kwargs": {},
-     "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977"
-    }
-   ],
-   "responses": {}
-  },
-  {
-   "seed": 19,
-   "profile": "observer",
-   "generation": 13,
-   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller",
-   "calls": [
-    {
-     "function": "director_message",
-     "args": [
-      {
-       "director": "Dr. Olivia Miller",
-       "traits": "bold",
-       "year": 1977
-      }
-     ],
-     "kwargs": {},
-     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller"
-    }
-   ],
-   "responses": {}
-  },
-  {
-   "seed": 19,
-   "profile": "balanced",
-   "generation": 13,
-   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller",
-   "calls": [
-    {
-     "function": "director_message",
-     "args": [
-      {
-       "director": "Dr. Olivia Miller",
-       "traits": "bold",
-       "year": 1977
-      }
-     ],
-     "kwargs": {},
-     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller"
     },
     {
      "function": "alien_reply",
@@ -6165,49 +5787,260 @@
       "LR",
       "biological_pure",
       {
-       "system": "Lalande 21185",
+       "system": "Alpha Centauri",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2202,
-       "distance": "8.3",
-       "director": "Dr. Charlotte Wilson"
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2127,
+       "distance": "4.4",
+       "director": "Dr. Mason Brown"
       }
      ],
      "kwargs": {},
-     "text": "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "hybrid_integrated",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Interstellar",
-       "year": 2252,
-       "distance": "7.9",
-       "director": "Dr. Ava Wilson"
-      }
-     ],
-     "kwargs": {},
-     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Wolf 359, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+     "text": "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     }
    ],
    "responses": {
-    "Lalande 21185": [
-     "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
-    ],
-    "Wolf 359": [
-     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Wolf 359, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+    "Alpha Centauri": [
+     "Earth. We received your transmission at Alpha Centauri. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     ]
    }
   },
   {
-   "seed": 19,
+   "seed": 17,
+   "profile": "balanced",
+   "generation": 13,
+   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson",
+   "calls": [
+    {
+     "function": "director_message",
+     "args": [
+      {
+       "director": "Dr. Ava Johnson",
+       "traits": "visionary, traditional, intuitive",
+       "year": 1977
+      }
+     ],
+     "kwargs": {},
+     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson"
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "digital_ascended",
+      {
+       "system": "Ross 248",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2227,
+       "distance": "10.3",
+       "director": "Dr. James Johnson"
+      }
+     ],
+     "kwargs": {},
+     "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "digital_ascended",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2252,
+       "distance": "4.4",
+       "director": "Dr. William Miller"
+      }
+     ],
+     "kwargs": {},
+     "text": "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Alpha Centauri. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-2 signal is very loud. Reduce it. Then we may speak of larger things."
+    }
+   ],
+   "responses": {
+    "Alpha Centauri": [
+     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Alpha Centauri. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-2 signal is very loud. Reduce it. Then we may speak of larger things."
+    ],
+    "Ross 248": [
+     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
+    ]
+   }
+  },
+  {
+   "seed": 17,
    "profile": "talker",
+   "generation": 12,
+   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson",
+   "calls": [
+    {
+     "function": "director_message",
+     "args": [
+      {
+       "director": "Dr. Ava Johnson",
+       "traits": "visionary, traditional, intuitive",
+       "year": 1977
+      }
+     ],
+     "kwargs": {},
+     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Ava Johnson"
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "digital_ascended",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2127,
+       "distance": "4.4",
+       "director": "Dr. Isabella Lee"
+      }
+     ],
+     "kwargs": {},
+     "text": "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Alpha Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "digital_ascended",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2227,
+       "distance": "4.4",
+       "director": "Dr. Liam Wilson"
+      }
+     ],
+     "kwargs": {},
+     "text": "Signal acknowledged. We are the continuation of a people who once had bodies around Alpha Centauri. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
+    }
+   ],
+   "responses": {
+    "Alpha Centauri": [
+     "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Alpha Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect.",
+     "Signal acknowledged. We are the continuation of a people who once had bodies around Alpha Centauri. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
+    ]
+   }
+  },
+  {
+   "seed": 18,
+   "profile": "observer",
+   "generation": 13,
+   "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977",
+   "calls": [
+    {
+     "function": "director_message",
+     "args": [
+      {
+       "director": "Dr. Isabella Miller",
+       "traits": "analytical, intuitive, traditional",
+       "year": 1977
+      }
+     ],
+     "kwargs": {},
+     "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977"
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "biological_pure",
+      {
+       "system": "Epsilon Eridani",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2227,
+       "distance": "10.5",
+       "director": "Dr. Isabella Williams"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 10.5 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
+    }
+   ],
+   "responses": {
+    "Epsilon Eridani": [
+     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 10.5 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
+    ]
+   }
+  },
+  {
+   "seed": 18,
+   "profile": "balanced",
+   "generation": 13,
+   "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977",
+   "calls": [
+    {
+     "function": "director_message",
+     "args": [
+      {
+       "director": "Dr. Isabella Miller",
+       "traits": "analytical, intuitive, traditional",
+       "year": 1977
+      }
+     ],
+     "kwargs": {},
+     "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977"
+    }
+   ],
+   "responses": {}
+  },
+  {
+   "seed": 18,
+   "profile": "talker",
+   "generation": 6,
+   "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977",
+   "calls": [
+    {
+     "function": "director_message",
+     "args": [
+      {
+       "director": "Dr. Isabella Miller",
+       "traits": "analytical, intuitive, traditional",
+       "year": 1977
+      }
+     ],
+     "kwargs": {},
+     "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Isabella Miller, Earth, 1977"
+    }
+   ],
+   "responses": {}
+  },
+  {
+   "seed": 19,
+   "profile": "observer",
+   "generation": 13,
+   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller",
+   "calls": [
+    {
+     "function": "director_message",
+     "args": [
+      {
+       "director": "Dr. Olivia Miller",
+       "traits": "bold",
+       "year": 1977
+      }
+     ],
+     "kwargs": {},
+     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller"
+    }
+   ],
+   "responses": {}
+  },
+  {
+   "seed": 19,
+   "profile": "balanced",
    "generation": 13,
    "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller",
    "calls": [
@@ -6231,11 +6064,11 @@
       {
        "system": "Lalande 21185",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
+       "tech_tier": 2,
        "stage": "Digital",
        "year": 2202,
        "distance": "8.3",
-       "director": "Dr. James Miller"
+       "director": "Dr. Harper Davis"
       }
      ],
      "kwargs": {},
@@ -6253,38 +6086,40 @@
        "stage": "Digital",
        "year": 2227,
        "distance": "8.3",
-       "director": "Dr. Liam Young"
+       "director": "Dr. Logan Wilson"
       }
      ],
      "kwargs": {},
      "text": "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LR",
-      "biological_pure",
-      {
-       "system": "Lalande 21185",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2252,
-       "distance": "8.3",
-       "director": "Dr. William Smith"
-      }
-     ],
-     "kwargs": {},
-     "text": "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
     }
    ],
    "responses": {
     "Lalande 21185": [
      "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now.",
-     "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours.",
-     "Your message was discussed by our councils for two of your years. Half of us wished to stay silent. This reply is the compromise: acknowledgement, no coordinates, one question. Who else has heard you? Answer honestly. The silence between stars exists for reasons our ancestors learned in fire."
+     "Earth. We received your transmission at Lalande 21185. We have listened to your sky for a long time before deciding to answer. We are a people of flesh and we have learned, at great cost, that not every voice in the dark is kind. State plainly what you want from contact. We will not share the positions of our worlds, and we advise you to be equally careful with yours."
     ]
    }
+  },
+  {
+   "seed": 19,
+   "profile": "talker",
+   "generation": 4,
+   "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller",
+   "calls": [
+    {
+     "function": "director_message",
+     "args": [
+      {
+       "director": "Dr. Olivia Miller",
+       "traits": "bold",
+       "year": 1977
+      }
+     ],
+     "kwargs": {},
+     "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Miller"
+    }
+   ],
+   "responses": {}
   },
   {
    "seed": 20,
@@ -6330,11 +6165,11 @@
       {
        "system": "Proxima Centauri",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
+       "tech_tier": 2,
        "stage": "Digital",
-       "year": 2102,
+       "year": 2177,
        "distance": "4.2",
-       "director": "Dr. Benjamin Smith"
+       "director": "Dr. Logan Lewis"
       }
      ],
      "kwargs": {},
@@ -6406,60 +6241,6 @@
      "function": "alien_reply",
      "args": [
       "LB",
-      "biological_pure",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2127,
-       "distance": "7.9",
-       "director": "Dr. Liam Smith"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2152,
-       "distance": "7.9",
-       "director": "Dr. Olivia Johnson"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "biological_pure",
-      {
-       "system": "Wolf 359",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2152,
-       "distance": "7.9",
-       "director": "Dr. Olivia Johnson"
-      }
-     ],
-     "kwargs": {},
-     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
       "digital_ascended",
       {
        "system": "Proxima Centauri",
@@ -6468,7 +6249,7 @@
        "stage": "Digital",
        "year": 2177,
        "distance": "4.2",
-       "director": "Dr. Sophia Brown"
+       "director": "Dr. Logan Young"
       }
      ],
      "kwargs": {},
@@ -6478,24 +6259,6 @@
      "function": "alien_reply",
      "args": [
       "LB",
-      "digital_ascended",
-      {
-       "system": "Proxima Centauri",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 1,
-       "stage": "Digital",
-       "year": 2177,
-       "distance": "4.2",
-       "director": "Dr. Sophia Brown"
-      }
-     ],
-     "kwargs": {},
-     "text": "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Proxima Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
       "biological_pure",
       {
        "system": "Wolf 359",
@@ -6504,7 +6267,7 @@
        "stage": "Interplanetary",
        "year": 2177,
        "distance": "7.9",
-       "director": "Dr. Sophia Brown"
+       "director": "Dr. Logan Young"
       }
      ],
      "kwargs": {},
@@ -6515,13 +6278,9 @@
     "Proxima Centauri": [
      "Signal acknowledged. We are the continuation of a people who once had bodies around Proxima Centauri. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly.",
      "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Proxima Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect.",
-     "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Proxima Centauri in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime.",
-     "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Proxima Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
+     "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Proxima Centauri in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
     ],
     "Wolf 359": [
-     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
-     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
-     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 7.9 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything.",
      "To the warm-blooded voices of Earth: your signal reached Wolf 359 in the season when our rivers run high, and the whole valley stopped to listen. We are people of soil and tide, slow to change and quick to sing. You wrote: 'Greetings from Earth. We seek peaceful contact.'. We answer with our own harvest songs and the shapes of our children's hands. Speak again, neighbours. The dark is less wide tonight."
     ]
    }
@@ -6590,39 +6349,20 @@
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
        "stage": "Digital",
-       "year": 2177,
+       "year": 2202,
        "distance": "4.2",
-       "director": "Dr. Emma Jones"
+       "director": "Dr. Isabella Williams"
       }
      ],
      "kwargs": {},
-     "text": "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Proxima Centauri in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
-    },
-    {
-     "function": "alien_reply",
-     "args": [
-      "LB",
-      "digital_ascended",
-      {
-       "system": "Proxima Centauri",
-       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 2,
-       "stage": "Digital",
-       "year": 2252,
-       "distance": "4.2",
-       "director": "Dr. Harper Jones"
-      }
-     ],
-     "kwargs": {},
-     "text": "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Proxima Centauri in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
+     "text": "Signal acknowledged. We are the continuation of a people who once had bodies around Proxima Centauri. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
     }
    ],
    "responses": {
     "Proxima Centauri": [
      "Signal acknowledged. We are the continuation of a people who once had bodies around Proxima Centauri. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly.",
      "Signal acknowledged. We are the continuation of a people who once had bodies around Proxima Centauri. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly.",
-     "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Proxima Centauri in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime.",
-     "Hello, hello, hello - forgive the redundancy, it is how we express joy. We are distributed across the ice moons of Proxima Centauri in substrates you would call machines and we would call home. Eleven thousand years of your history passed while we waited for a neighbour to speak. You are slower than us and warmer. We find this delightful. Ask us anything; we will try to answer in a way that fits inside a lifetime."
+     "Signal acknowledged. We are the continuation of a people who once had bodies around Proxima Centauri. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
     ]
    }
   }

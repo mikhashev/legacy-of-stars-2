@@ -356,13 +356,16 @@ class SkyChangeGuaranteeTest(unittest.TestCase):
 # The 39 messages this run sends to unstudied stars where nobody could answer moved from "nobody"
 # to "silent" when `send_message` stopped telling the player so at send time. Only that label
 # moved: every other counter is as it was.
+#
+# Re-recorded on 2027-01-01, when public support began to depend on discoveries: support sets the
+# action points, so the same policy makes other decisions. The profiles below did not move.
 SEED1_STATS = {
-    "messages_sent": 59, "responses_received": 5, "attacks_scheduled": 0, "attacks_survived": 0,
-    "attacks_landed": 0, "info_attacks": 0, "swan_songs_found": 0, "systems_discovered": 28,
-    "events_resolved": 2, "techs_researched": 21, "worlds_seeded": 0, "passive_detections": 0,
+    "messages_sent": 53, "responses_received": 5, "attacks_scheduled": 1, "attacks_survived": 1,
+    "attacks_landed": 1, "info_attacks": 0, "swan_songs_found": 0, "systems_discovered": 29,
+    "events_resolved": 0, "techs_researched": 22, "worlds_seeded": 0, "passive_detections": 0,
     # T2 added the per-message fates. The counters above are unchanged, which is the point:
     # the receipt frame reads a different year, it does not draw a different random number.
-    "messages_replied": 5, "messages_nobody": 0, "messages_died_in_flight": 3, "messages_silent": 51,
+    "messages_replied": 5, "messages_nobody": 3, "messages_died_in_flight": 1, "messages_silent": 44,
 }
 SEED1_DESCRIPTIONS = [
     ("Proxima Centauri", "No signs of civilization detected."),
@@ -371,33 +374,34 @@ SEED1_DESCRIPTIONS = [
     ("Sirius", "No signs of civilization detected."),
     ("Ross 154", "INTERPLANETARY civilization. Attitude: seemingly friendly."),
     ("Alpha Centauri", "No signs of civilization detected."),
-    ("Wolf 359", "Interplanetary civilization spanning multiple worlds in their system."),
-    ("Luyten 726-8", ""),
-    ("Ross 248", ""),
-    ("Epsilon Eridani", "No signs of civilization detected."),
+    ("Wolf 359", "No signs of civilization detected."),
+    ("Luyten 726-8", "No signs of civilization detected."),
+    ("Ross 248", "DIGITAL civilization with 51% positive attitude toward contact."),
+    ("Epsilon Eridani", "Interplanetary civilization spanning multiple worlds in their system."),
     ("Lacaille 9352", "No signs of civilization detected."),
-    ("Ross 128", "No signs of civilization detected."),
+    ("Ross 128", ""),
     ("EZ Aquarii", "No signs of civilization detected."),
     ("61 Cygni", "No signs of civilization detected."),
-    ("Procyon", ""),
+    ("Procyon", "No signs of civilization detected."),
     ("Struve 2398", ""),
-    ("Groombridge 34", "DIGITAL civilization. Attitude: seemingly friendly."),
-    ("DX Cancri", ""),
-    ("Epsilon Indi", "No signs of civilization detected."),
-    ("Tau Ceti", "No signs of civilization detected."),
+    ("Groombridge 34", ""),
+    ("DX Cancri", "No signs of civilization detected."),
+    ("Epsilon Indi", "Faint signals detected. System appears lifeless."),
+    ("Tau Ceti", ""),
     ("GJ 1061", ""),
     ("YZ Ceti", "No signs of civilization detected."),
-    ("Luyten's Star", "Possible artificial signals detected."),
+    ("Luyten's Star", "No signs of civilization detected."),
     ("Teegarden's Star", "No signs of civilization detected."),
-    ("Kapteyn's Star", "No signs of civilization detected."),
+    ("Kapteyn's Star", ""),
     ("Lacaille 8760", ""),
     ("Kruger 60", ""),
-    ("Wolf 1061", "No signs of civilization detected."),
+    ("Wolf 1061", ""),
     ("Van Maanen's Star", ""),
     ("Gliese 1", ""),
     ("Wolf 424", ""),
     ("TZ Arietis", ""),
     ("Gliese 687", ""),
+    ("Gliese 674", ""),
 ]
 # name, has_civilization, is_extinct, true_strategy - the hidden profile of a fresh game.
 # Re-recorded for T5.2 (see the comment above SEED1_STATS): the starting selection for seed 1 and

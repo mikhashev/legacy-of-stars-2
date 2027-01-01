@@ -22,6 +22,7 @@ for (const lang of LANGS) {
     await expect(byId(page, "budget")).toHaveAttribute("data-left", String(before.status.action_points));
 
     await byId(page, "action-public_outreach").click();
+    await page.locator('[data-testid="dialog-option"][data-value="careful"]').click();
     await expect(byId(page, "budget")).toHaveAttribute("data-left", String(before.status.action_points - 1));
     await expect(byId(page, "budget").locator(".budget-spent")).toBeVisible();
     expect(Math.floor((await state(page)).status.public_support - before.status.public_support)).toBe(promised);
@@ -98,10 +99,12 @@ for (const lang of LANGS) {
     await expect(byId(page, "region-dossier")).toHaveAttribute("data-system", (await state(page)).wow.source!);
 
     // The last handover: no note of the turn before stays over the end card, and the reply is counted.
-    const next = ["event-continue", "event-respond", "dialog-option", "dialog-confirm", "action-advance_generation"];
+    // Every point goes into talks with Earth: a programme that only waits is closed before the end.
+    const dialogs = ["event-continue", "event-respond", "dialog-option", "dialog-confirm"];
     await expect(async () => {
-      for (let press = 0; press < 12 && !(await byId(page, "end-card").isVisible()); press += 1) {
-        for (const id of next) {
+      for (let press = 0; press < 40 && !(await byId(page, "end-card").isVisible()); press += 1) {
+        const points = (await state(page)).status.action_points;
+        for (const id of [...dialogs, ...(points > 0 ? ["action-public_outreach"] : []), "action-advance_generation"]) {
           const button = byId(page, id).first();
           if (!(await button.isVisible()) || !(await button.isEnabled())) continue;
           await button.click({ timeout: 2_000 });
@@ -111,6 +114,32 @@ for (const lang of LANGS) {
       expect(await byId(page, "end-card").isVisible()).toBe(true);
     }).toPass({ timeout: 90_000, intervals: [50] });
     await expect(byId(page, "end-card")).toContainText(lang === "ru" ? "Ответ на сигнал Wow! отправлен" : "The reply to the Wow! signal went out");
+    await expect(byId(page, "toast")).toHaveCount(0);
+    expect(await pageErrors(page)).toEqual([]);
+  });
+}
+
+for (const lang of LANGS) {
+  test(`${lang}: a promise to Earth is made on named terms and stays in sight, and a generation without a discovery is priced`, async ({ page }) => {
+    await newGame(page, lang);
+    const before = await state(page);
+    const terms = before.actions.find((spec) => spec.id === "public_outreach")!.pledge!;
+    await expect(byId(page, "interest")).toContainText(String(before.public_interest!.quiet_loss));
+    await byId(page, "action-public_outreach").click();
+    const option = page.locator('[data-testid="dialog-option"][data-value="pledge"]');
+    for (const number of [terms.year, terms.loss]) await expect(option).toContainText(String(number));
+    await option.click();
+    await expect(byId(page, "pledge")).toContainText(String(terms.year));
+    const after = await state(page);
+    expect(after.public_interest!.pledge).toEqual({ year: terms.year, found: 0, needed: terms.needed });
+    // One promise at a time: the next talk asks nothing.
+    await byId(page, "action-public_outreach").click();
+    await expect(byId(page, "dialog")).toHaveCount(0);
+    await expect.poll(async () => (await state(page)).generation_log.length).toBe(2);
+    await byId(page, "action-advance_generation").click();
+    await expect(byId(page, "dialog").locator('[data-testid="interest"]')).toBeVisible();
+    await expect(byId(page, "dialog").locator('[data-testid="pledge"]')).toBeVisible();
+    // On a phone the last message lay over the button that hands the post on.
     await expect(byId(page, "toast")).toHaveCount(0);
     expect(await pageErrors(page)).toEqual([]);
   });

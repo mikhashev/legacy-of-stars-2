@@ -131,6 +131,25 @@ class ScenarioTest(unittest.TestCase):
     def perform(self, action, **params):
         return json.loads(self.session.perform(action, json.dumps(params)))
 
+    def study(self):
+        """A quiet turn: every point on the star nearest to the next level of knowledge."""
+        for _ in range(self.session.program.action_points):
+            systems = self.session.program.star_systems.values()
+            star = min((s for s in systems if s.knowledge < 80), key=lambda s: (20 - s.knowledge % 20, s.distance))
+            self.perform("focus_research", system=star.name)
+
+    def test_a_programme_that_only_waits_is_closed_before_the_end(self):
+        self.session.new_game(scenario=SCENARIO)
+        self.perform("wow_silent")
+        for _ in range(LAST):
+            view = self.perform("advance_generation")["state"]
+            if view["game_over"]:
+                break
+            if view["pending_event"] is not None:
+                self.perform("respond_event", choice=0)
+        self.assertTrue(view["game_over"])
+        self.assertGreaterEqual(view["generation"], 5)      # long enough to read the warnings
+
     def test_the_scenario_brings_its_own_seed_and_its_block(self):
         view = json.loads(self.session.new_game(scenario=SCENARIO))
         self.assertEqual(self.session.program.seed, SEED)
@@ -165,6 +184,7 @@ class ScenarioTest(unittest.TestCase):
         for generation in range(1, LAST + 1):
             self.assertFalse(self.session.program.demo_ended)
             self.assertIn("advance_generation", [a["id"] for a in json.loads(self.session.state())["actions"]])
+            self.study()
             result = self.perform("advance_generation")
             if result["state"]["pending_event"] is not None:
                 self.perform("respond_event", choice=0)

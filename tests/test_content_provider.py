@@ -113,7 +113,10 @@ class RecordingTest(unittest.TestCase):
         self.assertTrue(self.results)
         for text in self.results:
             self.assertIsInstance(text, textkeys.Text)
-            self.assertRegex(text.key, r"^bank\.[0-9a-f]{6}$")
+            # A swan song with an analysis under it is two bank texts joined.
+            joined = text.key == textkeys.JOIN_KEY
+            for key in [part["key"] for part in text.params["parts"]] if joined else [text.key]:
+                self.assertRegex(key, r"^bank\.[0-9a-f]{6}$")
             for key, params in _references(text):
                 for lang in LANGS:
                     self.assertIn(key, catalogue[lang], f"{key} has no {lang} text")

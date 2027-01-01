@@ -185,6 +185,8 @@ def random_game(seed: int, run: int) -> dict:
                         do("choose_doctrine", tech=tech["id"],
                            choice=rng.randrange(len(result["needs"]["options"])))
             elif choice == "defend":
+                if not state["threats"]:
+                    continue        # talked down earlier in this same turn
                 do(choice, threat=rng.randrange(len(state["threats"])), defense=rng.choice(DEFENSES))
             else:
                 do(choice)

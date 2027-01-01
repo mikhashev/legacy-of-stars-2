@@ -1,6 +1,6 @@
 {
  "scenario": "first_300_years",
- "seed": 3833,
+ "seed": 153832,
  "last_generation": 12,
  "starting_stars": [
   "Vega",
@@ -10,12 +10,38 @@
  ],
  "seed_search": {
   "script": "scripts/find_demo_seed.py",
-  "seeds_searched": "1-5000",
+  "seeds_searched": "1-200000",
   "passing_seeds": [
-   124,
-   3833
+   12447,
+   13670,
+   17153,
+   18058,
+   19672,
+   25369,
+   35016,
+   36317,
+   47872,
+   47957,
+   65623,
+   89805,
+   98693,
+   99501,
+   101890,
+   118417,
+   118432,
+   140557,
+   153832,
+   159857,
+   165505,
+   169297,
+   172696,
+   176197,
+   177398,
+   193231,
+   199144,
+   199588
   ],
-  "note": "Six games per seed: the observer, balanced and talker profiles, each with the silent and with the reply opening. Two seeds of 1-5000 pass S0-S4 in all six: 124 and 3833. 3833 is the one committed: it is the only seed that also has a message still in flight at generation 13 for balanced and talker in both openings, it keeps S1-S3 on the guided line of play (scripts/record_demo_play.py), and 11 of 50 games of random legal actions on it meet S1, S2 and S3.",
+  "note": "Searched again on 2027-01-01, when public support began to depend on discoveries: the earlier seed, 3833, no longer met S2 and S4. Six games per seed: the observer, balanced and talker profiles, each with the silent and with the reply opening. No seed of 1-5000 passes S0-S4 in all six; 28 of 1-200000 do. The guided line of play (scripts/record_demo_play.py) has to show a reply, a sky change, a launch, a strike and a full end card as well, and as the guide then played no seed did both, so two of its free choices were varied on the 28: with the first far letter in generation 5 instead of 3, and a letter back only with three action points in hand, 153832 does, and it is the one committed. No condition was loosened.",
   "s4_history": "S4 was first worded 'at least one message is still in_flight at generation 13'. No seed of 1-5000 met that in all six games: the observer profile met it on 12 seeds with the silent opening and on 51 with the reply opening (on both on one seed, 3496, which fails S1 and S2); balanced on 2587 and 4499, talker on 4141 and 4943. Ten seeds passed S0-S3 in all six games (124, 331, 445, 1990, 2639, 3833, 3915, 4481, 4601, 4917) and six of them failed nothing but that S4 for the observer (331, 2639, 3833, 3915, 4601, 4917). The orchestrator restated S4 on 2027-01-01 as the aim it stood for: at generation 13 demo.still_in_flight holds at least one item that is not the 1977 reply."
  },
  "reference_play": {
@@ -46,6 +72,12 @@
      "params": {
       "system": "Alpha Centauri",
       "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Proxima Centauri"
      }
     }
    ],
@@ -85,13 +117,6 @@
     {
      "action": "send_message",
      "params": {
-      "system": "Pollux",
-      "text": ""
-     }
-    },
-    {
-     "action": "send_message",
-     "params": {
       "system": "Alpha Centauri",
       "text": ""
      }
@@ -100,6 +125,18 @@
      "action": "focus_research",
      "params": {
       "system": "Alpha Centauri"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Barnard's Star"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Barnard's Star"
      }
     }
    ],
@@ -114,13 +151,6 @@
      "action": "research_tech",
      "params": {
       "tech": "seti_at_home"
-     }
-    },
-    {
-     "action": "defend",
-     "params": {
-      "threat": 0,
-      "defense": "evacuate"
      }
     },
     {
@@ -139,33 +169,6 @@
     {
      "action": "focus_research",
      "params": {
-      "system": "Barnard's Star"
-     }
-    }
-   ],
-   [
-    {
-     "action": "research_tech",
-     "params": {
-      "tech": "ai_pattern_recognition"
-     }
-    },
-    {
-     "action": "send_message",
-     "params": {
-      "system": "Alpha Centauri",
-      "text": ""
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Barnard's Star"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
       "system": "Wolf 359"
      }
     },
@@ -173,32 +176,6 @@
      "action": "focus_research",
      "params": {
       "system": "Wolf 359"
-     }
-    }
-   ],
-   [
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Wolf 359"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Wolf 359"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Lalande 21185"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Lalande 21185"
      }
     },
     {
@@ -212,38 +189,33 @@
     {
      "action": "research_tech",
      "params": {
-      "tech": "breakthrough_listen"
+      "tech": "ai_pattern_recognition"
+     }
+    },
+    {
+     "action": "defend",
+     "params": {
+      "threat": 0,
+      "defense": "evacuate"
      }
     },
     {
      "action": "send_message",
      "params": {
-      "system": "Alpha Centauri",
+      "system": "Pollux",
       "text": ""
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Sirius"
+      "system": "Lalande 21185"
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Sirius"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Sirius"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Luyten 726-8"
+      "system": "Lalande 21185"
      }
     }
    ],
@@ -255,33 +227,28 @@
      }
     },
     {
-     "action": "focus_research",
+     "action": "send_message",
      "params": {
-      "system": "Luyten 726-8"
+      "system": "Lalande 21185",
+      "text": ""
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Luyten 726-8"
+      "system": "Sirius"
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Ross 154"
+      "system": "Sirius"
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Ross 154"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Ross 154"
+      "system": "Sirius"
      }
     }
    ],
@@ -302,7 +269,66 @@
     {
      "action": "focus_research",
      "params": {
-      "system": "Ross 248"
+      "system": "Sirius"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Luyten 726-8"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Luyten 726-8"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Luyten 726-8"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "directional_transmission"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 154"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 154"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Vega"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Vega"
+     }
+    }
+   ],
+   [
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Alpha Centauri",
+      "text": ""
      }
     },
     {
@@ -315,6 +341,39 @@
      "action": "focus_research",
      "params": {
       "system": "Ross 248"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "breakthrough_listen"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Arcturus",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 248"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Epsilon Eridani"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Epsilon Eridani"
      }
     }
    ],
@@ -328,74 +387,20 @@
     {
      "action": "send_message",
      "params": {
-      "system": "Arcturus",
-      "text": ""
-     }
-    },
-    {
-     "action": "send_message",
-     "params": {
-      "system": "Luyten 726-8",
-      "text": ""
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Epsilon Eridani"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Epsilon Eridani"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Lacaille 9352"
-     }
-    }
-   ],
-   [
-    {
-     "action": "research_tech",
-     "params": {
-      "tech": "directional_transmission"
-     }
-    },
-    {
-     "action": "defend",
-     "params": {
-      "threat": 0,
-      "defense": "evacuate"
-     }
-    },
-    {
-     "action": "send_message",
-     "params": {
       "system": "Vega",
       "text": ""
      }
     },
     {
-     "action": "send_message",
+     "action": "focus_research",
      "params": {
-      "system": "Alpha Centauri",
-      "text": ""
+      "system": "Epsilon Eridani"
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Lacaille 9352"
-     }
-    },
-    {
-     "action": "focus_research",
-     "params": {
-      "system": "Lacaille 9352"
+      "system": "Proxima Centauri"
      }
     }
    ],
@@ -414,27 +419,28 @@
      }
     },
     {
-     "action": "focus_research",
+     "action": "send_message",
      "params": {
-      "system": "Ross 128"
+      "system": "Epsilon Eridani",
+      "text": ""
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Ross 128"
+      "system": "Lacaille 9352"
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "Ross 128"
+      "system": "Lacaille 9352"
      }
     },
     {
      "action": "focus_research",
      "params": {
-      "system": "EZ Aquarii"
+      "system": "Lacaille 9352"
      }
     }
    ]

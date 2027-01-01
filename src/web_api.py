@@ -398,7 +398,7 @@ class GameSession:
     def _do_public_outreach(self, params: Dict[str, Any]) -> _Result:
         program = self.program
         before = program.action_points
-        program.public_outreach()
+        program.public_outreach(pledge=params.get("pledge") is True)
         return _Result(program.action_points < before)
 
     def _do_research_tech(self, params: Dict[str, Any]) -> _Result:

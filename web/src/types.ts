@@ -81,7 +81,8 @@ export interface ActionParams {
   /** `system` is the system *name* (`ViewState.systems[].name`), never an index. */
   send_message: { system: string; text?: string };
   focus_research: { system: string };
-  public_outreach: Record<string, never>;
+  /** `pledge`: promise discoveries for a larger gain (`ActionSpec.pledge` says on what terms). */
+  public_outreach: { pledge?: boolean };
   research_tech: { tech: string };
   choose_doctrine: { tech: string; choice: IntParam };
   advance_generation: Record<string, never>;
@@ -117,6 +118,8 @@ export interface ActionSpec extends Keyed {
   needs: ParamName[];
   /** `public_outreach` only: points of public support the campaign would add now. */
   support_gain?: number;
+  /** `public_outreach` only: what a promise of discoveries would bring; null while one is open. */
+  pledge?: { support_gain: number; loss: number; needed: number; year: number } | null;
 }
 
 /* -------------------------------------------------------------- events */
@@ -464,6 +467,19 @@ export interface PendingEvent extends Keyed {
   choices: PendingEventChoice[];
 }
 
+/** What moves public support at the end of this generation (`ViewState.public_interest`). */
+export interface PublicInterest {
+  /** Whether something the public counts as a discovery has happened in this generation. */
+  news: boolean;
+  quiet_generations: number;
+  /** Support lost at the handover if nothing happens; 0 once the rule no longer applies. */
+  quiet_loss: number;
+  /** Support above 50 that wears off at the handover. */
+  fade_loss: number;
+  talks_in_a_row: number;
+  pledge: { year: number; found: number; needed: number } | null;
+}
+
 export interface WowState {
   decided: boolean;
   replied: boolean;
@@ -554,6 +570,8 @@ export interface ViewState extends Keyed {
   swan_song_targets: string[];
   pending_event: PendingEvent | null;
   wow: WowState;
+  /** Absent in a state drawn by an older engine. */
+  public_interest?: PublicInterest;
   achievements: string[];
   /** Achievement ids, aligned with `achievements`. */
   achievement_ids?: string[];

@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { Store } from "../store";
 import type { ViewState } from "../types";
-import { AdvanceDialog, DefenseDialog, DoctrineModal, EventDialog, EventModal, SummaryModal, SystemDialog, TextDialog, ThreatDialog } from "./Dialogs";
+import { AdvanceDialog, DefenseDialog, DoctrineModal, EventDialog, EventModal, OutreachDialog, SummaryModal, SystemDialog, TextDialog, ThreatDialog } from "./Dialogs";
 import { Dossier } from "./Dossier";
 import { EndCard } from "./EndCard";
 import { Hints } from "./Hints";
@@ -56,6 +56,7 @@ export function MainScreen({ view, store }: { view: ViewState; store: Store }) {
       {state.dialog?.kind === "text" && <TextDialog view={view} system={state.dialog.system} store={store} />}
       {state.dialog?.kind === "threat" && <ThreatDialog view={view} store={store} />}
       {state.dialog?.kind === "defense" && <DefenseDialog view={view} store={store} />}
+      {state.dialog?.kind === "outreach" && <OutreachDialog view={view} spec={state.dialog.spec} store={store} />}
       {state.dialog?.kind === "event" && <EventDialog view={view} store={store} />}
       {state.dialog?.kind === "advance" && <AdvanceDialog view={view} store={store} />}
 

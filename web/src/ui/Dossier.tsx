@@ -14,6 +14,7 @@ import { formatYear, hasKey, t } from "../i18n/index";
 import { explanationRef, inFlightHintRef, lastChangeObservation, messageFateRef } from "../messageFate";
 import type { Store } from "../store";
 import type { ActionId, ActionSpec, SentMessage, StarSystem, TextRef, Threat, ViewState } from "../types";
+import { Interest } from "./Interest";
 import { PROGRAMME_VERBS, SITUATIONAL_VERBS, STAR_VERBS, VERB_CODES, recommendedVerb, specOf } from "./actions";
 import { YEARS_PER_GENERATION, arrivalYear, awaitsReply, fleetListed, yearOfGeneration } from "./ribbonModel";
 import { starKindKey } from "./starKind";
@@ -341,6 +342,7 @@ function ProgrammeDossier({ view, store }: { view: ViewState; store: Store }) {
       </header>
 
       <Section title={t("programme.this_generation")}>
+        <Interest view={view} />
         {log.length === 0 ? (
           <p class="dossier-text">{t("programme.nothing_done")}</p>
         ) : (

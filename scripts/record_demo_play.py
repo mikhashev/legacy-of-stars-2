@@ -38,7 +38,7 @@ FAR_LY = 25.0                      # "a star beyond 25 light-years"
 WATCHED = 20                       # knowledge at which the engine starts noticing sky changes
 # The far transmissions, by generation: the first is still crossing when the next directors
 # take over, the last two are what the end card finds in flight.
-FAR_LETTERS = {3: "Pollux", 10: "Arcturus", 11: "Vega", 12: "Pollux"}
+FAR_LETTERS = {5: "Pollux", 10: "Arcturus", 11: "Vega", 12: "Pollux"}
 DETECTION_FIRST = ("optical_seti", "deep_space_network", "breakthrough_listen", "ska_telescope")
 
 
@@ -132,7 +132,7 @@ class Guide:
         if self.ap() >= 1 and self.state["status"]["public_support"] < 55:
             self.do("public_outreach")
         letter = self.next_letter()
-        if letter and self.ap() >= 2:
+        if letter and self.ap() >= 3:
             self.do("send_message", system=letter, text="")
         guard = 0
         while self.ap() >= 1 and guard < 8:

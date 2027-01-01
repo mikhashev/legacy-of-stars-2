@@ -43,8 +43,9 @@ class GracePeriodTest(unittest.TestCase):
             for _ in range(5):
                 p.advance_generation()
         self.assertFalse(p.game_over)
-        # Only the natural 0.5/gen decay may apply; the -10/gen crisis penalty must not.
-        self.assertGreaterEqual(p.public_support, start - 5 * 0.5 - 0.01)
+        # The natural 0.5/gen decay and five generations without a discovery (3, 6, 9, 9, 9);
+        # the -10/gen crisis penalty must not apply.
+        self.assertGreaterEqual(p.public_support, start - 5 * 0.5 - (3 + 6 + 9 + 9 + 9) - 0.01)
 
     def test_penalty_applies_after_grace_period_when_integration_is_low(self):
         p = make_program(seed=1)

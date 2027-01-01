@@ -15,6 +15,7 @@ import { lastChangeObservation } from "../messageFate";
 import { exportSave } from "../saves";
 import type { Store } from "../store";
 import type { ActionSpec, DefenseKind, DoctrineNeeds, GameEvent, PerformResult, ViewState } from "../types";
+import { Interest } from "./Interest";
 import { YEARS_PER_GENERATION, yearOfGeneration } from "./ribbonModel";
 import { EngineText, Rich, Star, Verbatim, distanceParams, firstKey, starText } from "./text";
 
@@ -281,6 +282,7 @@ export function AdvanceDialog({ view, store }: { view: ViewState; store: Store }
           ))}
         </ol>
       )}
+      <Interest view={view} warnOnly />
       <p class="scene-facts" data-unspent={unspent}>
         <Rich k="handover.unspent" params={{ left: unspent, of: view.status.max_action_points }} />
       </p>
@@ -293,6 +295,41 @@ export function AdvanceDialog({ view, store }: { view: ViewState; store: Store }
           <span class="act-cost key-hint">{t("key.enter")}</span>
         </button>
       </div>
+    </Scene>
+  );
+}
+
+/** A talk with Earth: in plain words, or with a promise that has to be kept. */
+export function OutreachDialog({ view, spec, store }: { view: ViewState; spec: ActionSpec; store: Store }) {
+  const support = Math.round(view.status.public_support);
+  const after = (gain: number): number => Math.min(100, support + gain);
+  const pledge = spec.pledge;
+  return (
+    <Scene testid="dialog" eyebrow={t("verb.public_outreach")} title={t("outreach.title")} onClose={() => store.closeDialog()}>
+      <ul class="choice-list">
+        <li>
+          <button type="button" class="choice" data-testid="dialog-option" data-value="careful" data-autofocus onClick={() => store.speakToEarth(false)}>
+            <span class="choice-head">
+              <span class="choice-name">{t("outreach.careful")}</span>
+            </span>
+            <span class="choice-note">{t("outreach.careful_note", { support, after: after(spec.support_gain ?? 0) })}</span>
+          </button>
+        </li>
+        {pledge && (
+          <li>
+            <button type="button" class="choice" data-testid="dialog-option" data-value="pledge" onClick={() => store.speakToEarth(true)}>
+              <span class="choice-head">
+                <span class="choice-name">{t("outreach.pledge")}</span>
+              </span>
+              <span class="choice-note">
+                {t("outreach.pledge_note", { support, after: after(pledge.support_gain), year: pledge.year, needed: pledge.needed, loss: pledge.loss })}
+              </span>
+            </button>
+          </li>
+        )}
+      </ul>
+      <p class="dossier-text">{t("outreach.scale")}</p>
+      <p class="dossier-text">{t("interest.what_counts")}</p>
     </Scene>
   );
 }

@@ -1040,6 +1040,13 @@ class ContactProgram:
         self.research_points = 0
         self.message_quality = 1.0
         self.public_support = 50  # 0-100 scale
+        # What the public has seen of the search lately (`_note_news`, `_process_public_interest`).
+        self.news_this_generation = 0
+        self.quiet_generations = 0     # generations in a row without news
+        self.talks_this_generation = 0
+        self.talks_in_a_row = 0        # talks since the last generation without one
+        self.pledge_due_gen = None     # the generation by which promised discoveries are owed
+        self.pledge_found = 0          # how many of them have been made
         self.knowledge_base = 10  # General knowledge about other civilizations
         self.game_over = False
         self.game_over_reason = ""
@@ -1194,6 +1201,8 @@ class ContactProgram:
         "self_destruct_risk", "ecological_risk", "action_points", "max_action_points", "ap_modifier",
         "advisor_consulted_this_gen", "broadcast_radius", "leakage_multiplier",
         "actions_this_generation", "idle_generations",
+        "news_this_generation", "quiet_generations", "talks_this_generation", "talks_in_a_row", "pledge_due_gen",
+        "pledge_found",
     )
     _FLAG_STATE = (
         "passive_defense_bonus", "warning_time_bonus", "has_backup_colonies", "cloaking_active",
@@ -1468,6 +1477,7 @@ class ContactProgram:
                 continue
             observed_year = system.observed_year(year)
             system.record_observation(year, changed=True)
+            self._note_news()
             # The stage is part of what the sentence says, so the data carries it too.
             entered = {"observed_stage": after.stage.name} if change == "stage_up" and after.stage else {}
             self.emit("sky_change", self._sky_change_text(name, observed_year, change, after),
@@ -2315,12 +2325,15 @@ YOUR CHOICE:
                                 generation=self.generation, year=year),
                   year=year)
 
+        # The public judges the generation that ended, before the new light adds to the next one.
+        interest_loss = self._process_public_interest()
+
         # Twenty-five more years of light have arrived: bring every system's observed state up
         # to date and report the differences before anything else happens this generation.
         self._observe_sky(year - 25)
 
         # Support decay
-        decay_amount = 0.5
+        decay_amount = 0.5 + interest_loss
         if self._researched("global_education"):
             decay_amount -= 0.2
         if "Patient" in self.current_director.traits:
@@ -2504,6 +2517,7 @@ or seek the answer to the ultimate question.
                 first = len(system.received_messages) == 1
                 self._mark_message_replied(system)
 
+                self._note_news()
                 k_gain = 10 * self.tech_level
                 if "Visionary" in self.current_director.traits:
                     k_gain = int(k_gain * 1.1)
@@ -3046,6 +3060,7 @@ You have answered one of humanity's greatest questions.
                         "worlds": [world.public_dict() for world in self.genesis.seeded_worlds.values()],
                         "targets": self.genesis_targets()},
             "swan_song_targets": self.swan_song_targets(),
+            "public_interest": self.public_interest(),
             "pending_event": None if event is None else {
                 "id": event.id, **keyed("name", event.name), **keyed("description", event.description),
                 "choices": [{**keyed("name", c["name"]), **keyed("description", c["description"])}
@@ -3058,7 +3073,8 @@ You have answered one of humanity's greatest questions.
             "stats": {k: v for k, v in self.stats.items() if k not in HIDDEN_STATS},
             "generation_log": [dict(entry) for entry in self.generation_log],
             "actions": [{"id": a.id, "label": a.label, **keyed("cost", a.cost), "needs": list(a.needs),
-                         **({"support_gain": self.outreach_support_gain()} if a.id == "public_outreach" else {})}
+                         **({"support_gain": self.outreach_support_gain(), "pledge": self.pledge_terms()}
+                            if a.id == "public_outreach" else {})}
                         for a in self.available_actions()],
             "game_over": self.game_over,
             **keyed("game_over_reason", self.game_over_reason),
@@ -3558,6 +3574,10 @@ You have answered one of humanity's greatest questions.
         ]
         logging.info(f"Research Focused on {system_name}. Knowledge +{int(knowledge_gain)}")
 
+        # A study that opens the next part of the dossier is news, whoever is or is not there.
+        if any(old_knowledge < level <= system.knowledge for level in self.NEWS_LEVELS):
+            self._note_news()
+
         # Check for Discovery Bonus (Crossing 20% threshold)
         if old_knowledge < 20 and system.knowledge >= 20 and system.has_civilization:
             self.public_support += 20
@@ -3570,16 +3590,110 @@ You have answered one of humanity's greatest questions.
             logging.info(f"MAJOR DISCOVERY: Civilization Detected at {system_name}")
         self.message = textkeys.join(lines, "\n")
 
-    def _outreach_gain(self) -> float:
+    # ------------------------------------------------------------------ what the public makes of it
+    #: Knowledge at which `describe_civilization` has something new to tell.
+    NEWS_LEVELS = (20, 40, 60, 80)
+    #: The rules below press on the programme while nothing else does. Later the integration
+    #: crisis takes ten points a generation, and that balance was measured without them: with
+    #: both, 40 of 42 long automatic games ended soon after generation 30, against 5 before.
+    INTEREST_UNTIL = 30
+    #: Support lost per generation without news, for each such generation in a row, and its ceiling.
+    QUIET_LOSS = 3
+    QUIET_LOSS_MAX = 9
+    #: Enthusiasm wears off by itself: the share of what stands above 50 that goes each generation.
+    FADE_SHARE = 0.2
+    #: Each talk in a row brings this share of the one before it; a generation without a talk resets it.
+    REPEAT_SHARE = 0.5
+    REPEATS_COUNTED = 3
+    #: A promise of discoveries: what it adds to a talk, how many and by when, what breaking it costs.
+    #: The next promise can be made only when the time of this one is up.
+    PLEDGE_GAIN = 15
+    PLEDGE_NEWS = 2
+    PLEDGE_GENERATIONS = 2
+    PLEDGE_LOSS = 25
+
+    def _note_news(self) -> None:
+        """Something the public can be shown: a study that says more, a change in the sky, a reply, an archive."""
+        self.news_this_generation += 1
+        if self.pledge_due_gen is not None:
+            self.pledge_found += 1
+            if self.pledge_found == self.PLEDGE_NEWS:
+                self.emit("bonus", textkeys.text("event.pledge.kept",
+                                                 "The promise to Earth is kept: the discoveries were made in time."))
+
+    def quiet_loss(self, quiet_generations: int) -> int:
+        """Support lost at the end of a generation that is the n-th in a row without news."""
+        if self.generation > self.INTEREST_UNTIL:
+            return 0
+        return min(self.QUIET_LOSS_MAX, self.QUIET_LOSS * quiet_generations)
+
+    def _process_public_interest(self) -> float:
+        """The generation is over: support lost to silence, and to a promise whose time has run out."""
+        self.quiet_generations = 0 if self.news_this_generation else self.quiet_generations + 1
+        self.news_this_generation = 0
+        if not self.talks_this_generation:
+            self.talks_in_a_row = 0
+        self.talks_this_generation = 0
+        loss = self.quiet_loss(self.quiet_generations)
+        faded = self.fade_loss()
+        if loss:
+            self.emit("crisis", textkeys.text("event.crisis.no_news",
+                                              f"Another generation without a discovery: public support -{loss}%.", support=-loss))
+        # Due in generation n: generations up to n - 1 were there to keep it.
+        if self.pledge_due_gen is not None and self.generation >= self.pledge_due_gen:
+            self.pledge_due_gen = None
+            if self.pledge_found < self.PLEDGE_NEWS:
+                loss += self.PLEDGE_LOSS
+                self.emit("crisis", textkeys.text("event.crisis.pledge_broken",
+                                                  "The discoveries promised to Earth were not made in time: "
+                                                  f"public support -{self.PLEDGE_LOSS}%.", support=-self.PLEDGE_LOSS))
+        return loss + faded
+
+    def fade_loss(self) -> float:
+        """Support above 50 that wears off at the end of a generation."""
+        if self.generation > self.INTEREST_UNTIL:
+            return 0.0
+        return self.FADE_SHARE * max(0, self.public_support - 50)
+
+    def _outreach_gain(self, pledge: bool = False) -> float:
         """Points of public support a campaign brings under this director, before the cap at 100."""
-        return 10 + (20 * self.current_director.get_effective_skill("administration"))
+        gain = 10 + (20 * self.current_director.get_effective_skill("administration"))
+        if pledge:
+            gain += self.PLEDGE_GAIN
+        if self.generation > self.INTEREST_UNTIL:
+            return gain
+        return gain * self.REPEAT_SHARE ** min(self.talks_in_a_row, self.REPEATS_COUNTED)
 
-    def outreach_support_gain(self) -> int:
+    def outreach_support_gain(self, pledge: bool = False) -> int:
         """Points of public support a campaign would add now: nothing is added above 100."""
-        return int(min(self._outreach_gain(), max(0, 100 - self.public_support)))
+        return int(min(self._outreach_gain(pledge), max(0, 100 - self.public_support)))
 
-    def public_outreach(self):
-        """Conduct public outreach to boost support"""
+    def public_interest(self) -> Dict[str, Any]:
+        """What moves public support at the end of this generation, for the interface."""
+        due = self.pledge_due_gen
+        return {
+            "news": self.news_this_generation > 0,
+            "quiet_generations": self.quiet_generations,
+            "quiet_loss": self.quiet_loss(self.quiet_generations + 1),
+            "fade_loss": round(self.fade_loss(), 1),
+            "talks_in_a_row": self.talks_in_a_row,
+            "pledge": None if due is None else {"year": self.start_year + (due - 1) * GENERATION_YEARS,
+                                                "found": self.pledge_found, "needed": self.PLEDGE_NEWS},
+        }
+
+    def pledge_terms(self) -> Optional[Dict[str, Any]]:
+        """What promising a discovery now would bring and cost; None while a promise is open."""
+        if self.pledge_due_gen is not None:
+            return None
+        return {"support_gain": self.outreach_support_gain(pledge=True), "loss": self.PLEDGE_LOSS, "needed": self.PLEDGE_NEWS,
+                "year": self.current_year + self.PLEDGE_GENERATIONS * GENERATION_YEARS}
+
+    def public_outreach(self, pledge: bool = False):
+        """Conduct public outreach to boost support; `pledge` promises discoveries within two generations."""
+        if pledge and self.pledge_due_gen is not None:
+            self.message = textkeys.text("message.outreach.pledge_open",
+                                         "Discoveries are already promised; the time of that promise must run out first.")
+            return
         if self.action_points < 1:
             self.message = self._no_action_points()
             return
@@ -3591,7 +3705,12 @@ You have answered one of humanity's greatest questions.
                                 self._log_cost_one())
 
         admin_skill = self.current_director.get_effective_skill("administration")
-        support_gain = self._outreach_gain()
+        support_gain = self._outreach_gain(pledge)
+        self.talks_this_generation += 1
+        self.talks_in_a_row += 1
+        if pledge:
+            self.pledge_due_gen = self.generation + self.PLEDGE_GENERATIONS
+            self.pledge_found = 0
 
         self.public_support += support_gain
         self.public_support = min(100, self.public_support)
@@ -3608,6 +3727,11 @@ You have answered one of humanity's greatest questions.
                 "message.outreach.done",
                 f"Public outreach campaign completed. Public support increased by {int(support_gain)} points.",
                 points=int(support_gain))
+        if pledge:
+            year = self.start_year + (self.pledge_due_gen - 1) * GENERATION_YEARS
+            self.message = textkeys.join([self.message, textkeys.text(
+                "message.outreach.pledged", f"Promised: {self.PLEDGE_NEWS} discoveries before {year}.",
+                count=self.PLEDGE_NEWS, year=year)], "\n")
     
     def _build_tech_context(self) -> str:
         """Build tech context for AI message generation"""
@@ -3781,6 +3905,7 @@ Their ending remains a mystery.""", system=system_name)
                                 announce=False)
         reward_msgs.append(textkeys.text("message.scan.reward.fermi", f"+2 Fermi Evidence (Extinction)", n=2))
         self.stats["swan_songs_found"] += 1
+        self._note_news()
         self.unlock_achievement("Archivist")
         
         # Build final message
