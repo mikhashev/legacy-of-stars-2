@@ -31,7 +31,7 @@ version used there.
 The proofs are about the rules as written in Lean. That the engine follows them is shown by the
 comparison, not by a proof, and only for the functions `rules.json` names.
 
-Seven columns are in generations (`round_trip`, `one_way`, `fleet`, `ark`, `sail`, `fusion`,
-`slow_fleet`) and two in whole years
+Eight columns are in generations (`round_trip`, `one_way`, `fleet`, `ark`, `sail`, `fusion`,
+`slow_fleet`, `probe_report`) and two in whole years
 (`launch_seen`, `all_clear`): the dates the screen shows for a launch and for a message's
 all-clear are these, added to a year the engine already holds.

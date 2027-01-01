@@ -59,6 +59,7 @@ export type SheetName =
   | "saves"
   | "settings"
   | "glossary"
+  | "discoveries"
   | "help";
 
 /** The contextual hints of the first minutes, each shown once (GDD 10). */

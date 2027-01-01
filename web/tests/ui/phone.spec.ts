@@ -15,7 +15,7 @@ const SCREENS = [
   { name: "tablet", width: 820, height: 1180 },
 ] as const;
 const FINGER = 48;
-const SHEETS = ["technology", "journal", "programme", "saves", "settings", "glossary", "help"] as const;
+const SHEETS = ["technology", "journal", "programme", "saves", "settings", "glossary", "discoveries", "help"] as const;
 
 async function expectHandy(page: Page, where: string): Promise<void> {
   const found = await page.evaluate((finger) => {

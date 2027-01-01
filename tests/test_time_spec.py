@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
+from src.discoveries import probe_report_generations  # noqa: E402
 from src.genesis_project import ark_arrival_generation, fleet_travel_generations  # noqa: E402
 from src.legacy_of_stars_v3 import START_YEAR, ContactProgram, StarSystem  # noqa: E402
 from src.passive_leakage import BASE_DETECTION, PassiveLeakageSystem  # noqa: E402
@@ -51,6 +52,7 @@ class TimeTableTest(unittest.TestCase):
             "sail": lambda: leakage.calculate_travel_time(system.distance, "laser_sail"),
             "fusion": lambda: leakage.calculate_travel_time(system.distance, "fusion"),
             "slow_fleet": lambda: fleet_travel_generations(system.distance),
+            "probe_report": lambda: probe_report_generations(system.distance),
         }
         self.assertEqual(set(engine), {rule["column"] for rule in RULES if rule["column"]})
         self.assertEqual(set(engine), set(rows[0]) - {"from_centi_ly"})

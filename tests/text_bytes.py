@@ -42,7 +42,7 @@ DEFENSES = ("emergency", "evacuate", "diplomacy")
 ADDED_KEYS = frozenset({
     "all_clear_year", "launch_year", "launch_seen_year", "inferred_distance_ly", "demo",
     "template_id", "params", "response_refs", "effect_keys", "trait_ids",
-    "active_doctrine_ids", "achievement_ids", "actions_taken_ids",
+    "active_doctrine_ids", "achievement_ids", "actions_taken_ids", "discoveries",
 })
 ADDED_SUFFIXES = ("_key", "_params")
 #: Added inside a block whose field name is an old one elsewhere (`threats[].source` is old).

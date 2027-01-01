@@ -12,10 +12,28 @@ import type { Store } from "../store";
 import type { ViewState } from "../types";
 import { Part, Sheet } from "./Sheet";
 import { yearOfGeneration } from "./ribbonModel";
-import { opens, priceOf, researchBoard, scienceOf } from "./techModel";
+import { opens, priceOf, researchBoard, scienceOf, type TechScience } from "./techModel";
 import { EngineText, Rich, Verbatim } from "./text";
 
 const nameOf = (id: string): string => t(`tech.${id}.name`);
+
+/** Where a statement was read: links that open beside the game. */
+export function Sources({ items }: { items: TechScience["sources"] }) {
+  return (
+    <>
+      <p class="tech-label">{t("technology.sources")}</p>
+      <ul class="tech-sources">
+        {items.map((source) => (
+          <li key={source.url}>
+            <a href={source.url} target="_blank" rel="noopener noreferrer">
+              <Verbatim>{source.cite}</Verbatim>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
 /** What is known of a technology outside the game. */
 function Details({ id, view }: { id: string; view: ViewState }) {
@@ -38,16 +56,7 @@ function Details({ id, view }: { id: string; view: ViewState }) {
           <p>
             <Rich k={`tech.${id}.assumption`} />
           </p>
-          <p class="tech-label">{t("technology.sources")}</p>
-          <ul class="tech-sources">
-            {science.sources.map((source) => (
-              <li key={source.url}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer">
-                  <Verbatim>{source.cite}</Verbatim>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <Sources items={science.sources} />
         </>
       )}
       {ahead.length > 0 && (

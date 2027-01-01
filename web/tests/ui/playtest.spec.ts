@@ -168,3 +168,31 @@ test("the journal says what an achievement is for", async ({ page }) => {
   expect((await row.innerText()).length, "a name alone explains nothing").toBeGreaterThan(80);
   expect(await pageErrors(page)).toEqual([]);
 });
+
+for (const lang of LANGS) {
+  test(`${lang}: the register of discoveries shows what is published by this year, how sure it is and where it was read`, async ({ page }) => {
+    await newGame(page, lang);
+    await byId(page, "sheet-open-discoveries").click();
+    const entries = page.locator('[data-testid="discovery"]');
+    await expect(entries).toHaveCount(1);
+    await byId(page, "sheet-close").click();
+    const now = await state(page);
+    await preview(page, {
+      ...now,
+      year: 2027,
+      discoveries: [
+        ...now.discoveries!,
+        { id: "naked_singularity", year: 2026, status: "claimed", in_force: true, probe_report_year: 3427 },
+        { id: "six_body_limit", year: 2026, status: "claimed", in_force: false, probe_report_year: null },
+      ],
+    });
+    await byId(page, "sheet-open-discoveries").click();
+    await expect(entries).toHaveCount(3);
+    const claimed = page.locator('[data-testid="discovery"][data-id="naked_singularity"]');
+    await expect(claimed).toContainText(lang === "ru" ? "заявлено" : "claimed");
+    await expect(claimed.locator('[data-testid="discovery-probe"]')).toContainText("3427");
+    await expect(claimed.locator("a").first()).toHaveAttribute("href", /^https:/);
+    await page.screenshot({ path: `test-results/discoveries-${lang}.png` });
+    expect(await pageErrors(page)).toEqual([]);
+  });
+}

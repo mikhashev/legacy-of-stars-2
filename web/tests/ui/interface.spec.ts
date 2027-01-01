@@ -28,6 +28,7 @@ const ON_THE_MAIN_SCREEN = [
   "sheet-open-settings",
   "sheet-open-saves",
   "sheet-open-glossary",
+  "sheet-open-discoveries",
   "map-home",
   "map-focus",
   "map-solar",

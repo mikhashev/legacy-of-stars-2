@@ -1,0 +1,56 @@
+{
+ "light_speed": {
+  "year": 1905,
+  "status": "measured",
+  "sources": [{"cite": "Einstein 1905, Ann. Phys. 322, 891", "url": "https://doi.org/10.1002/andp.19053221004"}]
+ },
+ "naked_singularity": {
+  "year": 2026,
+  "status": "claimed",
+  "sources": [
+   {"cite": "OpenAI 2026, Vacuum gravitational collapse I (preprint)", "url": "https://github.com/openai/math/blob/main/preprints/Vacuum-gravitational-collapse-I-Failure-of-weak-and-strong-cosmic-censorship-in-vacuum-December-30-2026/paper.pdf"},
+   {"cite": "Penrose 1969, Riv. Nuovo Cimento 1, 252 (reprint)", "url": "https://doi.org/10.1023/A:1016578408204"}
+  ],
+  "question": {
+   "generations": [40, 150],
+   "chance": 0.01,
+   "needs_technology": "laser_sail_propulsion",
+   "name": "The Naked Singularity",
+   "description": "A burst of light and gravitational waves has come from empty space 60 light-years away. Each flash came from stronger curvature than the one before, and on one day they stopped. No black hole is left there.\n\nThis is what a 2026 preprint claimed Einstein's equations allow: a collapse that no horizon hides. If it was one, then from the day of the last flash the past no longer settles what comes next, and that holds for everyone its light has reached, us included. Space here looks as smooth as ever. Which of the possible continuations we live in can only be measured.",
+   "choices": [
+    {
+     "name": "Measure the tides at home",
+     "description": "Build detectors for the faintest tidal forces and see which continuation this is. Costs 100 research points.",
+     "effects": {
+      "research_points": -100, "knowledge_base": 20, "news": 1,
+      "message": "The readings agree with the simplest continuation, as far as the detectors can tell. That was measured, not predicted."
+     }
+    },
+    {
+     "name": "Send a light-sail probe",
+     "description": "To the place the flashes came from, at 0.175 of the speed of light. Costs 150 research points. The report will reach other directors.",
+     "effects": {
+      "research_points": -150, "probe": {"distance_ly": 60},
+      "message": "The probe is on its way. Nobody now at the programme will read what it finds."
+     }
+    },
+    {
+     "name": "Check the work first",
+     "description": "Ask independent groups to go over the theorem and the recording before saying anything.",
+     "effects": {
+      "public_support": 5, "knowledge_base": 5,
+      "message": "The recording is real. What it was a recording of stays open, and the programme says so."
+     }
+    }
+   ],
+   "report": "The probe's report from the place of the naked singularity has arrived. There is no horizon and no body there, only smooth space. Its tidal readings say which continuation of the past this is: the equations alone could not."
+  }
+ },
+ "six_body_limit": {
+  "year": 2026,
+  "status": "claimed",
+  "sources": [
+   {"cite": "OpenAI 2026, Universal computation and algorithmic randomness in Newtonian gravity (preprint)", "url": "https://github.com/openai/math/blob/main/preprints/Universal-computation-and-algorithmic-randomness-in-Newtonian-gravity-December-29-2026/paper.pdf"}
+  ]
+ }
+}

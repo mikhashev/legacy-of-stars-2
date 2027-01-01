@@ -10,7 +10,7 @@ import random
 import logging
 from typing import Dict, List, Tuple, Optional, Callable
 
-from . import textkeys
+from . import discoveries, textkeys
 
 
 class PhilosophicalEvent:
@@ -24,6 +24,8 @@ class PhilosophicalEvent:
         self.description = textkeys.text(f"crisis.{event_id}.description", data["description"])
         self.trigger_gen_range = data["trigger_gen_range"]  # (min, max)
         self.trigger_condition = data.get("trigger_condition", None)  # Optional lambda
+        self.chance = data.get("chance", 0.10)  # per generation inside the window
+        self.discovery = data.get("discovery")  # the entry of the register that asks it
         self.choices = [self._keyed_choice(event_id, n, choice) for n, choice in enumerate(data["choices"])]
         self.has_triggered = False
         self.chosen_option = None
@@ -44,10 +46,10 @@ class PhilosophicalEvents:
     
     def __init__(self):
         self.events = self._initialize_events()
-        logging.info("Philosophical Events system initialized (5 events)")
+        logging.info(f"Philosophical Events system initialized ({len(self.events)} events)")
     
     def _initialize_events(self) -> Dict[str, PhilosophicalEvent]:
-        """Initialize all 5 philosophical crisis events"""
+        """The five crises of this file and the questions of the register of discoveries."""
         
         event_data = {
             "biology_tech_gap": {
@@ -269,6 +271,8 @@ This is the ultimate test of Dark Forest paranoia versus cooperative optimism.""
             }
         }
         
+        event_data.update(discoveries.questions())
+
         # Convert to PhilosophicalEvent objects
         events = {}
         for event_id, data in event_data.items():
@@ -320,8 +324,7 @@ This is the ultimate test of Dark Forest paranoia versus cooperative optimism.""
                     logging.warning(f"Event condition check failed for {event.id}: {e}")
                     continue
             
-            # Random chance: 10% per generation within window
-            if random.random() < 0.10:
+            if random.random() < event.chance:
                 event.has_triggered = True
                 logging.info(f"PHILOSOPHICAL EVENT TRIGGERED: {event.name}")
                 return event
@@ -372,6 +375,14 @@ This is the ultimate test of Dark Forest paranoia versus cooperative optimism.""
             game.ap_modifier = getattr(game, "ap_modifier", 0) + effects["action_points"]
             game.max_action_points = max(1, game.max_action_points + effects["action_points"])
             game.action_points = max(0, min(game.action_points, game.max_action_points))
+
+        for _ in range(effects.get("news", 0)):
+            game._note_news()
+
+        if "probe" in effects:
+            distance = effects["probe"]["distance_ly"]
+            game.probes.append({"discovery": event.discovery, "distance_ly": distance,
+                                "report_gen": game.generation + discoveries.probe_report_generations(distance)})
 
         message = effects["message"]
 

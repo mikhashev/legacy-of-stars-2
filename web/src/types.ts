@@ -467,6 +467,17 @@ export interface PendingEvent extends Keyed {
   choices: PendingEventChoice[];
 }
 
+/** An entry of `data/discoveries.json`; its words are `discovery.<id>.*` in the catalogue. */
+export interface Discovery {
+  id: string;
+  /** Of publication. */
+  year: number;
+  status: "measured" | "proved" | "claimed" | "refuted";
+  /** Whether it acts in this game: a game keeps the entries it began with. */
+  in_force: boolean;
+  probe_report_year: number | null;
+}
+
 /** What moves public support at the end of this generation (`ViewState.public_interest`). */
 export interface PublicInterest {
   /** Whether something the public counts as a discovery has happened in this generation. */
@@ -572,6 +583,8 @@ export interface ViewState extends Keyed {
   wow: WowState;
   /** Absent in a state drawn by an older engine. */
   public_interest?: PublicInterest;
+  /** The register of discoveries as published by this year; absent in a state drawn by an older engine. */
+  discoveries?: Discovery[];
   achievements: string[];
   /** Achievement ids, aligned with `achievements`. */
   achievement_ids?: string[];

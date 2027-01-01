@@ -10,7 +10,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { atRest, byId, ended, loadFixture, newGame, open, preview, state } from "./helpers";
 
-const SHEETS = ["technology", "journal", "programme", "saves", "settings", "glossary", "help"] as const;
+const SHEETS = ["technology", "journal", "programme", "saves", "settings", "glossary", "discoveries", "help"] as const;
 
 /** Text and attributes on screen that carry a letter outside the pseudo-locale's marks. */
 async function unwrapped(page: Page): Promise<string[]> {

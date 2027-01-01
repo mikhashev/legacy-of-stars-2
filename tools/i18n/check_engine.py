@@ -97,6 +97,8 @@ RULES: List[Tuple[str, str, Any]] = [
     ("state.achievement_ids[]", CODE, "achievement.{v}"),
     ("state.threats[].actions_taken_ids[]", CODE, None),
     ("state.pending_event.id", CODE, None),
+    ("state.discoveries[].id", CODE, "discovery.{v}.title"),
+    ("state.discoveries[].status", CODE, None),
     ("state.demo.scenario", CODE, None),
     ("state.demo.still_in_flight[].kind", CODE, None),
     ("state.wow.*", CODE, None),
@@ -516,6 +518,7 @@ def play_late(checker: Checker) -> None:
     """
     from unittest import mock
 
+    from src import discoveries
     from src.civ_timeline import CivilizationStage
     from src.web_api import GameSession
 
@@ -549,6 +552,7 @@ def play_late(checker: Checker) -> None:
                     other.has_triggered = other.id != event_id
                 crisis = program.philosophical_events.events[event_id]
                 crisis.trigger_condition = None
+                crisis.chance = 1.0
                 program.generation = crisis.trigger_gen_range[0]
                 with mock.patch.object(program, "self_destruct_risk", 0.0), mock.patch(dice, return_value=0.05):
                     pending = program.philosophical_events.check_and_trigger(program)
@@ -561,6 +565,15 @@ def play_late(checker: Checker) -> None:
                 with mock.patch(dice, return_value=roll):
                     do(session, "respond_event", choice=choice)
                 watch(session)
+
+    # A probe sent to what an entry of the register describes: under way, and its report.
+    for name in discoveries.questions():
+        session = fresh()
+        program = session.program
+        program.probes.append({"discovery": name, "distance_ly": 60, "report_gen": program.generation + 1})
+        watch(session)
+        do(session, "advance_generation")
+        watch(session)
 
     # The arks: every refusal, a launch, every stage of a colony, and both of its choices.
     for roll in (0.0, 0.99):

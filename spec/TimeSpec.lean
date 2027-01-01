@@ -53,9 +53,12 @@ theorem launch_seen_by_its_generation (c : Nat) : launchSeenYears c ≤ 25 * one
 theorem reply_launch_seen_by_its_generation (c : Nat) : ceilDiv (2 * c) 100 ≤ 25 * roundTrip c := by
   simp only [roundTrip, ceilDiv, lightGen]; omega
 
+/-- Generations from a light-sail probe's launch to its report: the way there, then light back. -/
+def probeReport (c : Nat) : Nat := sailProbe c + oneWay c
+
 def row (c : Nat) : List Nat :=
   [roundTrip c, oneWay c, fleet c, ark c, launchSeenYears c, allClearYears c,
-   sailProbe c, fusionStrike c, slowFleet c]
+   sailProbe c, fusionStrike c, slowFleet c, probeReport c]
 
 /-- No craft beats its own stated speed: in `g` generations it covers at most `g` steps. -/
 theorem sail_not_before_its_speed (c : Nat) : 2 * c ≤ 875 * sailProbe c := by
@@ -71,13 +74,20 @@ theorem fusion_not_before_launch_light (c : Nat) : oneWay c ≤ fusionStrike c :
   simp only [oneWay, fusionStrike, ceilDiv, lightGen]; omega
 theorem slow_fleet_not_before_launch_light (c : Nat) : oneWay c ≤ slowFleet c := by
   simp only [oneWay, slowFleet, ceilDiv, lightGen]; omega
+/-- A probe's report is never here before light could have gone there and come back. -/
+theorem probe_report_not_before_light (c : Nat) : 2 * c ≤ lightGen * probeReport c := by
+  simp only [probeReport, sailProbe, oneWay, ceilDiv, lightGen]; omega
+/-- Nor before the probe, at its stated speed, and then the light have covered the way. -/
+theorem probe_report_not_before_probe_and_light (c : Nat) :
+    c ≤ lightGen * (probeReport c - sailProbe c) ∧ 2 * c ≤ 875 * sailProbe c := by
+  simp only [probeReport, sailProbe, oneWay, ceilDiv, lightGen]; omega
 
 end TimeSpec
 
 open TimeSpec in
 /-- One line per distance at which any answer changes; it holds until the next line. -/
 def main : IO Unit := do
-  IO.println "from_centi_ly,round_trip,one_way,fleet,ark,launch_seen,all_clear,sail,fusion,slow_fleet"
+  IO.println "from_centi_ly,round_trip,one_way,fleet,ark,launch_seen,all_clear,sail,fusion,slow_fleet,probe_report"
   let mut last : List Nat := []
   for c in (List.range 180001).drop 100 do
     if row c != last then

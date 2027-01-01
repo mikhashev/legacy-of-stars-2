@@ -5,6 +5,7 @@
  */
 import tree from "../../../data/tech_tree.json";
 import sources from "../../../data/tech_sources.json";
+import discoveries from "../../../data/discoveries.json";
 import type { Technology, ViewState } from "../types";
 
 interface TreeEntry {
@@ -28,6 +29,11 @@ export interface TechScience {
 
 export function scienceOf(id: string): TechScience | null {
   return (sources as Record<string, TechScience>)[id] ?? null;
+}
+
+/** Where an entry of the register of discoveries was published. */
+export function discoverySources(id: string): TechScience["sources"] {
+  return (discoveries as Record<string, Pick<TechScience, "sources">>)[id]?.sources ?? [];
 }
 
 /** The technologies `id` is a step towards. */

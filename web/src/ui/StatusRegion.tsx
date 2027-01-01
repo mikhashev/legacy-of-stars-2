@@ -112,6 +112,7 @@ export function StatusRegion({
         <SheetLink name="saves" store={store} />
         <SheetLink name="settings" store={store} />
         <SheetLink name="glossary" store={store} />
+        <SheetLink name="discoveries" store={store} />
         <SheetLink name="help" store={store} />
         <button type="button" class="quiet-link" data-testid="map-home" onClick={() => onMap(() => scene.current?.home())}>
           {t("view.home")}

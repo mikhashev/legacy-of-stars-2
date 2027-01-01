@@ -14,9 +14,10 @@ import { exportSave, importSaveFile, listSaves, loadSaveText, type SaveMeta } fr
 import type { Store } from "../store";
 import type { GameEvent, ViewState } from "../types";
 import { Part, Sheet } from "./Sheet";
-import { TechnologySheet } from "./Technology";
+import { Sources, TechnologySheet } from "./Technology";
 import { KEY_ROWS } from "./keys";
 import { yearOfGeneration } from "./ribbonModel";
+import { discoverySources } from "./techModel";
 import { EngineText, Person, Rich, Star, Verbatim, distanceParams, firstKey, wholeDistanceParams } from "./text";
 
 /* ---------------------------------------------------------------- journal */
@@ -657,6 +658,36 @@ function GlossarySheet({ store }: { store: Store }) {
   );
 }
 
+/* ---------------------------------------------------------------- the register of discoveries */
+
+/** What the game stands on, newest first: how well each result is established, what it does not say, what it does here. */
+function DiscoveriesSheet({ view, store }: { view: ViewState; store: Store }) {
+  const entries = [...(view.discoveries ?? [])].sort((a, b) => b.year - a.year);
+  return (
+    <Sheet name="discoveries" store={store}>
+      <p class="sheet-text">{t("discoveries.intro")}</p>
+      {entries.map((entry) => (
+        <section key={entry.id} class="sheet-part" data-testid="discovery" data-id={entry.id} data-status={entry.status}>
+          <h3 class="section-label">{t(`discovery.${entry.id}.title`)}</h3>
+          <p class="sheet-note">{t("discoveries.published", { year: entry.year, status: t(`discoveries.status.${entry.status}`) })}</p>
+          <p class="sheet-text">{t(`discovery.${entry.id}.claim`)}</p>
+          <p class="tech-label">{t("discoveries.limits")}</p>
+          <p>{t(`discovery.${entry.id}.limits`)}</p>
+          <p class="tech-label">{t("discoveries.game")}</p>
+          <p>{t(`discovery.${entry.id}.game`)}</p>
+          {!entry.in_force && <p class="sheet-note">{t("discoveries.not_in_force")}</p>}
+          {entry.probe_report_year !== null && (
+            <p class="sheet-text" data-testid="discovery-probe">
+              {t("discoveries.probe", { year: entry.probe_report_year })}
+            </p>
+          )}
+          <Sources items={discoverySources(entry.id)} />
+        </section>
+      ))}
+    </Sheet>
+  );
+}
+
 /* ---------------------------------------------------------------- help */
 
 const HELP_HINTS = ["observed", "reply_window", "handover", "silence"] as const;
@@ -746,5 +777,6 @@ export function Sheets({ view, store }: { view: ViewState | null; store: Store }
   if (name === "programme") return <ProgrammeSheet view={view} store={store} />;
   if (name === "stars") return <StarsSheet view={view} store={store} />;
   if (name === "saves") return <SavesSheet view={view} store={store} />;
+  if (name === "discoveries") return <DiscoveriesSheet view={view} store={store} />;
   return null;
 }

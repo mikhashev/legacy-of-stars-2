@@ -42,6 +42,9 @@ export const sailGenerations = (centi: number): number => Math.max(1, travel(cen
 export const fusionGenerations = (centi: number): number => Math.max(1, travel(centi, FUSION_SPEED));
 export const slowFleetGenerations = (centi: number): number => Math.max(1, travel(centi, FLEET_SPEED));
 
+/** From a light-sail probe's launch to its report: the way there, then light back. */
+export const probeReportGenerations = (centi: number): number => sailGenerations(centi) + oneWayGenerations(centi);
+
 /** The first year of a generation. */
 export const yearOfGeneration = (generation: number, startYear = START_YEAR): number =>
   startYear + (generation - 1) * YEARS_PER_GENERATION;

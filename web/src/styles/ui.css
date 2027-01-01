@@ -524,6 +524,7 @@ kbd {
 .tech-details { margin-top: calc(10 * var(--u)); padding-left: calc(14 * var(--u)); border-left: 1px solid var(--hair); font-size: calc(15.5 * var(--u)); line-height: 1.5; color: var(--ink-body); }
 .tech-details > p + p { margin-top: calc(6 * var(--u)); }
 .tech-label { color: var(--ink-dim); }
+.sheet-part > .tech-label,
 .tech-details > .tech-label { margin-top: calc(12 * var(--u)); }
 .tech-fact { display: flex; flex-wrap: wrap; gap: 0 calc(8 * var(--u)); }
 .tech-status { color: var(--ink); }

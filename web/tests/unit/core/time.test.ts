@@ -22,6 +22,7 @@ const RULES: Record<string, (centi: number) => number> = {
   sail: time.sailGenerations,
   fusion: time.fusionGenerations,
   slow_fleet: time.slowFleetGenerations,
+  probe_report: time.probeReportGenerations,
 };
 
 describe("travel times", () => {

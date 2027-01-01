@@ -8,7 +8,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { LANGS, SIZES, atRest, byId, loadFixture, nearestStar, open, pageErrors, state } from "./helpers";
 
 const REGIONS = ["region-status", "region-dossier", "region-ribbon"] as const;
-const SHEETS = ["technology", "journal", "programme", "saves", "settings", "glossary", "help"] as const;
+const SHEETS = ["technology", "journal", "programme", "saves", "settings", "glossary", "discoveries", "help"] as const;
 
 /** The ones the title opens too, before there is a game. */
 const TITLE_SHEETS = ["help", "settings", "glossary"] as const;

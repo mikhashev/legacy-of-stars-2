@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from pathlib import Path
 import logging
 import datetime
-from . import demo_scenario, textkeys
+from . import demo_scenario, discoveries, textkeys
 from .ai_manager import AIManager, load_dotenv
 from .content import ContentBank
 from .wow_signal_event import WOWSignalEvent
@@ -1106,6 +1106,10 @@ class ContactProgram:
         # `detect_gen`.
         self.pending_launches: List[Dict[str, Any]] = []
         self.integration = IntegrationProgress()
+        # Entries of the register of discoveries this game began with, and the probes sent to
+        # what they describe: {"discovery", "distance_ly", "report_gen"}.
+        self.discoveries: List[str] = discoveries.in_force()
+        self.probes: List[Dict[str, Any]] = []
         self.philosophical_events = PhilosophicalEvents()
         self.pending_philosophical_event = None  # event waiting for the player's choice
         self.genesis = GenesisProject()
@@ -1236,6 +1240,8 @@ class ContactProgram:
             "swan_songs": self.swan_song_manager.to_dict(),
             "scanned_for_swan_song": sorted(self.scanned_for_swan_song),
             "integration": self.integration.to_dict(),
+            "discoveries": list(self.discoveries),
+            "probes": [dict(probe) for probe in self.probes],
             "philosophical_events": self.philosophical_events.to_dict(),
             "pending_philosophical_event": event.id if event else None,
             "fermi_evidence": dict(self.fermi_evidence),
@@ -1315,6 +1321,9 @@ class ContactProgram:
         for system in program.star_systems.values():
             program._observe_system(system)
         program.integration = IntegrationProgress.from_dict(data.get("integration", {}))
+        # A game saved before the register existed goes on without it.
+        program.discoveries = [name for name in data.get("discoveries", []) if name in discoveries.register()]
+        program.probes = [dict(probe) for probe in data.get("probes", []) if probe["discovery"] in discoveries.register()]
         program.philosophical_events = PhilosophicalEvents.from_dict(data.get("philosophical_events", {}))
         pending_id = data.get("pending_philosophical_event")
         program.pending_philosophical_event = program.philosophical_events.events.get(pending_id) if pending_id else None
@@ -2385,6 +2394,9 @@ YOUR CHOICE:
         # Responses arriving this generation, and the trap fleets some of them were hiding
         self._deliver_responses()
 
+        # Reports of probes whose light is here
+        self._deliver_probe_reports()
+
         # Information attacks whose signal reaches Earth this generation
         self._deliver_pending_info_attacks()
         if self.game_over:
@@ -2613,6 +2625,17 @@ or seek the answer to the ultimate question.
                 travel = self.leakage_system.calculate_travel_time(system.distance, "fusion")
                 self._launch_fleet(system, self.generation + travel, launch_light, "fusion_strike",
                                    note=LEAKAGE_NOTE, source_stage=launch_stage, launch_year=year)
+
+    PROBE_KNOWLEDGE = 25
+    PROBE_SUPPORT = 10
+
+    def _deliver_probe_reports(self) -> None:
+        for probe in [p for p in self.probes if p["report_gen"] <= self.generation]:
+            self.probes.remove(probe)
+            self.knowledge_base = min(100, self.knowledge_base + self.PROBE_KNOWLEDGE)
+            self.public_support = min(100, self.public_support + self.PROBE_SUPPORT)
+            self._note_news()
+            self.emit("bonus", discoveries.report(probe["discovery"]))
 
     def _deliver_pending_info_attacks(self) -> None:
         """Information attacks in flight land when their signal finally reaches Earth."""
@@ -3061,6 +3084,7 @@ You have answered one of humanity's greatest questions.
                         "targets": self.genesis_targets()},
             "swan_song_targets": self.swan_song_targets(),
             "public_interest": self.public_interest(),
+            "discoveries": discoveries.view(self),
             "pending_event": None if event is None else {
                 "id": event.id, **keyed("name", event.name), **keyed("description", event.description),
                 "choices": [{**keyed("name", c["name"]), **keyed("description", c["description"])}
