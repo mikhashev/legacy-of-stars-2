@@ -11,6 +11,7 @@
     "build": "npm run engine && npm run typecheck && vite build",
     "preview": "vite preview",
     "unit": "vitest run",
+    "parity": "node scripts/engine.mjs record_parity.py && vitest run --config vitest.parity.config.ts",
     "test": "playwright test",
     "test:all": "npm run unit && npm test",
     "shot": "node scripts/shot.mjs",

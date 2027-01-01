@@ -38,3 +38,4 @@ web/public/pyodide/
 web/test-results/
 web/playwright-report/
 web/store-frames/
+web/tests/parity/recorded/

@@ -1,0 +1,141 @@
+/**
+ * The games `scripts/record_parity.py` recorded, read back: one `Step` for the start and one for
+ * every action, each with everything the Python engine could be asked for at that point.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { gunzipSync } from "node:zlib";
+
+const ROOT = resolve(import.meta.dirname, "../../..");
+const RECORDED = join(import.meta.dirname, "recorded");
+
+/** Plain JSON, in which a float without a fraction is `{ float: "1.0" }`. */
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+/** A draw from the shared random stream, or what was done to the stream itself. */
+export type Draw =
+  /** A number from 0 to 1 and every chance it was held against: `roll < chance`. */
+  | ["random", Json, Json[]]
+  | ["below", number, number]
+  | ["seed", number]
+  /** Put back to the state with this digest, which the stream has been in before. */
+  | ["restore", string];
+
+export interface Start {
+  seed?: number;
+  scenario?: string;
+  /** A game begun from a save, whose stream is then seeded with `rng`. */
+  save?: Json;
+  rng?: number;
+}
+
+export interface Step {
+  /** The action and its parameters; null for the start. Parameters may be raw text. */
+  action: [id: string, params: Json] | null;
+  result: Json;
+  view: Json;
+  save: Json;
+  draws: Draw[];
+  /** The digest of the stream's state after the action. */
+  rng: string;
+}
+
+export interface Game {
+  name: string;
+  start: Start;
+  steps: Iterable<Step>;
+}
+
+type Change = [path: (string | number)[], value?: Json];
+
+/**
+ * `base` with the changes made, as a new value: the parts a change passes through are copied and
+ * the rest is shared, so a step already handed out never changes.
+ */
+function changed(base: Json, changes: Change[]): Json {
+  let root = base;
+  const fresh = new Set<Json>();
+  const own = (value: Json): Json => {
+    if (fresh.has(value)) return value;
+    const copy = Array.isArray(value) ? [...value] : { ...(value as Record<string, Json>) };
+    fresh.add(copy);
+    return copy;
+  };
+  for (const change of changes) {
+    const [path] = change;
+    if (path.length === 0) {
+      root = change[1]!;
+      continue;
+    }
+    root = own(root);
+    let holder = root as Record<string | number, Json>;
+    for (const key of path.slice(0, -1)) {
+      holder[key] = own(holder[key]!);
+      holder = holder[key] as Record<string | number, Json>;
+    }
+    const last = path[path.length - 1]!;
+    if (change.length === 1) delete holder[last];
+    else holder[last] = change[1]!;
+  }
+  return root;
+}
+
+function read(name: string, file: string): Game {
+  const lines = gunzipSync(readFileSync(file)).toString("utf8").trimEnd().split("\n");
+  const { start } = JSON.parse(lines[0]!) as { start: Start };
+  return {
+    name,
+    start,
+    steps: {
+      *[Symbol.iterator]() {
+        let view: Json = null;
+        let save: Json = null;
+        for (const text of lines.slice(1)) {
+          const line = JSON.parse(text) as { do: Step["action"]; result: Json; draws: Draw[]; view: Change[]; save: Change[]; rng: string };
+          view = changed(view, line.view);
+          save = changed(save, line.save);
+          yield { action: line.do, result: line.result, view, save, draws: line.draws, rng: line.rng };
+        }
+      },
+    },
+  };
+}
+
+export const readGame = (name: string): Game => read(name, join(RECORDED, `${name}.jsonl.gz`));
+/** The same game played by the engine with one rule of that family broken on purpose. */
+export const readMistake = (family: string): Game => read(family, join(RECORDED, "mistakes", `${family}.jsonl.gz`));
+
+export interface Manifest {
+  fingerprint: string;
+  games: { name: string; steps: number; generation: number; end: string }[];
+  mistakes: Record<string, string>;
+  /** How many times each action, event, crisis answer, defence and technology was met. */
+  met: Record<string, number>;
+}
+
+/** The sources a recording depends on: the same digest as `fingerprint` of the recorder. */
+function fingerprint(): string {
+  const under = (dir: string, extension: string, deep: boolean): string[] =>
+    readdirSync(join(ROOT, dir), { recursive: deep, withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith(extension))
+      .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)).replace(/\\/g, "/"));
+  const files = [...under("src", ".py", true), ...under("data", ".json", true), ...under("scripts", ".py", false), "tests/test_two_worlds.py"];
+  const digest = createHash("sha256");
+  for (const file of files.sort()) {
+    digest.update(`${file}\0`);
+    digest.update(readFileSync(join(ROOT, file)).toString("latin1").replace(/\r\n/g, "\n"), "latin1");
+    digest.update("\0");
+  }
+  return digest.digest("hex");
+}
+
+/** What was recorded. Throws when that is not what the engine here would play. */
+export function manifest(): Manifest {
+  const file = join(RECORDED, "manifest.json");
+  const again = "run `npm run parity`, which records the games first";
+  if (!existsSync(file)) throw new Error(`no recorded games: ${again}`);
+  const found = JSON.parse(readFileSync(file, "utf8")) as Manifest;
+  if (found.fingerprint !== fingerprint()) throw new Error(`the recorded games are of another engine: ${again}`);
+  return found;
+}
