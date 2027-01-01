@@ -3052,7 +3052,7 @@ You have answered one of humanity's greatest questions.
                             for c in event.choices],
             },
             "wow": {"decided": self.wow_signal.decided, "replied": self.wow_signal.wow_replied,
-                    "outcome": self.wow_signal.outcome},
+                    "outcome": self.wow_signal.outcome, **self.wow_signal.reply_dates()},
             "achievements": list(self.achievements),
             "achievement_ids": [identifier(name) for name in self.achievements],
             "stats": {k: v for k, v in self.stats.items() if k not in HIDDEN_STATS},

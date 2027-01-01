@@ -30,12 +30,12 @@ describe("messageFateRef", () => {
     expect(say(en, ref)).toBe("Nobody there to answer; that was known at once.");
   });
 
-  it("unanswered: the two possible reasons, neither favoured, and silence is not called emptiness", () => {
+  it("unanswered: the reason is unknown, the guesses are marked as guesses, and no year goes stale", () => {
     const ref = messageFateRef({ fate: "unanswered", expected_reply_year: 2052 });
     expect(say(en, ref)).toBe(
-      "No reply by 2052. They chose silence, or they are no longer there; silence alone does not say which.",
+      "The reason is unknown. They may have chosen silence, may not have heard us, may have nothing to answer with, or may be gone.",
     );
-    expect(say(ru, ref)).toBe("К 2052 году ответа нет. Они выбрали молчание, или их уже нет. По одной тишине не понять, что из двух.");
+    expect(say(ru, ref)).toBe("Причина неизвестна. Возможно, они решили молчать, не услышали нас, им нечем ответить или их уже нет.");
     expect(say(en, ref)).not.toMatch(/empty|nobody/i);
   });
 
@@ -44,7 +44,7 @@ describe("messageFateRef", () => {
   });
 
   it("a message without a reply year still gets a line", () => {
-    expect(messageFateRef({ fate: "unanswered" }).key).toBe("fate.unanswered_undated");
+    expect(messageFateRef({ fate: "unanswered" }).key).toBe("fate.unanswered");
     expect(messageFateRef({ fate: "in_flight" }).key).toBe("fate.in_flight_undated");
   });
 

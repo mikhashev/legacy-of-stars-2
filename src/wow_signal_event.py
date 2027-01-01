@@ -192,6 +192,20 @@ class WOWSignalEvent:
             return False
         return self.program.generation == self.wow_response_gen
 
+    def reply_dates(self) -> dict:
+        """Where our 1977 reply is going and the two years that follow from the distance alone.
+
+        All three are None while nothing of ours is under way: no reply was sent, or the answer
+        to it is already known.
+        """
+        open_reply = self.wow_replied and self.outcome is None and self.wow_source_system is not None
+        if not open_reply:
+            return {"source": None, "arrival_year": None, "expected_reply_year": None}
+        start = self.program.start_year
+        return {"source": self.wow_source_system.name,
+                "arrival_year": start + (WOW_ARRIVAL_GENERATION - 1) * 25,
+                "expected_reply_year": start + (WOW_RESPONSE_GENERATION - 1) * 25}
+
     def evaluation_year(self, wow_system) -> int:
         """The year our 1977 reply lands on the source: 1977 + 1,800 = 3777.
 

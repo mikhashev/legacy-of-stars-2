@@ -119,6 +119,20 @@ class OpeningScenarioTest(unittest.TestCase):
         self.assertTrue(result["state"]["wow"]["replied"])
         self.assertEqual(session.program.research_points, 100)
 
+    def test_the_reply_of_1977_is_dated_while_its_answer_is_open(self):
+        """The ribbon said nothing was in flight: outside the scenario nobody published the year."""
+        session = new_session(decided=False)
+        nothing = {"source": None, "arrival_year": None, "expected_reply_year": None}
+        dates = lambda state: {key: state["wow"][key] for key in nothing}
+        sent = call(session, "wow_reply", text="")["state"]
+        self.assertEqual(dates(sent), {"source": "Wow! source (Chi Sagittarii)",
+                                       "arrival_year": 3777, "expected_reply_year": 5577})
+        self.assertIn(sent["wow"]["source"], [system["name"] for system in sent["systems"]])
+        session.program.wow_signal.outcome = "silence"
+        self.assertEqual(dates(session.program.view_state()), nothing)
+        silent = call(new_session(decided=False), "wow_silent")["state"]
+        self.assertEqual(dates(silent), nothing)
+
     def test_wow_reply_empty_text_uses_the_default_message(self):
         session = new_session(decided=False)
         result = call(session, "wow_reply", text="")

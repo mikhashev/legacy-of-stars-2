@@ -45,6 +45,8 @@ ADDED_KEYS = frozenset({
     "active_doctrine_ids", "achievement_ids", "actions_taken_ids",
 })
 ADDED_SUFFIXES = ("_key", "_params")
+#: Added inside a block whose field name is an old one elsewhere (`threats[].source` is old).
+ADDED_PAIRS = frozenset({("wow", "source")})
 #: Fields added to the `data` of one kind of event, where the name alone would not tell them
 #: from an older field (`attack_warning.data.attack_type` is old, `attack_resolved`'s is new).
 ADDED_EVENT_DATA = {
@@ -58,7 +60,8 @@ ADDED_EVENT_DATA = {
 def is_added(path: Tuple[Any, ...]) -> bool:
     """Whether the value at `path` belongs to a field that did not exist at the recording."""
     key = path[-1]
-    return isinstance(key, str) and (key in ADDED_KEYS or key.endswith(ADDED_SUFFIXES))
+    return isinstance(key, str) and (key in ADDED_KEYS or key.endswith(ADDED_SUFFIXES)
+                                     or path[-2:] in ADDED_PAIRS)
 
 
 def strings(value: Any, path: Tuple[Any, ...] = ()) -> Iterator[Tuple[str, str]]:

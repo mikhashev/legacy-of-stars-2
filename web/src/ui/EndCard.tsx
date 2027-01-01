@@ -87,6 +87,8 @@ export function EndCard({ view, demo, store }: { view: ViewState; demo: DemoInfo
             contacts: view.contacts,
             stars: view.catalog.known,
             messages: view.stats["messages_sent"] ?? 0,
+            // The engine counts letters from the first director's term on; the 1977 reply is apart.
+            wow: view.wow.replied ? "yes" : "no",
           })}
         </p>
         <p class="title-assumption" data-testid="assumption">

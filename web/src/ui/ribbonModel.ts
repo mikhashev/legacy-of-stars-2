@@ -143,9 +143,11 @@ export function ribbonModel(view: ViewState): RibbonModel {
     dated.push({ kind: "ark", system: world.system_name, year: yearOfGeneration(view, world.arrival_gen) });
   }
 
-  // Our 1977 reply is on its way for millennia; only the scenario block publishes its year.
-  for (const flying of view.demo?.still_in_flight ?? []) {
-    if (flying.kind === "wow_reply") dated.push({ kind: "wow", system: flying.system, year: flying.year });
+  // Our 1977 reply is on its way for millennia, and the answer to it for as long again.
+  const { source, arrival_year: lands, expected_reply_year: opens } = view.wow;
+  if (source && lands && opens) {
+    if (lands > view.year) dated.push({ kind: "wow", system: source, year: lands });
+    else if (opens > view.year) dated.push({ kind: "reply-window", system: source, year: opens, sentYear: view.start_year });
   }
 
   dated.sort((a, b) => a.year - b.year || KIND_PRIORITY[b.kind] - KIND_PRIORITY[a.kind]);

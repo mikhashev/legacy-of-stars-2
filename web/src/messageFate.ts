@@ -17,7 +17,8 @@ export function messageFateRef(message: Pick<SentMessage, "fate" | "expected_rep
     case "nobody":
       return { key: "fate.nobody" };
     case "unanswered":
-      return expected === undefined ? { key: "fate.unanswered_undated" } : { key: "fate.unanswered", params: { year: expected } };
+      // No year: the row it stands in already says since when a reply has been possible.
+      return { key: "fate.unanswered" };
     case "in_flight":
     default:
       return expected === undefined ? { key: "fate.in_flight_undated" } : { key: "fate.in_flight", params: { year: expected } };

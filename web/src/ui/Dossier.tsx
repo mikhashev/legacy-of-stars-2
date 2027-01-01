@@ -108,7 +108,8 @@ function messageRows(view: ViewState, system: StarSystem, message: SentMessage, 
       body: (
         <>
           {open ? <Rich k="dossier.reply_open" params={{ years: view.year - opens }} /> : <Rich k="dossier.reply_from" />}
-          {message.fate === "unanswered" && (
+          {/* Once the light has explained the silence, "the reason is unknown" is no longer true. */}
+          {message.fate === "unanswered" && !explained && (
             <span class="log-note">
               <Ref value={messageFateRef(message)} />
             </span>

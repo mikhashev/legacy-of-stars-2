@@ -446,7 +446,10 @@ export class Store {
       this.state.selectedSystem && view?.systems.some((s) => s.name === this.state.selectedSystem)
         ? this.state.selectedSystem
         : null;
+    // The end card is the last word: a note about the turn before it does not stay on top.
+    const justEnded = view?.demo?.ended === true && this.state.view?.demo?.ended !== true;
     this.patch({
+      ...(justEnded ? { toast: null } : {}),
       view,
       events,
       modalQueue,

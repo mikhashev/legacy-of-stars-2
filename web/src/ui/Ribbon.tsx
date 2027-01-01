@@ -31,6 +31,9 @@ export function Ribbon({ view, store }: { view: ViewState; store: Store }) {
   const track = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState<boolean[]>([]);
   const lang = getLang();
+  // What is under way but falls due past the edge: the nearest of it is named and can be opened.
+  const far = model.beyond[0];
+  const quiet = model.items.length === 0 && model.windows.length === 0;
   const signature = model.items.map((item) => `${item.kind}:${item.system}:${item.year}`).join("|");
 
   // Captions are measured as drawn, then the lower-priority one of any overlapping pair is
@@ -117,13 +120,31 @@ export function Ribbon({ view, store }: { view: ViewState; store: Store }) {
           );
         })}
       </div>
-      {model.items.length === 0 && model.windows.length === 0 && (
+      {quiet && !far && (
         <p class="ribbon-empty">
           <Rich k="ribbon.empty" />
         </p>
       )}
-      {model.beyond.length > 0 && (
-        <p class="ribbon-beyond">{t("ribbon.beyond", { count: model.beyond.length, year: model.beyond[0]?.year ?? model.to })}</p>
+      {far && (
+        <button
+          type="button"
+          class={quiet ? "ribbon-empty ribbon-far" : "ribbon-beyond ribbon-far"}
+          data-testid="ribbon-item"
+          data-kind={far.kind}
+          data-system={far.system}
+          data-year={far.year}
+          data-selected={far.system === selected ? "true" : "false"}
+          title={caption(far)}
+          onClick={() => store.selectSystem(far.system)}
+        >
+          {quiet ? (
+            <>
+              {t("ribbon.far", { until: model.to, year: far.year })} <span>{caption(far)}</span>
+            </>
+          ) : (
+            t("ribbon.beyond", { count: model.beyond.length, year: far.year })
+          )}
+        </button>
       )}
     </section>
   );

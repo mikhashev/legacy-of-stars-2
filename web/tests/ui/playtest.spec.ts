@@ -83,6 +83,39 @@ for (const lang of LANGS) {
   });
 }
 
+for (const lang of LANGS) {
+  test(`${lang}: with only the reply of 1977 under way, the ribbon names its year and leads to it`, async ({ page }) => {
+    await open(page, `demo=1&lang=${lang}`);
+    await byId(page, "action-wow_reply").click();
+    await page.locator('[data-testid="opening-option"][data-option="standard"]').click();
+    await byId(page, "opening-begin").click();
+    await atRest(page);
+    const far = byId(page, "ribbon-item");
+    await expect(far).toHaveCount(1);
+    await expect(far).toContainText("2177");
+    await expect(far).toContainText("3777");
+    await far.click();
+    await expect(byId(page, "region-dossier")).toHaveAttribute("data-system", (await state(page)).wow.source!);
+
+    // The last handover: no note of the turn before stays over the end card, and the reply is counted.
+    const next = ["event-continue", "event-respond", "dialog-option", "dialog-confirm", "action-advance_generation"];
+    await expect(async () => {
+      for (let press = 0; press < 12 && !(await byId(page, "end-card").isVisible()); press += 1) {
+        for (const id of next) {
+          const button = byId(page, id).first();
+          if (!(await button.isVisible()) || !(await button.isEnabled())) continue;
+          await button.click({ timeout: 2_000 });
+          break;
+        }
+      }
+      expect(await byId(page, "end-card").isVisible()).toBe(true);
+    }).toPass({ timeout: 90_000, intervals: [50] });
+    await expect(byId(page, "end-card")).toContainText(lang === "ru" ? "Ответ на сигнал Wow! отправлен" : "The reply to the Wow! signal went out");
+    await expect(byId(page, "toast")).toHaveCount(0);
+    expect(await pageErrors(page)).toEqual([]);
+  });
+}
+
 test("a planet is not on the chart before the year it was found", async ({ page }) => {
   await open(page, "seed=1&lang=en");
   await loadFixture(page, "look");

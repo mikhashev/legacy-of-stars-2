@@ -22,9 +22,13 @@ function view(partial: Partial<ViewState>): ViewState {
     systems: [],
     threats: [],
     genesis: { unlocked: false, summary: "", worlds: [], targets: [] },
+    wow: { decided: true, replied: false, outcome: null },
     ...partial,
   } as unknown as ViewState;
 }
+
+const WOW = "Wow! source (Chi Sagittarii)";
+const WOW_UNDER_WAY = { decided: true, replied: true, outcome: null, source: WOW, arrival_year: 3777, expected_reply_year: 5577 };
 
 describe("ribbonModel", () => {
   it("runs eight handovers ahead of the current year, one tick each", () => {
@@ -122,16 +126,19 @@ describe("ribbonModel", () => {
             { system_name: "Tau Ceti", seed_gen: 3, arrival_gen: 8, evolution_stage: 0, is_hostile: false, is_destroyed: false, resolved: false, outcome: null },
           ],
         },
-        demo: {
-          scenario: "first_300_years",
-          last_generation: 12,
-          ended: false,
-          still_in_flight: [{ kind: "wow_reply", system: "Wow! source (Chi Sagittarii)", year: 3777 }],
-        },
+        wow: WOW_UNDER_WAY,
       }),
     );
     expect(model.items).toEqual([{ kind: "ark", system: "Tau Ceti", year: 2152 }]);
     expect(model.beyond).toEqual([{ kind: "wow", system: "Wow! source (Chi Sagittarii)", year: 3777 }]);
+  });
+
+  it("the 1977 reply is awaited in any game: first its landing, then the earliest answer, then nothing", () => {
+    expect(ribbonModel(view({ wow: WOW_UNDER_WAY })).beyond).toEqual([{ kind: "wow", system: WOW, year: 3777 }]);
+    const landed = ribbonModel(view({ year: 3777, generation: 73, wow: WOW_UNDER_WAY }));
+    expect([...landed.items, ...landed.beyond]).toEqual([{ kind: "reply-window", system: WOW, year: 5577, sentYear: 1977 }]);
+    const known = ribbonModel(view({ year: 5577, generation: 145, wow: { ...WOW_UNDER_WAY, outcome: "silence", source: null, arrival_year: null, expected_reply_year: null } }));
+    expect([...known.items, ...known.beyond]).toEqual([]);
   });
 
   it("places a year along the axis and clamps what is outside it", () => {

@@ -468,6 +468,12 @@ export interface WowState {
   decided: boolean;
   replied: boolean;
   outcome: null | "silence" | "friendly" | "hostile";
+  /** Where our 1977 reply is going; null when none was sent and once the outcome is known. */
+  source?: string | null;
+  /** The year it lands there. */
+  arrival_year?: number | null;
+  /** The year an answer to it could first be back. */
+  expected_reply_year?: number | null;
 }
 
 /** One thing the player did this generation (`ViewState.generation_log`). */
