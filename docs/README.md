@@ -52,7 +52,7 @@ models (see each file's header note where present).
 |------|-------------|--------|
 | [history/phase_2a_complete.md](history/phase_2a_complete.md) | Phase 2A implementation notes: attack warning, tech tree redesign, AI advisor. | Historical |
 | [history/phase_3a_implementation_plan.md](history/phase_3a_implementation_plan.md) | Phase 3A implementation plan: philosophical-depth events. | Historical |
-| [history/tech_tree_redesign.md](history/tech_tree_redesign.md) | Original tech-tree redesign notes (27 technologies / 5 tiers), since superseded by the 44/6 tree. | Historical |
+| [history/tech_tree_redesign.md](history/tech_tree_redesign.md) | Original tech-tree redesign notes (27 technologies / 5 tiers), since superseded by the tree of 45 in 6 tiers. | Historical |
 | [history/attack_warning_implementation.md](history/attack_warning_implementation.md) | Attack early-warning system notes, from the pre-0.1c fleet-speed model. | Historical |
 | [history/passive_leakage_implementation.md](history/passive_leakage_implementation.md) | Passive signal leakage system notes, from the pre-0.1c fleet-speed model. | Historical |
 | [history/swan_song_implementation_summary.md](history/swan_song_implementation_summary.md) | Implementation summary for the swan-song (extinct-civilization final message) feature. | Historical |

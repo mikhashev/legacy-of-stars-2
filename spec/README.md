@@ -14,6 +14,10 @@ After changing a rule: edit `TimeSpec.lean`, regenerate, run the tests.
     lean --run spec/TimeSpec.lean > spec/time_table.csv
     python -m unittest tests.test_time_spec
 
+On GitHub every push to `main` runs the proofs, the table and the engine's tests before the site is
+published; if one fails, the site stays as it was. [lean-toolchain](lean-toolchain) names the Lean
+version used there.
+
 The proofs are about the rules as written in Lean. That the engine follows them is shown by the
 comparison, not by a proof, and only for the six functions in the table.
 

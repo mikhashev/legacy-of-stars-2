@@ -1,8 +1,9 @@
 name: Deploy web build to GitHub Pages
 
 # docs/plans/web_version_plan.md W5: build engine.zip + the Vite bundle and publish to Pages. The Python
-# engine itself is untouched by this job - it only needs Python to run scripts/build_web_engine.py
-# (invoked by `npm run build`, via web/scripts/engine.mjs) and to run the unit tests below.
+# engine itself is untouched by the build job - it only needs Python to run scripts/build_web_engine.py
+# (invoked by `npm run build`, via web/scripts/engine.mjs). The engine job runs the engine's own tests
+# and the Lean proofs; nothing is published unless both jobs pass.
 on:
   push:
     branches: [main]
@@ -18,6 +19,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  engine:
+    runs-on: ubuntu-latest
+    env:
+      ELAN_VERSION: v4.5.0
+      ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lean (the version in spec/lean-toolchain)
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/elan.tar.gz" "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/elan-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$ELAN_SHA256  $RUNNER_TEMP/elan.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain "$(tr -d '\r\n' < spec/lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # A failed proof stops Lean; a changed rule makes the table differ.
+      - name: Lean proves the travel-time rules and prints the recorded table
+        run: lean --run spec/TimeSpec.lean | diff --strip-trailing-cr - spec/time_table.csv
+
+      - name: Engine tests (the engine against that table, and everything else)
+        run: python -m unittest discover -s tests -t .
+
   build:
     runs-on: ubuntu-latest
     defaults:
@@ -55,7 +86,7 @@ jobs:
           path: web/dist
 
   deploy:
-    needs: build
+    needs: [engine, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

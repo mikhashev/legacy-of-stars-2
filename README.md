@@ -2,6 +2,9 @@
 
 ![Legacy of Stars Banner](media/legacy_of_stars_v2_variant_1_1280x640_small.jpg)
 
+**[▶ Play in the browser](https://mikhashev.github.io/legacy-of-stars-2/)** - free, nothing to
+install, on a computer or a phone, in English or Russian.
+
 ## Overview
 
 Legacy of Stars is a turn-based strategy game about humanity's multi-generational effort to make
@@ -15,12 +18,22 @@ August 15, 1977 - the night of the WOW! signal - and asks whether Earth should r
 
 ## Play in the browser
 
-`https://mikhashev.github.io/legacy-of-stars-2/` - live once the `.github/workflows/web.yml`
-Pages workflow has run against `main`.
+**<https://mikhashev.github.io/legacy-of-stars-2/>**
+
+[![The browser version: the sky around the Sun, a star's dossier and the actions of this generation](media/browser_version_1280x720.jpg)](https://mikhashev.github.io/legacy-of-stars-2/)
+
+- **The First Three Hundred Years** is a guided start: twelve generations, 1977 to 2277. The whole
+  game, without that limit, starts from the same page with any sky you name.
+- **A map of real stars.** Signals, replies and fleets are drawn where they are this year. The Sun
+  opens the Solar System, and a star opens its known planets: each appears in the year it was found
+  (NASA Exoplanet Archive).
+- **Science you can check.** Every technology says what is known today, what the game assumes, and
+  which papers that comes from.
+- The first visit downloads the engine and can take some seconds; after it the game also works offline.
 
 The web version is the same game and the same Python engine (`src/`), run in the browser
 through [Pyodide](https://pyodide.org) (Python-in-WebAssembly, in a Web Worker) instead of a
-console; the HUD is Preact and the star map is a real 3D scene (Three.js) with the messages,
+console; the interface is Preact and the star map is a real 3D scene (Three.js) with the messages,
 fleets, Genesis arks and the leakage front animated off the engine's own event stream. Saves
 live in the browser (`localStorage`) with JSON export/import compatible with the console's
 `saves/*.json`. See [web/README.md](web/README.md) for the full architecture.
@@ -31,12 +44,12 @@ Build and run it locally:
 cd web
 npm ci
 npm run build      # scripts/build_web_engine.py packs src/ + data/ into public/engine.zip first
-npm run preview     # http://localhost:4173 - Pyodide needs a real server, file:// will not do
+npm run preview    # http://localhost:4173 - Pyodide needs a real server, file:// will not do
 ```
 
 ```bash
-npm run unit        # Vitest: the pure scene modules (map coordinates, animation timing)
-npm test            # Playwright: full playthroughs, the 3D map, animations, layout, GitHub Pages fixtures
+npm run unit        # Vitest: the pure modules (map coordinates, animation timing, texts, research)
+npm test            # Playwright: full playthroughs, the 3D map, animations, desktop and phone layouts
 ```
 
 ## Playing (console)
@@ -72,6 +85,7 @@ director). Research Points accumulate from funding and from the instruments you 
 
 - **Light-speed contact.** Replies travel at light speed; a system 12 light-years away answers a
   generation later. Hostile fleets are far slower, which is the only reason Earth gets time to prepare.
+  The travel-time rules are [proved in Lean](spec/README.md), and the engine is tested against them.
 - **Hidden strategies.** Every civilization secretly listens only, broadcasts and befriends,
   answers cautiously, attacks in silence, or baits you with warmth before the fleet. Silence and
   questions about your position are the tells.
@@ -100,9 +114,13 @@ Ollama or LM Studio locally, or set an Anthropic/OpenAI API key. See
 
 ```bash
 python -m unittest discover -s tests -t . -v          # unit and end-to-end tests (offline)
+lean --run spec/TimeSpec.lean | diff --strip-trailing-cr - spec/time_table.csv   # the travel-time proofs
 LOS_SLOW=1 python -m unittest tests.test_balance -v   # statistical balance checks over whole games
 python scripts/auto_playtest.py --runs 5 --seed 1     # headless playtest report
 ```
+
+Every push to `main` runs the engine's tests, the Lean proofs and the front end's unit tests
+([web.yml](.github/workflows/web.yml)); the site is updated only if all of them pass.
 
 ```
 legacy-of-stars-2/
@@ -123,17 +141,26 @@ legacy-of-stars-2/
 │   ├── integration_progress.py  # the biological-technological transition
 │   ├── philosophical_events.py  # mid-game crises with lasting choices
 │   ├── genesis_project.py       # seeding sterile worlds
+│   ├── civ_timeline.py          # how alien civilizations change over the centuries
+│   ├── demo_scenario.py         # the twelve-generation demo
+│   ├── textkeys.py, text_provider.py  # texts by key, for translation
 │   ├── console.py, ui_text.py   # terminal helpers, help text
 │   └── web_api.py               # GameSession: the JSON facade the browser build calls (docs/reference/web_contract.md)
 ├── data/
-│   ├── tech_tree.json           # 44 technologies in 6 tiers, 1977 onward
-│   ├── star_catalog.json        # real nearby stars with distances and coordinates
+│   ├── tech_tree.json           # 45 technologies in 6 tiers, 1977 onward
+│   ├── tech_sources.json        # the papers and pages behind each technology's text
+│   ├── star_catalog.json        # 94 stars, mostly nearby, with distances and coordinates
+│   ├── exoplanets.json          # their known planets (NASA Exoplanet Archive)
+│   ├── i18n/                    # the engine's texts in English and Russian
+│   ├── scenarios/               # the twelve-generation demo
 │   ├── templates/               # alien replies, swan songs, WOW! texts, special messages
 │   └── llm_providers.json       # optional LLM providers
 ├── scripts/
 │   ├── auto_playtest.py         # headless harness used by the tests
 │   ├── build_web_engine.py      # packs src/ + data/ into web/public/engine.zip
 │   └── make_web_fixtures.py     # builds web/tests/fixtures/*.json (fleet/reply/Genesis showcase saves)
+├── spec/                        # travel-time rules proved in Lean, and the table they print
+├── tools/                       # text checks (i18n), the exoplanet download
 ├── tests/                       # unittest suites
 ├── web/                         # browser front-end: Pyodide + Three.js + Preact (web/README.md)
 ├── docs/                        # design notes, plans, reference and history (docs/README.md)
@@ -165,7 +192,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Developed by [Mike Shevchenko](https://github.com/mikhashev)
 - Concept inspired by:
   - Scientific principles of interstellar communication
-  - [@SETIInstitute](@SETIInstitute) research
+  - [SETI Institute](https://www.seti.org) research
   - [WOW! Signal](https://en.wikipedia.org/wiki/Wow!_signal)
   - Liu Cixin's "Dark Forest" theory
   - David Brin, "The Great Silence" (1983)
