@@ -3621,7 +3621,7 @@ You have answered one of humanity's greatest questions.
     #: crisis takes ten points a generation, and that balance was measured without them: with
     #: both, 40 of 42 long automatic games ended soon after generation 30, against 5 before.
     #: Full force through the first of these generations, none after the second, a straight line between.
-    INTEREST_FADES = (29, 29)
+    INTEREST_FADES = (20, 30)
     #: Support lost per generation without news, for each such generation in a row, and its ceiling.
     QUIET_LOSS = 3
     QUIET_LOSS_MAX = 9

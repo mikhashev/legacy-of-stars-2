@@ -112,6 +112,20 @@ class PublicInterestTest(unittest.TestCase):
         self.assertEqual(p.public_interest()["quiet_loss"], 0)
         self.assertEqual(self._judge(p), 0)
 
+    def test_the_rules_weaken_evenly_and_a_talk_never_jumps(self):
+        p = program(100)
+        p.talks_in_a_row = 3
+        gains, losses = [], []
+        for p.generation in range(18, 33):
+            gains.append(p._outreach_gain())
+            losses.append(p.quiet_loss(3, p.generation))
+        self.assertEqual(losses[:3], [9, 9, 9])
+        self.assertEqual(losses[-3:], [0, 0, 0])
+        self.assertEqual(losses, sorted(losses, reverse=True))
+        self.assertEqual(gains, sorted(gains))
+        # A tenth of the way each generation: the whole way at once was a talk eight times stronger.
+        self.assertLessEqual(max(b - a for a, b in zip(gains, gains[1:])), gains[-1] / 10)
+
     def test_a_promise_survives_a_save_and_an_undo(self):
         session = GameSession()
         session.new_game(seed=1)

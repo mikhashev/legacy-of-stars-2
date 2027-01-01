@@ -359,13 +359,15 @@ class SkyChangeGuaranteeTest(unittest.TestCase):
 #
 # Re-recorded on 2027-01-01, when public support began to depend on discoveries: support sets the
 # action points, so the same policy makes other decisions. The profiles below did not move.
+# Re-recorded the same day, when those rules began to fade from generation 20 to 30: the run is
+# identical through generation 21 and differs from generation 22 on.
 SEED1_STATS = {
-    "messages_sent": 53, "responses_received": 5, "attacks_scheduled": 1, "attacks_survived": 1,
-    "attacks_landed": 1, "info_attacks": 0, "swan_songs_found": 0, "systems_discovered": 29,
+    "messages_sent": 50, "responses_received": 5, "attacks_scheduled": 1, "attacks_survived": 1,
+    "attacks_landed": 1, "info_attacks": 0, "swan_songs_found": 0, "systems_discovered": 28,
     "events_resolved": 0, "techs_researched": 22, "worlds_seeded": 0, "passive_detections": 0,
     # T2 added the per-message fates. The counters above are unchanged, which is the point:
     # the receipt frame reads a different year, it does not draw a different random number.
-    "messages_replied": 5, "messages_nobody": 3, "messages_died_in_flight": 1, "messages_silent": 44,
+    "messages_replied": 5, "messages_nobody": 4, "messages_died_in_flight": 0, "messages_silent": 41,
 }
 SEED1_DESCRIPTIONS = [
     ("Proxima Centauri", "No signs of civilization detected."),
@@ -387,10 +389,10 @@ SEED1_DESCRIPTIONS = [
     ("Groombridge 34", ""),
     ("DX Cancri", "No signs of civilization detected."),
     ("Epsilon Indi", "Faint signals detected. System appears lifeless."),
-    ("Tau Ceti", ""),
-    ("GJ 1061", ""),
-    ("YZ Ceti", "No signs of civilization detected."),
-    ("Luyten's Star", "No signs of civilization detected."),
+    ("Tau Ceti", "No signs of civilization detected."),
+    ("GJ 1061", "No signs of civilization detected."),
+    ("YZ Ceti", ""),
+    ("Luyten's Star", ""),
     ("Teegarden's Star", "No signs of civilization detected."),
     ("Kapteyn's Star", ""),
     ("Lacaille 8760", ""),
@@ -401,7 +403,6 @@ SEED1_DESCRIPTIONS = [
     ("Wolf 424", ""),
     ("TZ Arietis", ""),
     ("Gliese 687", ""),
-    ("Gliese 674", ""),
 ]
 # name, has_civilization, is_extinct, true_strategy - the hidden profile of a fresh game.
 # Re-recorded for T5.2 (see the comment above SEED1_STATS): the starting selection for seed 1 and
