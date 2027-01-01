@@ -17,7 +17,7 @@ export const FLEET_SPEED = 100;
 /** A distance in hundredths of a light-year; the catalogue gives at most two decimals. */
 export function centiLightYears(distanceLy: number): number {
   const centi = Math.round(distanceLy * 100);
-  if (!(centi > 0) || Math.abs(centi / 100 - distanceLy) > 1e-9) throw new RangeError(`not a catalogue distance: ${distanceLy}`);
+  if (!(centi > 0) || centi / 100 !== distanceLy) throw new RangeError(`not a catalogue distance: ${distanceLy}`);
   return centi;
 }
 

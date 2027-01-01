@@ -43,7 +43,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
-from scripts import auto_playtest, star_table, timeline_table  # noqa: E402
+from scripts import auto_playtest, damaged_table, star_table, timeline_table, words_table  # noqa: E402
 from scripts.parity_paths import GAPS, NOT_MOVED, Paths, gaps  # noqa: E402
 from scripts.parity_scenes import NO_GAME, SAVES, RELEASES, SCENES, STREAMS, bury, neighbour_of, saved  # noqa: E402
 from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, textkeys, web_api  # noqa: E402
@@ -854,7 +854,9 @@ def record(name: str, out: Path) -> Dict[str, Any]:
 
 
 #: What is compared apart from games, for many more seeds than the small tables in git have.
-TABLES: Dict[str, Callable[[], str]] = {"timelines": lambda: timeline_table.text(range(1000)), "stars": lambda: star_table.text(range(1, 151))}
+TABLES: Dict[str, Callable[[], str]] = {
+    "timelines": lambda: timeline_table.text(range(1000)), "stars": lambda: star_table.text(range(1, 151)), "damaged": damaged_table.text,
+    "words": lambda: words_table.text(range(40))}
 
 
 def write_table(name: str, out: Path) -> None:

@@ -103,3 +103,21 @@ export const length = (text: string): number => [...text].length;
 
 /** `text[:count]`, in characters. */
 export const first = (text: string, count: number): string => (text.length <= count ? text : [...text].slice(0, count).join(""));
+
+/** `text.split()`. */
+export const split = (text: string): string[] => text.split(new RegExp(SPACE)).filter(Boolean);
+
+const INTEGER = /^[+-]?\d+(?:_\d+)*$/;
+const FLOAT = /^[+-]?(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[eE][+-]?\d+(?:_\d+)*)?$/;
+const written = (text: string, form: RegExp): number | null => {
+  const number = strip(text);
+  return form.test(number) ? Number(number.replaceAll("_", "")) : null;
+};
+
+/** `int(text)`, null where Python raises. Digits of other scripts are not read. */
+export const toInt = (text: string): number | null => {
+  const number = written(text, INTEGER);
+  return number === null ? null : whole(number);
+};
+/** `float(text)`, null where Python raises, and for `nan` and `inf`, which no file of the game holds. */
+export const toFloat = (text: string): number | null => written(text, FLOAT);

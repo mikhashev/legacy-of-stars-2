@@ -20,6 +20,11 @@ GAPS = Path(__file__).with_name("parity_gaps.txt")
 #: The console game: the new core has no console.
 NOT_MOVED = ("__init__.py", "console.py", "game_interface.py")
 
+# The ways are told apart by the bytecode, which is another one in every version: 3.14 alone would
+# report hundreds of gaps that are none.
+if sys.version_info[:2] != (3, 12):
+    raise SystemExit(f"the recording needs Python 3.12, this is {sys.version.split()[0]}: set PYTHON to another interpreter")
+
 TOOL = sys.monitoring.COVERAGE_ID
 LINE, BRANCH = sys.monitoring.events.LINE, sys.monitoring.events.BRANCH
 

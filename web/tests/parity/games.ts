@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { StarTable } from "../unit/core/starTable";
+import type { WordsTable } from "../unit/core/wordsTable";
 import type { TimelineRow } from "../unit/core/timelineTable";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -130,6 +131,20 @@ export const readStarTable = (): StarTable => readTable("stars.json.gz") as Star
 
 /** Histories of civilizations from a thousand games (`scripts/timeline_table.py`). */
 export const readTimelines = (): TimelineRow[] => readTable("timelines.json.gz") as TimelineRow[];
+
+/** What the bank wrote, and last messages found, from forty streams (`scripts/words_table.py`). */
+export const readWords = (): WordsTable => readTable("words.json.gz") as WordsTable;
+
+export interface DamagedRow {
+  what: "star" | "songs";
+  path: (string | number)[];
+  junk: Json;
+  saved: Json;
+  /** Null when Python stopped. */
+  read: Json;
+}
+/** Saves damaged in one place each, and what Python made of them (`scripts/damaged_table.py`). */
+export const readDamaged = (): DamagedRow[] => readTable("damaged.json.gz") as DamagedRow[];
 
 export const readGame = (name: string): Game => read(name, join(RECORDED, `${name}.jsonl.gz`));
 /** The same game played by the engine with one rule of that family broken on purpose. */

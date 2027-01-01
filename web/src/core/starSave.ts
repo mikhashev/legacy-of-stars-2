@@ -1,21 +1,13 @@
 /** A star in a save, both ways. Old saves lack much of it: what each version added is named here. */
-import { readLetter, type SavedLetter } from "./letters";
+import { readLetter } from "./letters";
 import type { Observation } from "./observed";
+import { SaveError, Saved, isObject, pair, words } from "./saved";
 import type { Star } from "./star";
-import { english, ref, restore, type Ref } from "./textkeys";
+import { english, ref, type Ref } from "./textkeys";
 import { centiLightYears } from "./time";
-import { NOBODY, STAGES, timeline, type CivEvent, type CivState, type Stage, type Timeline } from "./timeline";
+import { NOBODY, STAGES, timeline, type CivEvent, type CivState, type Timeline } from "./timeline";
 
-type SavedState = { [field in keyof CivState]?: CivState[field] };
-interface SavedTimeline {
-  origin_year?: number;
-  initial?: SavedState;
-  events?: readonly CivEvent[];
-}
-
-export interface SavedStar extends Omit<Star, "timeline" | "messages_sent" | "pending_responses" | "received_messages"> {
-  timeline: Timeline | null;
-  messages_sent: SavedLetter[];
+export interface SavedStar extends Omit<Star, "pending_responses" | "received_messages"> {
   pending_responses: [text: string, generation: number][];
   received_messages: string[];
   /** The reference of each answer, in the same order. */
@@ -23,48 +15,95 @@ export interface SavedStar extends Omit<Star, "timeline" | "messages_sent" | "pe
   received_refs: (Ref | null)[];
 }
 
-function knownStage(stage: Stage | null | undefined): Stage | null {
-  if (!stage) return null;
-  if (!STAGES.includes(stage)) throw new RangeError(`no such stage: ${String(stage)}`);
-  return stage;
+function readState(saved: Saved): CivState {
+  const alive = saved.flag("alive");
+  const stage = saved.oneOf("stage", STAGES);
+  if (alive && stage === null) throw saved.damaged("stage");
+  return {
+    alive,
+    stage,
+    strategy: saved.orNull("strategy", saved.text),
+    attitude: saved.number("attitude", 0),
+    civ_type: saved.orNull("civ_type", saved.text),
+    deception: saved.number("deception", 0),
+    died_year: saved.orNull("died_year", saved.number),
+  };
+}
+
+function readEvent(item: unknown, where: string): CivEvent {
+  const saved = new Saved(item, where);
+  const year = saved.whole("year");
+  const kind = saved.text("kind");
+  switch (kind) {
+    case "stage": {
+      const value = saved.oneOf("value", STAGES);
+      if (value === null) throw saved.damaged("value");
+      return { year, kind, value };
+    }
+    case "strategy":
+      return { year, kind, value: saved.text("value") };
+    case "attitude":
+      return { year, kind, value: saved.float("value") };
+    case "extinct":
+      return { year, kind, value: { has_swan_song: saved.object("value")?.flag("has_swan_song") ?? false } };
+    default:
+      return { year, kind, value: saved.raw("value") ?? null } as unknown as CivEvent; // `stateAt` passes it over
+  }
 }
 
 /** Null for a save older than histories. */
-export function readTimeline(saved: SavedTimeline | null | undefined): Timeline | null {
-  if (!saved || Object.keys(saved).length === 0) return null;
-  const initial = { ...NOBODY, ...saved.initial };
-  return timeline(saved.origin_year ?? 0, { ...initial, stage: knownStage(initial.stage) }, saved.events ?? []);
+export function readTimeline(star: Saved): Timeline | null {
+  const saved = star.object("timeline");
+  if (!saved) return null;
+  const initial = saved.raw("initial") === undefined ? NOBODY : readState(saved.nested("initial"));
+  return timeline(saved.whole("origin_year", 0), initial, saved.list("events", readEvent));
 }
 
-export function readStar(saved: Partial<SavedStar>): Star {
-  const { name, distance } = saved;
-  if (typeof name !== "string" || typeof distance !== "number") throw new TypeError("a star without a name or a distance");
-  const place = { distance, centi: centiLightYears(distance) };
+const readObservation = (item: unknown, where: string): Observation => {
+  if (!isObject(item)) throw new SaveError(where, item);
+  return { ...item } as unknown as Observation;
+};
+
+/** Throws `SaveError` for what is no star. */
+export function readStar(star: unknown, where = "star"): Star {
+  const saved = new Saved(star, where);
+  const distance = saved.float("distance");
+  let centi: number;
+  try {
+    centi = centiLightYears(distance);
+  } catch {
+    throw saved.damaged("distance"); // finer than hundredths, in which travel is counted
+  }
+  const references = { pending: saved.list("pending_response_refs", (item) => item), received: saved.list("received_refs", (item) => item) };
   return {
-    name,
+    name: saved.text("name"),
     distance,
-    spectral_type: saved.spectral_type ?? null,
-    ra: saved.ra ?? null,
-    dec: saved.dec ?? null,
-    has_civilization: saved.has_civilization ?? false,
-    civilization_age: saved.civilization_age ?? 0,
-    civilization_stage: knownStage(saved.civilization_stage),
-    civilization_attitude: saved.civilization_attitude ?? 0,
-    civilization_type: saved.civilization_type ?? null,
-    true_strategy: saved.true_strategy ?? null,
-    deception_level: saved.deception_level ?? 0,
-    timeline: readTimeline(saved.timeline),
-    is_extinct: saved.is_extinct ?? false,
-    extinct_years_ago: saved.extinct_years_ago ?? null,
-    has_swan_song: saved.has_swan_song ?? false,
-    knowledge: saved.knowledge ?? 0,
-    observations: (saved.observations ?? []).map((entry): Observation => ({ ...entry })),
-    messages_sent: (saved.messages_sent ?? []).map((letter) => readLetter(letter, place)),
-    pending_responses: (saved.pending_responses ?? []).map(([words, generation], at) => [restore(words, saved.pending_response_refs?.[at]), generation]),
-    received_messages: (saved.received_messages ?? []).map((words, at) => restore(words, saved.received_refs?.[at])),
-    is_seeded: saved.is_seeded ?? false,
-    has_detected_earth: saved.has_detected_earth ?? false,
-    is_wow_source: saved.is_wow_source ?? false,
+    spectral_type: saved.orNull("spectral_type", saved.text),
+    ra: saved.orNull("ra", saved.number),
+    dec: saved.orNull("dec", saved.number),
+    has_civilization: saved.flag("has_civilization"),
+    civilization_age: saved.number("civilization_age", 0),
+    civilization_stage: saved.oneOf("civilization_stage", STAGES),
+    civilization_attitude: saved.number("civilization_attitude", 0),
+    civilization_type: saved.orNull("civilization_type", saved.text),
+    true_strategy: saved.orNull("true_strategy", saved.text),
+    deception_level: saved.number("deception_level", 0),
+    timeline: readTimeline(saved),
+    is_extinct: saved.flag("is_extinct"),
+    extinct_years_ago: saved.orNull("extinct_years_ago", saved.number),
+    has_swan_song: saved.flag("has_swan_song"),
+    knowledge: saved.number("knowledge", 0),
+    observations: saved.list("observations", readObservation),
+    messages_sent: saved.flag("messages_sent") ? saved.list("messages_sent", (item, at) => readLetter(item, { distance, centi }, at)) : [],
+    pending_responses: saved.list("pending_responses", (item, at, index) => {
+      const answer = pair(item, at);
+      if (typeof answer[1] !== "number") throw new SaveError(`${at}[1]`, answer[1]);
+      return [words(`${at}[0]`, answer[0], references.pending[index]), answer[1]];
+    }),
+    received_messages: saved.list("received_messages", (item, at, index) => words(at, item, references.received[index])),
+    is_seeded: saved.flag("is_seeded"),
+    has_detected_earth: saved.flag("has_detected_earth"),
+    is_wow_source: saved.flag("is_wow_source"),
   };
 }
 

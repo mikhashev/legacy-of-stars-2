@@ -1,7 +1,7 @@
 /** Python's numbers and strings in TypeScript, against the table Python prints (`scripts/number_table.py`). */
 import { describe, expect, it } from "vitest";
 import table from "../../../../tests/data/numbers.json";
-import { first, fixed, int, length, percent, repr, round, rstrip, strip, sum, toJson } from "../../../src/core/python";
+import { first, fixed, int, length, percent, repr, round, rstrip, split, strip, sum, toFloat, toInt, toJson } from "../../../src/core/python";
 
 const WRITTEN: Record<string, (x: number) => string> = {
   repr,
@@ -51,5 +51,13 @@ describe("Python's numbers", () => {
 describe("Python's strings", () => {
   it.each(table.texts)("$text", ({ text, ...want }) => {
     expect({ strip: strip(text), rstrip: rstrip(text), length: length(text), first3: first(text, 3) }).toEqual(want);
+  });
+
+  it("are read as numbers, and cut into words, as Python printed these", () => {
+    const whole = ["7", " +7 ", "-0", "1_0", "1__0", "_1", "7.5", "0x1", "", "1e3", "\u00a05"];
+    expect(whole.map(toInt)).toEqual([7, 7, 0, 10, null, null, null, null, null, null, 5]);
+    const fractions = ["7", "7.", "\t.5 ", "1e3", "1_0.2_5", "1._5", ".", "1e", "-2.5E-1", "inf"];
+    expect(fractions.map(toFloat)).toEqual([7, 7, 0.5, 1000, 10.25, null, null, null, -0.25, null]);
+    expect(split("a\u00a0b\tc  d\x1ce\ufeff ")).toEqual(["a", "b", "c", "d", "e\ufeff"]);
   });
 });

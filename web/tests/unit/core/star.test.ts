@@ -6,6 +6,7 @@ import { publicExplanationYear, publicFate, readLetter, type Letter } from "../.
 import { describe as tell, observationSummary, observed, recordObservation, refreshObservation, silentYears } from "../../../src/core/observed";
 import { PyRandom } from "../../../src/core/random";
 import { newStar, setStaticTimeline, type Star } from "../../../src/core/star";
+import { SaveError } from "../../../src/core/saved";
 import { readStar, writeStar } from "../../../src/core/starSave";
 import { starView } from "../../../src/core/starView";
 import { text } from "../../../src/core/textkeys";
@@ -142,7 +143,19 @@ describe("a star in a save", () => {
   });
 
   it("is refused when it is no star", () => {
-    expect(() => readStar({ name: "Nowhere" })).toThrow();
-    expect(() => readStar({ name: "X", distance: 5, civilization_stage: "GOLDEN" as never })).toThrow(/no such stage/);
+    expect(() => readStar({ name: "Nowhere" })).toThrow("star.distance is missing");
+    expect(() => readStar({ name: "X", distance: 5, civilization_stage: "GOLDEN" as never })).toThrow('star.civilization_stage is "GOLDEN"');
+    // So near to 12.5 that Python, counting in fractions, still takes one generation more.
+    expect(() => readStar({ name: "X", distance: 12.5000000001 })).toThrow(SaveError);
+  });
+
+  it("is read by Python's rules where it is damaged", () => {
+    const history = { origin_year: "1500", initial: { alive: 1, stage: "DIGITAL" }, events: [{ year: "2100", kind: "extinct" }, { year: 2100, kind: "comet" }] };
+    const star = readStar({ name: "X", distance: "5", has_civilization: "yes", timeline: history, messages_sent: null });
+    expect(writeStar(star)).toMatchObject({ distance: 5, has_civilization: true, messages_sent: [], timeline: { origin_year: 1500 } });
+    expect([observed(star, 2104).alive, observed(star, 2105).died_year]).toEqual([true, 2100]);
+    expect(star.timeline!.events.map((event) => event.kind)).toEqual(["extinct", "comet"]);
+    for (const field of ["arrival_gen", "generation", "expected_reply_year"])
+      expect(() => readStar({ name: "X", distance: 5, messages_sent: [{ [field]: null }] }), field).toThrow(`star.messages_sent[0].${field} is null`);
   });
 });

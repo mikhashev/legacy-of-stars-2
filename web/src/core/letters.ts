@@ -4,6 +4,7 @@
  * nobody on Earth has seen, so the player is shown `publicFate` only.
  */
 import { round } from "./python";
+import { Saved, pair } from "./saved";
 import { oneWayGenerations, yearOfGeneration } from "./time";
 
 const FATES = ["in_flight", "replied", "nobody", "died_in_flight", "silent"] as const;
@@ -32,18 +33,17 @@ export function publicFate(letter: Letter, year: number): PublicFate {
 export const publicExplanationYear = (letter: Letter, year: number): number | null =>
   letter.explanation_year !== null && year >= letter.explanation_year ? letter.explanation_year : null;
 
-/** A letter as a save holds it. The first versions wrote `[text, generation]`, from which the dates follow. */
-export type SavedLetter = (Partial<Omit<Letter, "fate">> & { fate?: string }) | [text: string, generation: number];
-
-export function readLetter(saved: SavedLetter, star: { distance: number; centi: number }): Letter {
-  const letter = Array.isArray(saved) ? { text: saved[0], generation: saved[1] } : saved;
-  const { text = "", generation = 1 } = letter;
+/** A letter of a save. The first versions wrote `[text, generation]`, from which the dates follow. */
+export function readLetter(item: unknown, star: { distance: number; centi: number }, where = "letter"): Letter {
+  const old = Array.isArray(item) ? pair(item, where) : null;
+  const saved = new Saved(old ? { text: old[0], generation: old[1] } : item, where);
+  const sent = saved.whole("generation", 1);
   return {
-    text,
-    generation,
-    arrival_gen: letter.arrival_gen ?? generation + oneWayGenerations(star.centi),
-    expected_reply_year: letter.expected_reply_year ?? yearOfGeneration(generation) + 2 * round(star.distance),
-    explanation_year: letter.explanation_year ?? null,
-    fate: FATES.find((fate) => fate === letter.fate) ?? "in_flight",
+    text: saved.text("text", ""),
+    generation: sent,
+    arrival_gen: saved.whole("arrival_gen", sent + oneWayGenerations(star.centi)),
+    expected_reply_year: saved.whole("expected_reply_year", yearOfGeneration(sent) + 2 * round(star.distance)),
+    explanation_year: saved.orNull("explanation_year", saved.whole),
+    fate: FATES.find((fate) => fate === saved.raw("fate")) ?? "in_flight",
   };
 }

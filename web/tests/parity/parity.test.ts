@@ -9,15 +9,19 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { PyRandom, type RandomState } from "../../src/core/random";
 import { helpText } from "../../src/core/help";
-import { repr } from "../../src/core/python";
+import { fixed, repr } from "../../src/core/python";
 import { refreshObservation } from "../../src/core/observed";
 import { readStar, writeStar, type SavedStar } from "../../src/core/starSave";
 import { starView } from "../../src/core/starView";
+import { fill } from "../../src/core/bank";
+import { existence, readSwanSongs, writeSwanSongs } from "../../src/core/swanSongs";
+import { english } from "../../src/core/textkeys";
 import { arkGenerations, centiLightYears, oneWayGenerations, yearOfGeneration } from "../../src/core/time";
+import { TABLES, wordsInTypeScript } from "../unit/core/wordsTable";
 import { gameInTypeScript, ratesInTypeScript } from "../unit/core/starTable";
 import { againInTypeScript } from "../unit/core/timelineTable";
 import { differs, firstDifference, plain } from "./compare";
-import { floatsOf, manifest, pythonSource, readGame, readMistake, readStarTable, readTimelines, type Json, type Step } from "./games";
+import { floatsOf, manifest, pythonSource, readGame, readMistake, readStarTable, readTimelines, readWords, type Json, type Step } from "./games";
 
 const { games, mistakes, met } = manifest();
 /** Of `src/legacy_of_stars_v3.py`; the core has it from step 7 on. */
@@ -116,6 +120,50 @@ describe("every recorded game", () => {
     expect(differs(rates, ratesInTypeScript({ games: [], ...rates }))).toBeNull();
     for (const game of rolled) expect(differs(game, gameInTypeScript(game)), `seed ${game.seed}`).toBeNull();
     expect(rolled.length).toBe(150);
+  });
+
+  it("writes the same words for every decision, and the same last messages, from forty streams", () => {
+    const table = readWords();
+    expect(differs(table, wordsInTypeScript(table))).toBeNull();
+    const met = new Set(JSON.stringify(table.texts).match(/"bank\.[0-9a-f]{6}"/g)!.map((id) => JSON.parse(id) as string));
+    // Every text there is, those for an empty group too: the made-up bank has such.
+    expect(Object.keys(TABLES.english).filter((id) => !met.has(id))).toEqual([]);
+  });
+
+  it("finds in every game only words the bank would write", () => {
+    const met = { answers: 0, songs: 0 };
+    for (const { name } of games) {
+      const looked = new Set<Json>();
+      for (const { save } of readGame(name).steps) {
+        if (save === null) continue;
+        const { star_systems: stars, swan_songs: songs } = save as unknown as SavedGame & { swan_songs: Json };
+        for (const star of stars) {
+          const answers = [...star.received_messages.map((said, at) => [said, star.received_refs?.[at]] as const), ...star.pending_responses.map(([said], at) => [said, star.pending_response_refs?.[at]] as const)];
+          for (const [said, reference] of answers) {
+            const template = reference && TABLES.english[reference.key];
+            if (!template || looked.has(said)) continue;
+            looked.add(said);
+            met.answers += 1;
+            const params = plain(reference.params as Json) as Record<string, unknown>;
+            expect(said, name).toBe(fill(template, { ...params, ...(typeof params.distance === "number" && { distance: fixed(params.distance, 1) }) }));
+          }
+        }
+        if (looked.has(songs)) continue;
+        looked.add(songs);
+        const read = readSwanSongs(plain(songs));
+        expect(differs(songs, writeSwanSongs(read)), name).toBeNull();
+        for (const song of read.songs.values()) {
+          if (song.message === null) continue;
+          met.songs += 1;
+          const { words, years } = existence(song.civ_age);
+          const context = { system: song.system_name, existence_duration: words, existence_years: years, extinct_years_ago: song.extinct_years_ago };
+          const all = (TABLES.swan_songs[song.category] as string[]).map((id) => fill(TABLES.english[id]!, context));
+          expect(all.some((text) => english(song.message!).startsWith(text)), `${name}: ${song.system_name}`).toBe(true);
+        }
+      }
+    }
+    expect(met.answers).toBeGreaterThan(100);
+    expect(met.songs).toBeGreaterThan(100);
   });
 
   const looked = { stars: 0, fromFirstSave: 0, texts: new Set<string>() };

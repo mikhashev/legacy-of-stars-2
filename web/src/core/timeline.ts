@@ -80,7 +80,9 @@ export function stageForAge(age: number): Stage {
 
 /** A history with its changes in order. Without changes the civilization stays as it was founded. */
 export function timeline(originYear: number, initial: CivState, events: readonly CivEvent[] = []): Timeline {
-  const inOrder = (a: CivEvent, b: CivEvent): number => a.year - b.year || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind);
+  // A kind nobody knows, which a damaged save may hold, comes last and changes nothing.
+  const rank = (event: CivEvent): number => (KINDS.includes(event.kind) ? KINDS.indexOf(event.kind) : KINDS.length);
+  const inOrder = (a: CivEvent, b: CivEvent): number => a.year - b.year || rank(a) - rank(b);
   return { origin_year: originYear, initial, events: [...events].sort(inOrder) };
 }
 
@@ -99,6 +101,8 @@ function after(state: CivState, event: CivEvent): CivState {
       return { ...state, attitude: event.value };
     case "extinct":
       return { ...state, alive: false, died_year: event.year, stage: null, strategy: null };
+    default:
+      return state;
   }
 }
 

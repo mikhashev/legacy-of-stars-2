@@ -139,6 +139,19 @@ def first_signals(program: Program) -> List[Call]:
             ("focus_research", {"system": near.name}), ("focus_research", {"system": far.name}), ON]
 
 
+def explained_late(program: Program) -> List[Call]:
+    """A letter to people who die a year before it comes: nobody on Earth may know until the light of
+    their death is here, and every generation until then is looked at."""
+    rich(program)
+    entry = next(row for row in program.catalog if 55 < row["distance"] < 70 and row["name"] not in program.star_systems)
+    program.undiscovered.remove(entry["name"])
+    far = program.add_star_system(entry, announce=False)
+    settle(far, "LR")
+    there = round(far.distance)
+    far.timeline.events = [civ_timeline.CivEvent(program.current_year + there - 1, "extinct", {"has_swan_song": True})]
+    return [("focus_research", {"system": far.name}), ("send_message", {"system": far.name, "text": "Hello"}), *[ON, ("respond_event", {"choice": 0})] * (2 * there // 25 + 2)]
+
+
 def dossiers(knowledge: int) -> Callable[[Program], List[Call]]:
     """The same five stars at one level of study: alive, past radio, silent with and without an archive, empty."""
     def arrange(program: Program) -> List[Call]:
@@ -415,7 +428,7 @@ Arrange = Callable[[Program], List[Call]]
 SCENES: Dict[str, Arrange] = {
     "research-refused": research_refused, "research-discounted": research_discounted, "every-technology": every_technology,
     "advisor-poor": advisor(25, 25, 15), "advisor-middling": advisor(45, 45, 28), "advisor-content": advisor_content,
-    "first-signals": first_signals, "dossiers-10": dossiers(10), "dossiers-30": dossiers(30), "dossiers-90": dossiers(90),
+    "first-signals": first_signals, "explained-late": explained_late, "dossiers-10": dossiers(10), "dossiers-30": dossiers(30), "dossiers-90": dossiers(90),
     "post-biological": post_biological, "scans": scans, "no-catalogue-left": no_catalogue_left,
     **{f"overwhelmed-{saved_by}": overwhelmed(saved_by) for saved_by in ("nothing", "defenses", "colonies", "evacuation")},
     "shut-down": shut_down, "defences-refused": defences_refused, "diplomacy": diplomacy,
