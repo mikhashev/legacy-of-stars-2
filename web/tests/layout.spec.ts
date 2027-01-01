@@ -55,11 +55,11 @@ for (const size of [
     await expectWithinWidth(page, "scene-canvas");
     const map = (await canvas.boundingBox())!;
     if (size.width < 1000) {
-      // Narrow: the map comes first, and keeps a block worth reading instead of a sliver.
+      // Narrow: one status line, and under it the map has the most of the window.
       const status = (await byId(page, "region-status").boundingBox())!;
-      expect(map.y, "the status region sits above the map and pushes it down").toBeLessThanOrEqual(status.y + 0.5);
-      expect(map.height).toBeGreaterThanOrEqual(320);
-      expect(map.width / map.height, "the map is taller than it is wide").toBeGreaterThan(1.0);
+      expect(status.height, "the status line is more than a line").toBeLessThanOrEqual(90);
+      expect(map.y, "the status line lies over the map").toBeGreaterThanOrEqual(status.y + status.height - 0.5);
+      expect(map.height).toBeGreaterThanOrEqual(size.height * 0.6);
     } else {
       expect(map.width).toBeGreaterThan(380);
       expect(map.height).toBeGreaterThan(380);

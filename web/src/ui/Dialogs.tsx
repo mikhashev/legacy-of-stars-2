@@ -189,7 +189,7 @@ export function TextDialog({ view, system, store }: { view: ViewState; system: s
         </button>
         <button type="button" class="act is-recommended" data-testid="dialog-confirm" onClick={() => store.submitText(text)}>
           <span class="act-label">{t("dialog.send")}</span>
-          <span class="act-cost">{t("dialog.send_key")}</span>
+          <span class="act-cost key-hint">{t("dialog.send_key")}</span>
         </button>
       </div>
     </Scene>
@@ -290,7 +290,7 @@ export function AdvanceDialog({ view, store }: { view: ViewState; store: Store }
         </button>
         <button type="button" class="act is-recommended" data-testid="dialog-confirm" data-autofocus onClick={() => store.confirmAdvance()}>
           <span class="act-label">{t("verb.advance_generation")}</span>
-          <span class="act-cost">{t("key.enter")}</span>
+          <span class="act-cost key-hint">{t("key.enter")}</span>
         </button>
       </div>
     </Scene>

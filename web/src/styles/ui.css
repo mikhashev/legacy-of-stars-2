@@ -636,41 +636,225 @@ kbd { display: inline-block; padding: 0 calc(5 * var(--u)); border: 1px solid va
 }
 
 /*
- * Below a thousand pixels of width the regions cannot sit over the sky without covering it:
- * they stack under it instead, in the order a player reads them, and the page scrolls.
+ * Below a thousand pixels of width the regions cannot sit over the sky without covering it.
+ * The compact layout (ui/compact.ts, MainScreen) has a status line, one of four tabs and a tab
+ * bar. Type is set for a hand-held screen: a unit is one pixel whatever the window's height,
+ * labels are in sentence case, and everything pressed is at least 48 pixels high.
  */
 @media (max-width: 999px) {
-  :root { --u: clamp(0.75px, calc(100vw / 900), 1.1px); }
-  body { overflow-y: auto; }
-  .main-screen { position: relative; inset: auto; min-height: 100%; overflow: visible; display: flex; flex-direction: column; }
-  .sky { position: relative; inset: auto; flex: none; width: 100%; aspect-ratio: 4 / 3; min-height: 320px; }
-  .hud { position: static; display: flex; flex-direction: column; pointer-events: auto; }
-  .hud::before,
-  .hud::after { content: none; }
-  .status,
-  .ribbon,
+  :root,
+  :root:lang(en),
+  :root:lang(ru) {
+    --u: 1px;
+    --data-size: 13px;
+    --data-size-small: 12.5px;
+    --text-min: 11px;
+    --label-transform: none;
+    --track-map: 0.01em;
+    --track-status: 0.01em;
+    --track-section: 0.02em;
+    --track-facts: 0.01em;
+    --status-left: 20px;
+    --dossier-top: 20px;
+    --dossier-bottom: 14px;
+    --dossier-name-size: 34px;
+    --body-size: 17px;
+    --log-size: 16.5px;
+    --year-size: 36px;
+    --gauge-value-size: 20px;
+    --section-apart: 22px;
+    --section-padding: 14px;
+    --section-label-gap: 8px;
+    --action-apart: 10px;
+  }
+  body { -webkit-text-size-adjust: 100%; }
+
+  .main-screen {
+    display: grid;
+    grid-template: "status" auto "body" minmax(0, 1fr) "hint" auto "strip" auto "tabs" auto / minmax(0, 1fr);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .hud { display: contents; pointer-events: auto; }
+  .sky { grid-area: body; position: relative; inset: auto; }
+  .main-screen:not([data-sheet=""])::before { content: none; }
+  .main-screen:not([data-sheet=""]) .status { visibility: visible; }
+
+  /* The status line, and the menu it opens over everything else. */
+  .status {
+    grid-area: status;
+    position: relative;
+    inset: auto;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: 1fr auto 48px;
+    align-items: center;
+    column-gap: 8px;
+    padding: 8px 6px 8px var(--status-left);
+    border-bottom: 1px solid var(--hair);
+    border-radius: 0;
+    background: var(--sky);
+    box-shadow: none;
+    pointer-events: auto;
+  }
+  .status-year { grid-area: 1 / 1; line-height: 1; }
+  .status-who { grid-area: 2 / 1; margin-top: 3px; font-size: 12.5px; white-space: nowrap; }
+  .status-generation { color: var(--ink-dim); }
+  .status-director { display: none; }
+  .gauges { grid-area: 1 / 2 / 3 / 3; margin: 0; gap: 12px; text-align: right; }
+  .gauge-label { font-size: 12.5px; }
+  .gauge-low { display: none; }
+  .gauge[data-low="true"] .gauge-value { color: var(--threat); }
+  .gauge-track { display: none; }
+  .pips { margin-top: 9px; }
+  .menu-button { grid-area: 1 / 3 / 3 / 4; display: grid; place-items: center; width: 48px; height: 48px; }
+  .menu-button i { display: block; width: 22px; height: 14px; border: solid var(--ink); border-width: 1.5px 0; position: relative; }
+  .menu-button i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; margin-top: -1px; height: 1.5px; background: var(--ink); }
+  .status-nav { display: none; }
+  .status[data-menu="open"] .status-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+    justify-items: stretch;
+    margin: 0;
+    padding: 8px var(--status-left) 16px;
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    background: var(--sky);
+    border-bottom: 1px solid var(--hair);
+  }
+  .status-nav .quiet-link { min-height: 50px; border-bottom: 1px solid var(--hair); font: 400 17px/1.2 var(--font-serif); letter-spacing: 0; text-align: left; color: var(--ink); white-space: normal; }
+
+  /* One tab at a time, over the sky, which stays alive under it. */
   .dossier,
-  .hint { position: relative; inset: auto; width: auto; pointer-events: auto; }
-  /* The anchors place a hint over the sky; in the stacked page it has a row of its own. */
-  .hint[data-anchor] { inset: auto; }
-  .status { order: 1; margin: calc(28 * var(--u)) var(--status-left) 0; background: none; box-shadow: none; }
-  .hint { order: 2; margin: calc(28 * var(--u)) var(--status-left) 0; }
-  .ribbon { order: 3; margin: calc(56 * var(--u)) var(--status-left) 0; }
-  .dossier { order: 4; margin-top: calc(40 * var(--u)); padding: 0 var(--status-left) var(--dossier-bottom); }
+  .ribbon-list {
+    grid-area: body;
+    position: relative;
+    inset: auto;
+    z-index: 2;
+    width: auto;
+    min-height: 0;
+    padding: var(--dossier-top) max(var(--status-left), calc((100% - 640px) / 2)) var(--dossier-bottom);
+    background: var(--sky);
+    pointer-events: auto;
+  }
   .dossier::before,
   .dossier::after { content: none; }
-  .dossier-scroll { overflow: visible; margin-right: 0; padding-right: 0; }
-  .main-screen:not([data-sheet=""])::before { content: none; }
-  .main-screen:not([data-sheet=""]) .status,
-  .main-screen:not([data-sheet=""]) .ribbon { visibility: visible; }
-  .dossier-scroll { mask-image: none; padding-bottom: 0; }
-  .sheet { position: fixed; z-index: 20; width: 100%; background: var(--sky); }
+  .dossier-name,
+  .dossier[data-long-name="true"] .dossier-name { margin-top: 4px; font-size: var(--dossier-name-size); }
+  .dossier .asof { margin-top: 8px; }
+  /* Two in a row with the cost under the verb, so the text above keeps the most of the screen. */
+  .dossier-actions { grid-template-columns: 1fr 1fr; padding-top: 12px; }
+  .dossier-actions > .dossier-text,
+  .dossier-actions > .act[data-testid="action-advance_generation"] { grid-column: 1 / -1; }
+  .dossier-actions .act-pair { display: contents; }
+  .dossier-actions > .act:not([data-testid="action-advance_generation"]) { flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: 1px; }
+  .ribbon-list { overflow-y: auto; }
+  .ribbon-row { display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: baseline; width: 100%; min-height: 50px; padding: 11px 0; border-bottom: 1px solid var(--hair); text-align: left; }
+  .ribbon-row b { font: 300 22px/1.2 var(--font-serif); }
+  .ribbon-row span { color: var(--ink-body); }
+  .ribbon-row[data-kind="message"] b,
+  .ribbon-row[data-kind="reply-window"] b,
+  .ribbon-row[data-kind="wow"] b { color: var(--ours); }
+  .ribbon-row[data-kind="fleet"] b,
+  .ribbon-row[data-kind="launch-light"] b { color: var(--threat); }
+
+  .hint { grid-area: hint; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; width: auto; margin: 0; padding: 8px var(--status-left) 8px 18px; background: var(--sky); box-shadow: none; }
+  .hint-text { font-size: 16px; }
+  .hint[data-anchor] { inset: auto; }
+  .hint .quiet-link { margin: 0; }
+
+  .sky-strip { grid-area: strip; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px var(--status-left); background: var(--sky); border-top: 1px solid var(--hair); }
+  .sky-strip-star { font-size: 20px; line-height: 1.2; }
+  .sky-strip .facts { display: block; margin-top: 2px; }
+  .sky-strip .act { width: auto; }
+  .sky-back { display: none; }
+  .main-screen:has([data-zoom="home"]) .sky-back { grid-area: strip; z-index: 2; display: flex; width: auto; margin: 10px var(--status-left); }
+  .main-screen:has([data-zoom="home"])[data-tab="sky"] :is(.sky-strip, .hint) { display: none; }
+
+  .tabs { grid-area: tabs; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--sky); border-top: 1px solid var(--hair); }
+  .tab { position: relative; min-height: 56px; text-align: center; font-size: 16.5px; color: var(--ink-dim); }
+  .tab[aria-current] { color: var(--ink); box-shadow: inset 0 2px var(--warm); }
+  .tab[data-alert="true"]::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; vertical-align: 2px; background: var(--threat); transform: rotate(45deg); }
+
+  /* Everything a finger presses. */
+  .act,
+  .act.is-compact,
+  .plain-button,
+  .choice { min-height: 50px; }
+  .act,
+  .act.is-compact { align-items: center; align-content: center; padding: 8px 14px; font-size: 18px; }
+  .act.is-compact { font-size: 17px; }
+  .act-cost { letter-spacing: 0; }
+  .quiet-link { min-height: 48px; font-size: 14px; }
+  .log-link,
+  .observations summary { min-height: 48px; }
+  .setting-switch { min-height: 48px; align-items: center; }
+
+  .sheet { position: fixed; z-index: 20; width: 100%; padding: calc(8px + env(safe-area-inset-top)) var(--status-left) calc(12px + env(safe-area-inset-bottom)); background: var(--sky); }
   .sheet::after { content: none; }
-  .toast { left: 50%; max-width: calc(100vw - 32px); }
-  .title-block { width: auto; margin: 0 var(--status-left); padding-top: calc(72 * var(--u)); }
-  .title-name { white-space: normal; }
+  .sheet-title { font-size: 30px; }
+  .sheet-body { margin-top: 8px; padding-right: 0; }
+  .setting { grid-template-columns: minmax(0, 1fr) max-content; }
+  .setting-range { grid-column: 1 / -1; grid-row: 2; height: 32px; margin: 0; }
+  .keys > div { grid-template-columns: 110px 1fr; }
+
+  .scene-backdrop { padding: 12px; background: var(--sky); }
+  .scene { padding: 8px; }
+  .scene-title { font-size: 32px; }
+  /* The key that sends: there is no such key here. */
+  .key-hint { display: none; }
+  .scene-actions { margin-top: 20px; grid-auto-flow: row; grid-auto-columns: auto; }
+  .end-title { font-size: 48px; }
+  .toast { left: 50%; top: calc(76px + env(safe-area-inset-top)); width: calc(100vw - 32px); max-width: 560px; background: var(--sky); }
+  /* On the board a passing line takes the hint's row, so it covers neither text nor buttons. */
+  .main-screen[data-sheet=""] > .toast { grid-area: hint; min-height: 48px; position: relative; left: auto; top: auto; transform: none; width: auto; max-width: none; padding: 10px var(--status-left) 10px 18px; font-size: 16px; box-shadow: none; }
+  .main-screen[data-sheet=""]:has(> .toast) .hint { display: none; }
+
+  .title-block { width: auto; max-width: 640px; margin: 0 auto; padding: 32px 20px; }
+  .title-name { white-space: normal; font-size: 48px; line-height: 1; }
   .title-printout { display: none; }
+  .loading-screen .title-block { padding-top: 30vh; }
+  .opening-column { width: auto; max-width: 680px; padding: 28px 20px 32px; }
+  .opening-title { font-size: 42px; }
+  .printout { gap: 20px; }
   .opening-options { grid-template-columns: 1fr; }
+}
+
+/* The narrowest phones: the three gauges and the menu still stand beside the year. */
+@media (max-width: 379px) {
+  .status { padding-left: 14px; column-gap: 2px; }
+  .status-year { font-size: 32px; }
+  .title-name { font-size: 41px; }
+  .gauges { gap: 8px; }
+  .gauge-label { font-size: 11.5px; letter-spacing: -0.01em; }
+}
+
+/* A short screen: the text and the verbs scroll together, there is no height to pin them in. */
+@media (max-width: 999px) and (max-height: 700px) {
+  .dossier { display: block; overflow-y: auto; }
+  .dossier-scroll { overflow: visible; margin-right: 0; padding-right: 0; mask-image: none; }
+}
+
+/* A phone on its side: the tab bar stands at the right, where the thumb is. */
+@media (max-width: 999px) and (max-height: 560px) and (orientation: landscape) {
+  .main-screen { grid-template: "status status" auto "body tabs" minmax(0, 1fr) "hint tabs" auto "strip tabs" auto / minmax(0, 1fr) 92px; }
+  .tabs { grid-template: repeat(4, 1fr) / 1fr; border-top: 0; border-left: 1px solid var(--hair); }
+  .tab { min-height: 48px; }
+  .tab[aria-current] { box-shadow: inset 2px 0 var(--warm); }
+  .status { grid-template-columns: auto 1fr auto 48px; padding-top: 2px; padding-bottom: 2px; column-gap: 16px; }
+  .status-year { font-size: 30px; }
+  .status-who { grid-area: 1 / 2; margin: 0; }
+  .gauges { grid-area: 1 / 3; }
+  .menu-button { grid-area: 1 / 4; }
+  .status[data-menu="open"] .status-nav { grid-template-columns: repeat(4, 1fr); }
+  .gauge { display: flex; align-items: baseline; gap: 6px; }
+  .pips { margin: 0; align-self: center; }
+  .dossier-actions { grid-template-columns: repeat(4, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

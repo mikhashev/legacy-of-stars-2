@@ -5,6 +5,7 @@
  *
  * i18n-keys: nav.*, view.*
  */
+import { useState } from "preact/hooks";
 import { formatYear, t } from "../i18n/index";
 import type { SheetName, Store } from "../store";
 import type { ViewState } from "../types";
@@ -48,15 +49,24 @@ export function StatusRegion({
   view,
   store,
   scene,
+  compact,
 }: {
   view: ViewState;
   store: Store;
   scene: { current: SceneControls | null };
+  compact: boolean;
 }) {
   const status = view.status;
   const { selectedSystem, mapScale, reduceEffects } = store.state;
+  // In the compact layout the links are a menu behind one button.
+  const [menu, setMenu] = useState(false);
+  /** A link about the map shows the map. */
+  const onMap = (act: () => void): void => {
+    if (compact) store.openTab("sky");
+    act();
+  };
   return (
-    <section class="status" data-testid="region-status" aria-label={t("status.region")}>
+    <section class="status" data-testid="region-status" data-menu={compact && menu ? "open" : "closed"} aria-label={t("status.region")}>
       <div class="status-year" data-testid="status-year" aria-label={t("status.year", { year: view.year })}>
         {formatYear(view.year)}
       </div>
@@ -72,7 +82,7 @@ export function StatusRegion({
         </span>
       </div>
       <div class="gauges">
-        <Gauge id="funding" label={t("status.funding")} value={status.funding} low={status.funding < FUNDING_LOW} />
+        <Gauge id="funding" label={t(compact ? "status.funding_short" : "status.funding")} value={status.funding} low={status.funding < FUNDING_LOW} />
         <Gauge id="support" label={t("status.support")} value={status.public_support} low={status.public_support < SUPPORT_LOW} />
         <div class="gauge gauge-actions" data-testid="gauge-ap" data-value={status.action_points}>
           <span class="gauge-label">
@@ -89,7 +99,12 @@ export function StatusRegion({
           </span>
         </div>
       </div>
-      <nav class="status-nav" aria-label={t("nav.label")} data-fit>
+      {compact && (
+        <button type="button" class="menu-button" data-testid="menu-open" aria-expanded={menu} aria-label={t(menu ? "nav.menu_close" : "nav.menu")} onClick={() => setMenu(!menu)}>
+          <i />
+        </button>
+      )}
+      <nav class="status-nav" aria-label={t("nav.label")} data-fit onClick={() => setMenu(false)}>
         <SheetLink name="technology" store={store} />
         <SheetLink name="journal" store={store} />
         <SheetLink name="programme" store={store} />
@@ -98,7 +113,7 @@ export function StatusRegion({
         <SheetLink name="settings" store={store} />
         <SheetLink name="glossary" store={store} />
         <SheetLink name="help" store={store} />
-        <button type="button" class="quiet-link" data-testid="map-home" onClick={() => scene.current?.home()}>
+        <button type="button" class="quiet-link" data-testid="map-home" onClick={() => onMap(() => scene.current?.home())}>
           {t("view.home")}
         </button>
         <button
@@ -106,7 +121,7 @@ export function StatusRegion({
           class="quiet-link"
           data-testid="map-focus"
           disabled={!selectedSystem}
-          onClick={() => scene.current?.focus(selectedSystem)}
+          onClick={() => onMap(() => scene.current?.focus(selectedSystem))}
         >
           {t("view.focus")}
         </button>
@@ -115,7 +130,7 @@ export function StatusRegion({
           class="quiet-link"
           data-testid="map-solar"
           title={t("view.solar_hint")}
-          onClick={() => scene.current?.solar()}
+          onClick={() => onMap(() => scene.current?.solar())}
         >
           {t("view.solar")}
         </button>
@@ -125,7 +140,7 @@ export function StatusRegion({
           data-testid="map-scale"
           data-value={mapScale}
           title={t(mapScale === "compressed" ? "view.scale_compressed_hint" : "view.scale_true_hint")}
-          onClick={() => store.toggleScale()}
+          onClick={() => onMap(() => store.toggleScale())}
         >
           {t(mapScale === "compressed" ? "view.scale_compressed" : "view.scale_true")}
         </button>

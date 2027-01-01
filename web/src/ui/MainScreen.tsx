@@ -10,16 +10,20 @@ import { AdvanceDialog, DefenseDialog, DoctrineModal, EventDialog, EventModal, S
 import { Dossier } from "./Dossier";
 import { EndCard } from "./EndCard";
 import { Hints } from "./Hints";
+import { useCompact } from "./compact";
 import { handleKey } from "./keys";
-import { Ribbon } from "./Ribbon";
+import { Ribbon, RibbonList } from "./Ribbon";
 import { SceneHost, type SceneControls } from "./SceneHost";
 import { Sheets } from "./Sheets";
 import { StatusRegion } from "./StatusRegion";
+import { SkyStrip, Tabs } from "./Tabs";
 import { Toast } from "./Toast";
 
 export function MainScreen({ view, store }: { view: ViewState; store: Store }) {
   const state = store.state;
   const scene = useRef<SceneControls | null>(null);
+  const compact = useCompact();
+  const tab = state.tab;
 
   // Registered once: the handler reads `store.state` when the key is pressed rather than
   // closing over a snapshot, so the keystroke right after a dialog closes is never lost.
@@ -32,13 +36,17 @@ export function MainScreen({ view, store }: { view: ViewState; store: Store }) {
   const demo = view.demo?.ended ? view.demo : null;
 
   return (
-    <main class="main-screen" data-sheet={state.sheet ?? ""}>
+    <main class="main-screen" data-sheet={state.sheet ?? ""} data-layout={compact ? "compact" : "wide"} data-tab={compact ? tab : undefined}>
       <SceneHost view={view} store={store} controls={scene} />
       <div class="hud">
-        <StatusRegion view={view} store={store} scene={scene} />
-        <Dossier view={view} store={store} />
-        <Ribbon view={view} store={store} />
-        <Hints store={store} />
+        <StatusRegion view={view} store={store} scene={scene} compact={compact} />
+        {!compact && <Dossier view={view} store={store} />}
+        {!compact && <Ribbon view={view} store={store} />}
+        {compact && (tab === "star" || tab === "earth") && <Dossier key={tab} view={view} store={store} only={tab} />}
+        {compact && tab === "flight" && <RibbonList view={view} store={store} />}
+        <Hints store={store} compact={compact} />
+        {compact && tab === "sky" && <SkyStrip view={view} store={store} scene={scene} />}
+        {compact && <Tabs view={view} store={store} />}
       </div>
 
       <Sheets view={view} store={store} />

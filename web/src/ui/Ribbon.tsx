@@ -128,3 +128,49 @@ export function Ribbon({ view, store }: { view: ViewState; store: Store }) {
     </section>
   );
 }
+
+/**
+ * The same model as a list, for a window too narrow for an axis (ui/compact.ts): every date in
+ * the order it comes, the far ones included, since a list has no edge to fall off.
+ */
+export function RibbonList({ view, store }: { view: ViewState; store: Store }) {
+  const model = ribbonModel(view);
+  const dated = [...model.items, ...model.beyond].sort((a, b) => a.year - b.year || KIND_PRIORITY[b.kind] - KIND_PRIORITY[a.kind]);
+  return (
+    <section class="ribbon-list" data-testid="region-ribbon" aria-label={t("ribbon.region")} data-fit>
+      <h1 class="dossier-name">{t("ribbon.title")}</h1>
+      <p class="asof">{t("ribbon.subtitle")}</p>
+      {dated.length === 0 && model.windows.length === 0 && (
+        <p class="dossier-text">
+          <Rich k="ribbon.empty" />
+        </p>
+      )}
+      <ol class="choice-list">
+        {model.windows.map((open, index) => (
+          <li key={`window-${open.system}-${index}`}>
+            <button type="button" class="ribbon-row" data-kind="reply-window" data-system={open.system} onClick={() => store.selectSystem(open.system)}>
+              <b>{formatYear(open.openYear)}{"\u00a0\u2013"}</b>
+              <span>{t("ribbon.reply_window", { star: open.system })}</span>
+            </button>
+          </li>
+        ))}
+        {dated.map((item, index) => (
+          <li key={`${item.kind}-${item.system}-${item.year}-${index}`}>
+            <button
+              type="button"
+              class="ribbon-row"
+              data-testid="ribbon-item"
+              data-kind={item.kind}
+              data-system={item.system}
+              data-year={item.year}
+              onClick={() => store.selectSystem(item.system)}
+            >
+              <b>{formatYear(item.year)}</b>
+              <span>{caption(item)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

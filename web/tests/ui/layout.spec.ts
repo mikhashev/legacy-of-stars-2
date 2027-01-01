@@ -13,7 +13,7 @@ const SHEETS = ["technology", "journal", "programme", "saves", "settings", "glos
 /** The ones the title opens too, before there is a game. */
 const TITLE_SHEETS = ["help", "settings", "glossary"] as const;
 
-/** Under the width where the regions stop sitting over the sky and stack (ui.css). */
+/** Under the width of the compact layout (src/ui/compact.ts), which phone.spec.ts is about. */
 const NARROW = { width: 900, height: 900 };
 /** The title also in a nearly square window: half of a large screen. */
 const TITLE_SIZES = [...SIZES, { width: 1026, height: 965 }, NARROW];
@@ -186,10 +186,11 @@ for (const lang of LANGS) {
     await open(page, `lang=${lang}`);
     await loadFixture(page, "threat");
     const hint = (await byId(page, "hint").boundingBox())!;
-    for (const region of REGIONS) {
-      const box = (await byId(page, region).boundingBox())!;
-      expect(intersect(hint, box), `${lang}: the hint lies over ${region}`).toBe(false);
+    for (const other of ["region-status", "scene-canvas", "tabs"]) {
+      const box = (await byId(page, other).boundingBox())!;
+      expect(intersect(hint, box), `${lang}: the hint lies over ${other}`).toBe(false);
     }
+    await byId(page, "menu-open").click({ timeout: 10_000 });
     await byId(page, "sheet-open-technology").click({ timeout: 10_000 });
     await expect(byId(page, "sheet-technology")).toBeVisible();
     expect(await pageErrors(page)).toEqual([]);

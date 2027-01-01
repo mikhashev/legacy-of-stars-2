@@ -52,7 +52,7 @@ function Result({ view, store }: { view: ViewState; store: Store }) {
   const begin = useRef<HTMLButtonElement>(null);
   // The button that was pressed is gone with the decision: the keyboard moves on to the next one.
   useEffect(() => {
-    begin.current?.focus();
+    begin.current?.focus({ preventScroll: true });
   }, []);
   if (!result) return null;
   const replied = view.wow.replied;

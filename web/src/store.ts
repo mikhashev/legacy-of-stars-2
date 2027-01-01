@@ -45,6 +45,10 @@ export type Dialog =
   | { kind: "event" }
   | { kind: "advance" };
 
+/** The four screens of the compact layout (ui/compact.ts). A wide window shows all at once. */
+export const TABS = ["sky", "star", "flight", "earth"] as const;
+export type Tab = (typeof TABS)[number];
+
 /** What opens over the sky on demand; one at a time (GDD 8.3). */
 export type SheetName =
   | "technology"
@@ -83,6 +87,8 @@ export interface UIState {
   dialog: Dialog | null;
   /** The sheet open over the sky, if any. */
   sheet: SheetName | null;
+  /** The tab of the compact layout; nothing in a wide window reads it. */
+  tab: Tab;
   pendingDoctrine: DoctrineNeeds | null;
   toast: Notice | null;
   wowResult: PerformResult | null;
@@ -201,6 +207,7 @@ const initialState: UIState = {
   modalEvent: null,
   dialog: null,
   sheet: null,
+  tab: "sky",
   pendingDoctrine: null,
   toast: null,
   wowResult: null,
@@ -344,6 +351,7 @@ export class Store {
       modalEvent: null,
       dialog: null,
       sheet: null,
+      tab: "sky",
       pendingDoctrine: null,
       wowResult: null,
       wowComposerOpen: false,
@@ -633,6 +641,10 @@ export class Store {
 
   /** Click on the map (or on a list row): the map's selection is the UI's current system. */
   selectSystem(name: string | null): void {
+    // In the compact layout a star named in a list opens its own tab, and one put away leaves it.
+    const { tab } = this.state;
+    const next: Tab = name === null ? (tab === "star" ? "sky" : tab) : tab === "sky" ? "sky" : "star";
+    if (next !== tab) this.patch({ tab: next });
     if (this.state.selectedSystem === name) return;
     this.patch({ selectedSystem: name });
     if (name !== null) this.markHintSeen("select");
@@ -710,7 +722,11 @@ export class Store {
     void this.performDynamic(spec.id, { system });
   }
 
-  /* ------------------------------------------------------------ sheets */
+  /* ------------------------------------------------------------ tabs and sheets */
+
+  openTab(tab: Tab): void {
+    if (this.state.tab !== tab || this.state.sheet) this.patch({ tab, sheet: null });
+  }
 
   /** Opens a sheet over the sky, closing whichever was open; refused mid-doctrine. */
   openSheet(name: SheetName): void {

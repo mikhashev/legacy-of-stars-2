@@ -50,6 +50,7 @@ import { HomeView } from "./home/HomeView";
 import { DEFAULT_SLOTS, type Rect, type Slot } from "./labels";
 import { type Caption, type CaptionLine, type Marker, Overlay } from "./overlay";
 import { moodFor } from "./palette";
+import { COMPACT_QUERY } from "../layout";
 import "./scene.css";
 import { createStarMaterial } from "./shaders";
 import { blackbodySrgb, physical, starScale, starSizePx } from "./spectral";
@@ -195,6 +196,9 @@ const SLOW_FRAME_WINDOW_MS = 2000;
 const MAX_TIME_SAMPLES = 240;
 /** Click slop: a pointer that moved further than this was a drag, not a click. */
 const CLICK_SLOP_PX = 4;
+/** A finger covers more than a cursor and never lands quite still. */
+const TOUCH_SLOP_PX = 10;
+const TOUCH_PICK_RADIUS_PX = 28;
 /** Pick radius around the pointer, in CSS pixels. */
 const PICK_RADIUS_PX = 18;
 /** Stars the engine lists that the catalogue file does not hold (the WOW! source, a content pack). */
@@ -255,7 +259,14 @@ function debugEnabled(): boolean {
 
 /** The interface's scale factor (DEMO_PLAN 4.3): height / 1080, clamped to 0.75 to 2. */
 function referenceUnit(): number {
+  // The compact layout sets its type for a hand-held screen, whatever its height (styles/ui.css).
+  if (window.matchMedia(COMPACT_QUERY).matches) return 1;
   return Math.min(2, Math.max(0.75, window.innerHeight / 1080));
+}
+
+/** Stars are drawn a little smaller than the type on a hand-held screen, or they run together. */
+function starUnit(): number {
+  return window.matchMedia(COMPACT_QUERY).matches ? 0.8 : referenceUnit();
 }
 
 /* ---------------------------------------------------------------- the map */
@@ -387,8 +398,8 @@ export class StarMap {
     this.controls.addEventListener("change", this.requestRender);
 
     this.unit = referenceUnit();
-    this.starMaterial = createStarMaterial(this.unit * this.renderer.getPixelRatio());
-    this.catalogueMaterial = createStarMaterial(this.unit * this.renderer.getPixelRatio());
+    this.starMaterial = createStarMaterial(starUnit() * this.renderer.getPixelRatio());
+    this.catalogueMaterial = createStarMaterial(starUnit() * this.renderer.getPixelRatio());
     this.sky = createSky(this.renderer);
     this.field = createStarfield(this.starMaterial);
 
@@ -1010,7 +1021,7 @@ export class StarMap {
     this.pointerDown = null;
     if (!start) return;
     const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-    if (moved > CLICK_SLOP_PX) return; // that was an orbit drag
+    if (moved > (event.pointerType === "touch" ? TOUCH_SLOP_PX : CLICK_SLOP_PX)) return; // that was an orbit drag
     if (this.homeActive) {
       // Empty sky in the Home view: the body selection is dropped, the star's is not touched.
       this.homeView.select(null);
@@ -1020,6 +1031,7 @@ export class StarMap {
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
+    if (event.pointerType === "touch") return; // a finger does not hover
     if (this.pointerDown || this.homeActive) return; // dragging the camera, or no stars to hover
     this.setHovered(this.pick(event, false));
   };
@@ -1043,15 +1055,16 @@ export class StarMap {
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
 
+    const reach = event.pointerType === "touch" ? TOUCH_PICK_RADIUS_PX : PICK_RADIUS_PX;
     let best: StarEntry | null = null;
-    let bestDistance = PICK_RADIUS_PX;
+    let bestDistance = reach;
     let next: StarEntry | null = null;
-    let nextDistance = PICK_RADIUS_PX;
+    let nextDistance = reach;
     let selectedDistance = Number.POSITIVE_INFINITY;
     for (const entry of this.listed) {
       if (entry === this.sol || !entry.onScreen) continue;
       const d = Math.hypot(entry.sx - px, entry.sy - py);
-      if (d >= PICK_RADIUS_PX) continue;
+      if (d >= reach) continue;
       if (entry.name === this.selected) selectedDistance = d;
       if (d < bestDistance) {
         bestDistance = d;
@@ -1064,7 +1077,7 @@ export class StarMap {
     for (const entry of this.listed) {
       if (entry === this.sol || !entry.onScreen || entry.name === this.selected) continue;
       const d = Math.hypot(entry.sx - px, entry.sy - py);
-      if (d >= PICK_RADIUS_PX || d < selectedDistance) continue;
+      if (d >= reach || d < selectedDistance) continue;
       if (d < nextDistance) {
         nextDistance = d;
         next = entry;
@@ -1156,7 +1169,7 @@ export class StarMap {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-    this.starMaterial.uniforms["uPixelScale"]!.value = this.unit * this.renderer.getPixelRatio();
+    this.starMaterial.uniforms["uPixelScale"]!.value = starUnit() * this.renderer.getPixelRatio();
     this.overlay.layer.dataset["compact"] = this.unit < 0.9 ? "true" : "false";
     this.overlay.invalidateSizes();
     this.homeView.invalidate();
@@ -1183,6 +1196,8 @@ export class StarMap {
     for (const element of found) {
       const box = element.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
+      // A tab of the compact layout covers the whole map: there is nothing to keep clear of.
+      if (box.width >= origin.width && box.height >= origin.height) continue;
       const rect = this.regions[n] ?? (this.regions[n] = { x: 0, y: 0, w: 0, h: 0 });
       rect.x = box.left - origin.left;
       rect.y = box.top - origin.top;
@@ -1348,7 +1363,7 @@ export class StarMap {
 
     const distance = this.offset.copy(this.camera.position).sub(this.controls.target).length();
     this.stepZoomLevel(distance);
-    this.catalogueMaterial.uniforms["uPixelScale"]!.value = this.unit * this.renderer.getPixelRatio() * starScale(distance, NEIGHBOURHOOD_DISTANCE);
+    this.catalogueMaterial.uniforms["uPixelScale"]!.value = starUnit() * this.renderer.getPixelRatio() * starScale(distance, NEIGHBOURHOOD_DISTANCE);
     this.effects.setPixelScale(this.unit, NEIGHBOURHOOD_DISTANCE / Math.max(1, distance));
     this.camera.updateMatrixWorld();
     this.readRegions(now);

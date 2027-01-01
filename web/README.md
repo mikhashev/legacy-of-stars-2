@@ -8,6 +8,9 @@ after the first visit.
 
 Comments that cite `DEMO_PLAN` or `GDD` mean the author's working notes, which are not published.
 
+Under 1000 pixels of width (a phone, a tablet held upright) the interface is four tabs instead
+of three regions over the sky: `src/ui/compact.ts`, `src/ui/Tabs.tsx`, `tests/ui/phone.spec.ts`.
+
 ## Run
 
 ```bash

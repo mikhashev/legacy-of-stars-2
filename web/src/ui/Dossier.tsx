@@ -430,7 +430,20 @@ function Verb({
   );
 }
 
-function Verbs({ view, store, selected }: { view: ViewState; store: Store; selected: StarSystem | null }) {
+/** The star's tab before a star is chosen. */
+function NoStar({ store }: { store: Store }) {
+  return (
+    <>
+      <h1 class="dossier-name">{t("tab.star")}</h1>
+      <p class="dossier-text">{t("tab.no_star")}</p>
+      <button type="button" class="act is-recommended" data-testid="star-list" onClick={() => store.openSheet("stars")}>
+        <span class="act-label">{t("tab.star_list")}</span>
+      </button>
+    </>
+  );
+}
+
+function Verbs({ view, store, selected, atEarth }: { view: ViewState; store: Store; selected: StarSystem | null; atEarth: boolean }) {
   if (view.game_over) {
     return (
       <footer class="dossier-actions" data-fit>
@@ -454,6 +467,8 @@ function Verbs({ view, store, selected }: { view: ViewState; store: Store; selec
   // would refuse there is left out (its picker lists where it may go), and so is one that
   // has nothing to do with this star. With no star selected every verb on offer is listed.
   const concerns = (spec: ActionSpec): boolean => {
+    // On Earth's tab a chosen star is out of sight: what would act on it waits on its own tab.
+    if (atEarth && store.state.selectedSystem) return !spec.needs.includes("system");
     if (!selected) return true;
     if (spec.id === "defend") return view.threats.some((threat) => threat.source === selected.name);
     if (spec.id === "consult_advisor") return false;
@@ -480,8 +495,9 @@ function Verbs({ view, store, selected }: { view: ViewState; store: Store; selec
 /** A name longer than this is set a size smaller, so it does not break inside a word. */
 const LONG_NAME = 10;
 
-export function Dossier({ view, store }: { view: ViewState; store: Store }) {
-  const name = store.state.selectedSystem;
+/** `only` names the one subject a tab of the compact layout is about. */
+export function Dossier({ view, store, only }: { view: ViewState; store: Store; only?: "star" | "earth" }) {
+  const name = only === "earth" ? null : store.state.selectedSystem;
   const system = (name && view.systems.find((candidate) => candidate.name === name)) || null;
   return (
     <aside
@@ -492,9 +508,15 @@ export function Dossier({ view, store }: { view: ViewState; store: Store }) {
       aria-label={t("dossier.region")}
     >
       <div class="dossier-scroll" tabIndex={-1} data-fit>
-        {system ? <StarDossier view={view} system={system} store={store} /> : <ProgrammeDossier view={view} store={store} />}
+        {system ? (
+          <StarDossier view={view} system={system} store={store} />
+        ) : only === "star" ? (
+          <NoStar store={store} />
+        ) : (
+          <ProgrammeDossier view={view} store={store} />
+        )}
       </div>
-      <Verbs view={view} store={store} selected={system} />
+      {(system || only !== "star") && <Verbs view={view} store={store} selected={system} atEarth={only === "earth"} />}
     </aside>
   );
 }
