@@ -3620,7 +3620,8 @@ You have answered one of humanity's greatest questions.
     #: The rules below press on the programme while nothing else does. Later the integration
     #: crisis takes ten points a generation, and that balance was measured without them: with
     #: both, 40 of 42 long automatic games ended soon after generation 30, against 5 before.
-    INTEREST_UNTIL = 30
+    #: Full force through the first of these generations, none after the second, a straight line between.
+    INTEREST_FADES = (29, 29)
     #: Support lost per generation without news, for each such generation in a row, and its ceiling.
     QUIET_LOSS = 3
     QUIET_LOSS_MAX = 9
@@ -3645,11 +3646,16 @@ You have answered one of humanity's greatest questions.
                 self.emit("bonus", textkeys.text("event.pledge.kept",
                                                  "The promise to Earth is kept: the discoveries were made in time."))
 
-    def quiet_loss(self, quiet_generations: int) -> int:
-        """Support lost at the end of a generation that is the n-th in a row without news."""
-        if self.generation > self.INTEREST_UNTIL:
-            return 0
-        return min(self.QUIET_LOSS_MAX, self.QUIET_LOSS * quiet_generations)
+    def interest_force(self, generation: int) -> float:
+        """How hard these rules press in a generation, from 1 to 0."""
+        full, gone = self.INTEREST_FADES
+        if generation <= full:
+            return 1.0
+        return 0.0 if generation >= gone else (gone - generation) / (gone - full)
+
+    def quiet_loss(self, quiet_generations: int, generation: int) -> int:
+        """Support lost at the end of `generation`, the n-th in a row without news."""
+        return round(self.interest_force(generation) * min(self.QUIET_LOSS_MAX, self.QUIET_LOSS * quiet_generations))
 
     def _process_public_interest(self) -> float:
         """The generation is over: support lost to silence, and to a promise whose time has run out."""
@@ -3658,8 +3664,11 @@ You have answered one of humanity's greatest questions.
         if not self.talks_this_generation:
             self.talks_in_a_row = 0
         self.talks_this_generation = 0
-        loss = self.quiet_loss(self.quiet_generations)
-        faded = self.fade_loss()
+        # The counter already stands at the next generation: the one judged is the one before,
+        # and it loses what was announced while it lasted.
+        ended = self.generation - 1
+        loss = self.quiet_loss(self.quiet_generations, ended)
+        faded = self.fade_loss(ended)
         if loss:
             self.emit("crisis", textkeys.text("event.crisis.no_news",
                                               f"Another generation without a discovery: public support -{loss}%.", support=-loss))
@@ -3673,20 +3682,17 @@ You have answered one of humanity's greatest questions.
                                                   f"public support -{self.PLEDGE_LOSS}%.", support=-self.PLEDGE_LOSS))
         return loss + faded
 
-    def fade_loss(self) -> float:
-        """Support above 50 that wears off at the end of a generation."""
-        if self.generation > self.INTEREST_UNTIL:
-            return 0.0
-        return self.FADE_SHARE * max(0, self.public_support - 50)
+    def fade_loss(self, generation: int) -> float:
+        """Support above 50 that wears off at the end of `generation`."""
+        return self.interest_force(generation) * self.FADE_SHARE * max(0, self.public_support - 50)
 
     def _outreach_gain(self, pledge: bool = False) -> float:
         """Points of public support a campaign brings under this director, before the cap at 100."""
         gain = 10 + (20 * self.current_director.get_effective_skill("administration"))
         if pledge:
             gain += self.PLEDGE_GAIN
-        if self.generation > self.INTEREST_UNTIL:
-            return gain
-        return gain * self.REPEAT_SHARE ** min(self.talks_in_a_row, self.REPEATS_COUNTED)
+        weaker = 1 - self.REPEAT_SHARE ** min(self.talks_in_a_row, self.REPEATS_COUNTED)
+        return gain * (1 - self.interest_force(self.generation) * weaker)
 
     def outreach_support_gain(self, pledge: bool = False) -> int:
         """Points of public support a campaign would add now: nothing is added above 100."""
@@ -3698,8 +3704,8 @@ You have answered one of humanity's greatest questions.
         return {
             "news": self.news_this_generation > 0,
             "quiet_generations": self.quiet_generations,
-            "quiet_loss": self.quiet_loss(self.quiet_generations + 1),
-            "fade_loss": round(self.fade_loss(), 1),
+            "quiet_loss": self.quiet_loss(self.quiet_generations + 1, self.generation),
+            "fade_loss": round(self.fade_loss(self.generation), 1),
             "talks_in_a_row": self.talks_in_a_row,
             "pledge": None if due is None else {"year": self.start_year + (due - 1) * GENERATION_YEARS,
                                                 "found": self.pledge_found, "needed": self.PLEDGE_NEWS},

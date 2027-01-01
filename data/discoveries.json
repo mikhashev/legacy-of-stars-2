@@ -16,7 +16,7 @@
    "chance": 0.01,
    "needs_technology": "laser_sail_propulsion",
    "name": "The Naked Singularity",
-   "description": "A burst of light and gravitational waves has come from empty space 60 light-years away. Each flash came from stronger curvature than the one before, and on one day they stopped. No black hole is left there.\n\nThis is what a 2026 preprint claimed Einstein's equations allow: a collapse that no horizon hides. If it was one, then from the day of the last flash the past no longer settles what comes next, and that holds for everyone its light has reached, us included. Space here looks as smooth as ever. Which of the possible continuations we live in can only be measured.",
+   "description": "A burst of light and gravitational waves has come from empty space 60 light-years away. Each flash came from stronger curvature than the one before, and on one day they stopped. No black hole is left there.\n\nThis is what a 2026 preprint claimed Einstein's equations allow: a collapse that no horizon hides. If it was one, then from the day of the last flash the past no longer settles what comes next, and that holds for almost everyone its light has reached, most likely us too. Space here looks as smooth as ever. Which of the possible continuations we live in can only be measured.",
    "choices": [
     {
      "name": "Measure the tides at home",

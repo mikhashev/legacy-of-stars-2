@@ -9,7 +9,7 @@ import { setLang } from "../../../src/i18n/index";
 import uiEn from "../../../src/i18n/ui.en";
 import uiRu from "../../../src/i18n/ui.ru";
 import { personKey, personParts, personText } from "../../../src/person";
-import { HINT_IDS, type UIState } from "../../../src/store";
+import { HINT_IDS, SHEET_NAMES, type UIState } from "../../../src/store";
 import type { ViewState } from "../../../src/types";
 import { VERB_CODES, recommendedVerb } from "../../../src/ui/actions";
 import { activeHint } from "../../../src/ui/hintRules";
@@ -197,7 +197,7 @@ describe("withPeople", () => {
 });
 
 describe("keys built at run time", () => {
-  it("every verb with a key, every key row and every hint has a string in both languages", () => {
+  it("every verb with a key, every key row, every hint and every sheet has a string in both languages", () => {
     const keys = [
       ...Object.keys(VERB_CODES).map((id) => `verb.${id}`),
       "verb.advance_generation",
@@ -205,6 +205,7 @@ describe("keys built at run time", () => {
       ...KEY_ROWS.map((row) => `keys.${row.id}`),
       ...KEY_ROWS.flatMap((row) => row.keys.filter((key) => key.startsWith("key."))),
       ...HINT_IDS.map((id) => `hint.${id}`),
+      ...SHEET_NAMES.flatMap((name) => [`nav.${name}`, `sheet.${name}.title`]),
     ];
     for (const key of keys) {
       expect(uiEn[key], key).toBeTruthy();

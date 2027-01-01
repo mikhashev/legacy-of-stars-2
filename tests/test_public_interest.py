@@ -42,6 +42,13 @@ class PublicInterestTest(unittest.TestCase):
             for _ in range(3):
                 shown = p.view_state()["public_interest"]
                 self.assertAlmostEqual(self._judge(p), shown["quiet_loss"] + shown["fade_loss"], places=6)
+        # And while the rules go out of force: nothing is announced that is not taken.
+        p = program(80)
+        p.generation = 18
+        while p.generation < 42:
+            shown = p.view_state()["public_interest"]
+            with self.subTest(generation=p.generation):
+                self.assertAlmostEqual(self._judge(p), shown["quiet_loss"] + shown["fade_loss"], delta=0.05)
 
     def test_a_study_is_news_only_when_the_dossier_gains_a_part(self):
         p = program()
@@ -99,9 +106,9 @@ class PublicInterestTest(unittest.TestCase):
         p.pledge_found = 1
         self.assertEqual(self._judge(p), loss)
 
-    def test_after_generation_thirty_the_integration_crisis_presses_alone(self):
+    def test_from_generation_thirty_the_integration_crisis_presses_alone(self):
         p = program(100)
-        p.generation = 31
+        p.generation = 30
         self.assertEqual(p.public_interest()["quiet_loss"], 0)
         self.assertEqual(self._judge(p), 0)
 

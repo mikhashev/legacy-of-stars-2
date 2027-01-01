@@ -316,13 +316,8 @@ This is the ultimate test of Dark Forest paranoia versus cooperative optimism.""
                 continue
             
             # Check custom condition if specified
-            if event.trigger_condition:
-                try:
-                    if not event.trigger_condition(game):
-                        continue
-                except Exception as e:
-                    logging.warning(f"Event condition check failed for {event.id}: {e}")
-                    continue
+            if event.trigger_condition and not event.trigger_condition(game):
+                continue
             
             if random.random() < event.chance:
                 event.has_triggered = True

@@ -51,16 +51,18 @@ export const TABS = ["sky", "star", "flight", "earth"] as const;
 export type Tab = (typeof TABS)[number];
 
 /** What opens over the sky on demand; one at a time (GDD 8.3). */
-export type SheetName =
-  | "technology"
-  | "journal"
-  | "programme"
-  | "stars"
-  | "saves"
-  | "settings"
-  | "glossary"
-  | "discoveries"
-  | "help";
+export const SHEET_NAMES = [
+  "technology",
+  "journal",
+  "programme",
+  "stars",
+  "saves",
+  "settings",
+  "glossary",
+  "discoveries",
+  "help",
+] as const;
+export type SheetName = (typeof SHEET_NAMES)[number];
 
 /** The contextual hints of the first minutes, each shown once (GDD 10). */
 export type HintId = "select" | "observed" | "reply_window" | "handover" | "silence";

@@ -39,6 +39,12 @@ class RegisterTest(unittest.TestCase):
                     for part in parts:
                         self.assertTrue(words.get(f"discovery.{name}.{part}", "").strip(), f"{lang} {part}")
 
+    def test_a_question_waits_for_a_technology_that_exists(self):
+        technologies = ContactProgram(seed=1, offline=True).technologies
+        for name, entry in discoveries.register().items():
+            needed = entry.get("question", {}).get("needs_technology")
+            self.assertTrue(needed is None or needed in technologies, f"{name}: {needed}")
+
     def test_nothing_is_known_before_it_is_published(self):
         game = ContactProgram(seed=1, offline=True)
         for generation in range(1, 6):
