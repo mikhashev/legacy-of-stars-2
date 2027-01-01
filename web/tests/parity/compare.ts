@@ -11,9 +11,17 @@ export interface Difference {
   got: unknown;
 }
 
-/** Where `got` first departs from `want`, or null. */
+/** The number of a recorded whole float, `{ float: "1.0" }`. */
+const wholeFloat = (value: unknown): number | null =>
+  typeof value === "object" && value !== null && "float" in value && typeof value.float === "string" ? Number(value.float) : null;
+
+/**
+ * Where `got` first departs from `want`, or null. Two games of the Python engine are told apart by
+ * 50 and 50.0 too. The TypeScript core has numbers only, and its 50 is either: the engine was seen
+ * to play on the same from saves without that difference (`tests/test_save_load.py`).
+ */
 export function differs(want: unknown, got: unknown, path = ""): Pick<Difference, "where" | "want" | "got"> | null {
-  if (Object.is(want, got)) return null;
+  if (Object.is(want, got) || (typeof got === "number" && wholeFloat(want) === got)) return null;
   const objects = typeof want === "object" && typeof got === "object" && want !== null && got !== null;
   if (!objects || Array.isArray(want) !== Array.isArray(got)) return { where: path, want, got };
   if (Array.isArray(want)) {

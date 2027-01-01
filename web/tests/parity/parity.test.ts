@@ -8,11 +8,15 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { PyRandom, type RandomState } from "../../src/core/random";
+import { helpText } from "../../src/core/help";
+import { repr } from "../../src/core/python";
 import { arkGenerations, centiLightYears, oneWayGenerations } from "../../src/core/time";
 import { differs, firstDifference, plain } from "./compare";
-import { manifest, readGame, readMistake, type Json, type Step } from "./games";
+import { floatsOf, manifest, pythonSource, readGame, readMistake, type Json, type Step } from "./games";
 
 const { games, mistakes } = manifest();
+/** Of `src/legacy_of_stars_v3.py`; the core has it from step 7 on. */
+const CONTACT_VICTORY_GOAL = Number(/^CONTACT_VICTORY_GOAL = (\d+)/m.exec(pythonSource("legacy_of_stars_v3.py"))![1]);
 
 describe("the comparison", () => {
   const first = games[0]!.name;
@@ -23,6 +27,11 @@ describe("the comparison", () => {
     expect(differs({ a: [1] }, { a: [{ float: "1.0" }] })?.where).toBe("a[0]");
     expect(differs({ a: null }, {})?.where).toBe("a");
     expect(plain({ a: [{ float: "1.0" }, 0.5, "x", null] })).toEqual({ a: [1, 0.5, "x", null] });
+  });
+  it("takes a number of the TypeScript core for either", () => {
+    expect(differs({ a: [{ float: "1.0" }, 1] }, { a: [1, 1] })).toBeNull();
+    expect(differs({ a: { float: "1.0" } }, { a: 2 })?.where).toBe("a");
+    expect(differs({ a: 1 }, { a: "1" })?.where).toBe("a");
   });
   it("notices a game that is shorter or longer", () => {
     const steps = [...readGame(first).steps];
@@ -70,6 +79,18 @@ interface SavedGame {
 describe("every recorded game", () => {
   it.each(games.map((game) => game.name))("%s: the stream is drawn the same", (name) => {
     drawAgain(readGame(name).steps);
+  });
+
+  it("writes every float as Python wrote it", () => {
+    const written = new Set<string>();
+    for (const { name } of games) for (const float of floatsOf(name)) written.add(float);
+    expect(written.size).toBeGreaterThan(10_000);
+    expect([...written].filter((float) => repr(Number(float)) !== float)).toEqual([]);
+  });
+
+  it("gives the same help", () => {
+    const help = [...readGame("before-a-game").steps].find((step) => step.action?.[0] === "help")!;
+    expect((help.result as { message: string }).message).toBe(helpText(CONTACT_VICTORY_GOAL));
   });
 
   it("dates every letter and every ark as the core does", () => {

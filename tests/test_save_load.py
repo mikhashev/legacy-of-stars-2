@@ -20,6 +20,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 from src import save_manager, textkeys  # noqa: E402
 from src.game_interface import GameInterface, start_menu  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
+from src.web_api import GameSession  # noqa: E402
 from tests.light import see_launches  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
@@ -173,6 +174,32 @@ class FileLayerTest(unittest.TestCase):
                     program.advance_generation()
                     program.view_state()
                 self.assertTrue(program.game_over or program.generation == written["generation"] + 3)
+
+    def test_the_engine_plays_the_same_from_a_save_without_whole_floats(self):
+        """50 and 50.0 in a save are one number to it, so a core that knows numbers only can write either."""
+        def whole(value):
+            if isinstance(value, float) and value.is_integer():
+                return int(value)
+            if isinstance(value, dict):
+                return {name: whole(item) for name, item in value.items()}
+            return [whole(item) for item in value] if isinstance(value, list) else value
+
+        def play(change):
+            random.seed(5)
+            session, seen, done = GameSession(), [], 0
+            session.load((Path(__file__).parent / "data" / "saves" / "2027-01-01-b8b27ae.json").read_text(encoding="utf-8"))
+            for turn in range(12):
+                session.load(json.dumps(change(json.loads(session.save()))))
+                stars = list(session.program.star_systems)
+                star = {"system": stars[turn % len(stars)], "text": "We are here."}
+                techs = [("research_tech", {"tech": tech.id}) for tech in session.program.available_technologies()]
+                for action, params in [("send_message", star), ("focus_research", star), ("public_outreach", {}), *techs,
+                                       ("consult_advisor", {}), ("respond_event", {"choice": 0}), ("advance_generation", {})]:
+                    seen.append(json.loads(session.perform(action, json.dumps(params))))
+                    done += seen[-1]["ok"]
+            self.assertGreater(done, 30)
+            return seen
+        self.assertEqual(play(lambda save: save), play(whole))
 
     def test_save_load_list_and_autosave(self):
         p = busy_program()

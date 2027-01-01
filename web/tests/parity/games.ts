@@ -107,6 +107,20 @@ function read(name: string, file: string): Game {
   };
 }
 
+/** Every float in the file of a game, as Python wrote it. */
+export function floatsOf(name: string): Set<string> {
+  const text = gunzipSync(readFileSync(join(RECORDED, `${name}.jsonl.gz`))).toString("utf8");
+  const found = new Set<string>();
+  // Outside strings, but for those that stand for a whole float.
+  for (const [token, float] of text.matchAll(/"float":"([^"]+)"|"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:e[+-]\d+)?/g)) {
+    if (float !== undefined) found.add(float);
+    else if (!token.startsWith('"') && /[.e]/.test(token)) found.add(token);
+  }
+  return found;
+}
+
+export const pythonSource = (file: string): string => readFileSync(join(ROOT, "src", file), "utf8");
+
 export const readGame = (name: string): Game => read(name, join(RECORDED, `${name}.jsonl.gz`));
 /** The same game played by the engine with one rule of that family broken on purpose. */
 export const readMistake = (family: string): Game => read(family, join(RECORDED, "mistakes", `${family}.jsonl.gz`));
