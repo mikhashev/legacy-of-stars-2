@@ -64,7 +64,7 @@ def bury(star: engine.StarSystem, archive: bool, knowledge: int = 70, lived: int
 
 def empty(star: engine.StarSystem, knowledge: int = 30) -> None:
     star._clear_civilization()
-    star.knowledge = knowledge
+    star.has_civilization, star.knowledge = False, knowledge
 
 
 def add_star(program: Program, kind: str) -> engine.StarSystem:

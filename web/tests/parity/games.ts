@@ -8,6 +8,7 @@ import { join, relative, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
 import type { StarTable } from "../unit/core/starTable";
 import type { WordsTable } from "../unit/core/wordsTable";
+import type { ThreatsTable } from "../unit/core/threatsTable";
 import type { TimelineRow } from "../unit/core/timelineTable";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -135,8 +136,11 @@ export const readTimelines = (): TimelineRow[] => readTable("timelines.json.gz")
 /** What the bank wrote, and last messages found, from forty streams (`scripts/words_table.py`). */
 export const readWords = (): WordsTable => readTable("words.json.gz") as WordsTable;
 
+/** Six thousand stars that may overhear us and as many fleets (`scripts/threats_table.py`). */
+export const readThreats = (): ThreatsTable => readTable("threats.json.gz") as ThreatsTable;
+
 export interface DamagedRow {
-  what: "star" | "songs";
+  what: "star" | "old star" | "songs" | "threat";
   path: (string | number)[];
   junk: Json;
   saved: Json;

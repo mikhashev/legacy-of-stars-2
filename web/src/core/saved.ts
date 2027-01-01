@@ -113,13 +113,15 @@ export class Saved {
     return (this.values[name] ?? null) === null ? null : read.call(this, name);
   }
 
-  /** One of `known`; null for anything that is false. */
-  oneOf<T extends string>(name: string, known: readonly T[]): T | null {
-    const value = this.values[name];
-    if (!truthy(value)) return null;
-    const found = known.find((one) => one === value);
+  oneOf<T extends string>(name: string, known: readonly T[]): T {
+    const found = known.find((one) => one === this.values[name]);
     if (found === undefined) throw this.damaged(name);
     return found;
+  }
+
+  /** What `read` makes of it, and null for anything that is false. */
+  ifAny<T>(name: string, read: (name: string) => T): T | null {
+    return truthy(this.values[name]) ? read.call(this, name) : null;
   }
 
   /** Null for anything that is false. */

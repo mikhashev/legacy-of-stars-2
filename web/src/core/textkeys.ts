@@ -76,3 +76,7 @@ export function templateFields(words: Words): { template_id?: string; params?: R
 /** The text a saved pair stood for; the words themselves when no reference was saved. */
 export const restore = (words: string, reference: Partial<Ref> | null | undefined): Words =>
   typeof reference?.key === "string" ? new Text(words, reference.key, reference.params ?? {}) : words;
+
+/** An id for what the engine knows by an English name: `The WOW! Response` is `the_wow_response`. */
+export const identifier = (name: string): string =>
+  name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join("_");

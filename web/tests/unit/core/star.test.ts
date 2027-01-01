@@ -17,7 +17,7 @@ const TABLE = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../fixtur
 
 /** Twelve light-years away, alive since 1500, and what becomes of them. */
 function inhabited(events: CivEvent[] = [], knowledge = 100): Star {
-  const star = readStar({ name: "Tau Ceti", distance: 11.9, has_civilization: true, knowledge });
+  const star = readStar({ name: "Tau Ceti", distance: 11.9, has_civilization: true, civilization_stage: "DIGITAL", knowledge });
   star.timeline = timeline(1500, { ...NOBODY, alive: true, stage: "DIGITAL", strategy: "LR", attitude: 0.5, civ_type: "biological_pure" }, events);
   return star;
 }
@@ -145,6 +145,9 @@ describe("a star in a save", () => {
   it("is refused when it is no star", () => {
     expect(() => readStar({ name: "Nowhere" })).toThrow("star.distance is missing");
     expect(() => readStar({ name: "X", distance: 5, civilization_stage: "GOLDEN" as never })).toThrow('star.civilization_stage is "GOLDEN"');
+    // Somebody alive, in a save older than histories, and nowhere a word of how far along.
+    expect(() => readStar({ name: "X", distance: 5, has_civilization: true })).toThrow("star.civilization_stage is missing");
+    expect(readStar({ name: "X", distance: 5, has_civilization: true, is_extinct: true }).civilization_stage).toBeNull();
     // So near to 12.5 that Python, counting in fractions, still takes one generation more.
     expect(() => readStar({ name: "X", distance: 12.5000000001 })).toThrow(SaveError);
   });

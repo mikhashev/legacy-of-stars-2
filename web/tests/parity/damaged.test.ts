@@ -5,6 +5,7 @@ import { SaveError } from "../../src/core/saved";
 import { readStar, writeStar } from "../../src/core/starSave";
 import { starView } from "../../src/core/starView";
 import { readSwanSongs, writeSwanSongs } from "../../src/core/swanSongs";
+import { readThreat, threatView, writeThreat } from "../../src/core/threats";
 import { fields } from "../../src/core/textkeys";
 import { yearOfGeneration } from "../../src/core/time";
 import { differs } from "./compare";
@@ -13,10 +14,17 @@ import { readDamaged, type DamagedRow, type Json } from "./games";
 const GENERATIONS = [1, 3, 4, 5, 6, 9, 10, 40];
 
 /** As `scripts/damaged_table.py` does. Only the reading may refuse. */
-function read({ what, saved }: DamagedRow): unknown {
+function read({ what, saved }: DamagedRow, whole: Json): unknown {
   if (what === "songs") {
     const songs = readOrNull(() => readSwanSongs(saved));
     return songs && { written: writeSwanSongs(songs) };
+  }
+  if (what === "threat") {
+    const source = readStar(whole);
+    const threat = readOrNull(() => ({ read: readThreat(saved, new Map([[source.name, source]])) }));
+    if (!threat) return null;
+    const listed = threat.read ? [threat.read] : [];
+    return { written: listed.map(writeThreat), seen: GENERATIONS.map((generation) => listed.map((one) => threatView(one, 1, generation))) };
   }
   const star = readOrNull(() => readStar(saved));
   if (!star) return null;
@@ -52,7 +60,7 @@ describe("a damaged save", () => {
       const whole = rows.find(({ what }) => what === row.what)!.saved;
       let found: unknown;
       try {
-        found = read(row);
+        found = read(row, rows[0]!.saved);
       } catch (error) {
         wrong.push(`${name}: ${String(error)}`);
         continue;
@@ -61,9 +69,10 @@ describe("a damaged save", () => {
         if (kind(at(whole, row.path)) === kind(row.junk)) stricter.push(name);
         continue;
       }
-      // Python keeps the value of a change as it found it and converts it each time it looks; the
-      // core converts it once. What is seen has to be the same.
+      // Python keeps the value of a change, and the year of a launch, as it found them and converts
+      // them each time it looks; the core converts them once. What is seen has to be the same.
       if (row.read !== null && found !== null && /^timeline,events,\d+,value/.test(row.path.join())) (at(found, ["written", "timeline"]) as { events: Json }).events = at(row.read, ["written", "timeline", "events"]) as Json;
+      if (row.read !== null && found !== null && row.path[0] === "launch_year") (at(found, ["written", 0]) as { launch_year: Json }).launch_year = at(row.read, ["written", 0, "launch_year"]) as Json;
       const difference = differs(row.read, found);
       if (difference) wrong.push(`${name}: ${JSON.stringify(difference)?.slice(0, 200)}`);
     }
@@ -73,6 +82,7 @@ describe("a damaged save", () => {
 
   it("is refused more strictly than by Python only for a value of the wrong kind, and for these", () => {
     // No star is that near, a change of strategy says to which, and words are not a number.
-    expect(stricter).toEqual(["star.distance = -7.9", "star.distance = 0.001", 'star.timeline.events.1.value = "(missing)"', "star.received_messages = [1]"]);
+    const ofAny = (star: string, ...more: string[]): string[] => [`${star}.distance = -7.9`, `${star}.distance = 0.001`, ...more, `${star}.received_messages = [1]`];
+    expect(stricter).toEqual([...ofAny("star", 'star.timeline.events.1.value = "(missing)"'), ...ofAny("old star"), "threat.defensive_actions_taken = [1]"]);
   });
 });

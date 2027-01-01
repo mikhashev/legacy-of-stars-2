@@ -17,7 +17,7 @@ export interface SavedStar extends Omit<Star, "pending_responses" | "received_me
 
 function readState(saved: Saved): CivState {
   const alive = saved.flag("alive");
-  const stage = saved.oneOf("stage", STAGES);
+  const stage = saved.ifAny("stage", (name) => saved.oneOf(name, STAGES));
   if (alive && stage === null) throw saved.damaged("stage");
   return {
     alive,
@@ -35,11 +35,8 @@ function readEvent(item: unknown, where: string): CivEvent {
   const year = saved.whole("year");
   const kind = saved.text("kind");
   switch (kind) {
-    case "stage": {
-      const value = saved.oneOf("value", STAGES);
-      if (value === null) throw saved.damaged("value");
-      return { year, kind, value };
-    }
+    case "stage":
+      return { year, kind, value: saved.oneOf("value", STAGES) };
     case "strategy":
       return { year, kind, value: saved.text("value") };
     case "attitude":
@@ -75,6 +72,10 @@ export function readStar(star: unknown, where = "star"): Star {
     throw saved.damaged("distance"); // finer than hundredths, in which travel is counted
   }
   const references = { pending: saved.list("pending_response_refs", (item) => item), received: saved.list("received_refs", (item) => item) };
+  const stage = saved.ifAny("civilization_stage", (name) => saved.oneOf(name, STAGES));
+  const history = readTimeline(saved);
+  // Without a history these fields are all there is to say of somebody alive.
+  if (!history && saved.flag("has_civilization") && !saved.flag("is_extinct") && stage === null) throw saved.damaged("civilization_stage");
   return {
     name: saved.text("name"),
     distance,
@@ -83,12 +84,12 @@ export function readStar(star: unknown, where = "star"): Star {
     dec: saved.orNull("dec", saved.number),
     has_civilization: saved.flag("has_civilization"),
     civilization_age: saved.number("civilization_age", 0),
-    civilization_stage: saved.oneOf("civilization_stage", STAGES),
+    civilization_stage: stage,
     civilization_attitude: saved.number("civilization_attitude", 0),
     civilization_type: saved.orNull("civilization_type", saved.text),
     true_strategy: saved.orNull("true_strategy", saved.text),
     deception_level: saved.number("deception_level", 0),
-    timeline: readTimeline(saved),
+    timeline: history,
     is_extinct: saved.flag("is_extinct"),
     extinct_years_ago: saved.orNull("extinct_years_ago", saved.number),
     has_swan_song: saved.flag("has_swan_song"),

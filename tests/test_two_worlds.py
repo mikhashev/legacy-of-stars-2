@@ -50,7 +50,7 @@ class World:
             program.scenario, program.scenario_last_generation = self.scenario, 12
         system = self.system = StarSystem(NAME, distance)
         system._clear_civilization()
-        system.knowledge = knowledge
+        system.has_civilization, system.knowledge = False, knowledge
         if strategy is not None:
             system.has_civilization = True
             system.civilization_age = 477

@@ -13,6 +13,9 @@ import { fixed, repr } from "../../src/core/python";
 import { refreshObservation } from "../../src/core/observed";
 import { readStar, writeStar, type SavedStar } from "../../src/core/starSave";
 import { starView } from "../../src/core/starView";
+import { mayOverhear, noticeChance } from "../../src/core/leakage";
+import { readThreat, threatView, writeThreat } from "../../src/core/threats";
+import { threatsInTypeScript } from "../unit/core/threatsTable";
 import { fill } from "../../src/core/bank";
 import { existence, readSwanSongs, writeSwanSongs } from "../../src/core/swanSongs";
 import { english } from "../../src/core/textkeys";
@@ -21,7 +24,7 @@ import { TABLES, wordsInTypeScript } from "../unit/core/wordsTable";
 import { gameInTypeScript, ratesInTypeScript } from "../unit/core/starTable";
 import { againInTypeScript } from "../unit/core/timelineTable";
 import { differs, firstDifference, plain } from "./compare";
-import { floatsOf, manifest, pythonSource, readGame, readMistake, readStarTable, readTimelines, readWords, type Json, type Step } from "./games";
+import { floatsOf, manifest, pythonSource, readGame, readMistake, readStarTable, readThreats, readTimelines, readWords, type Json, type Step } from "./games";
 
 const { games, mistakes, met } = manifest();
 /** Of `src/legacy_of_stars_v3.py`; the core has it from step 7 on. */
@@ -85,6 +88,12 @@ interface SavedGame {
   star_systems: SavedStar[];
   wow_signal: { outcome: string | null };
   genesis: { worlds: { system_name: string; seed_gen: number; arrival_gen: number }[] };
+}
+
+interface SavedFleets {
+  state: { generation: number; leakage_multiplier: number; game_over: boolean };
+  star_systems: SavedStar[];
+  pending_attack_warnings: unknown[];
 }
 
 describe("every recorded game", () => {
@@ -164,6 +173,46 @@ describe("every recorded game", () => {
     }
     expect(met.answers).toBeGreaterThan(100);
     expect(met.songs).toBeGreaterThan(100);
+  });
+
+  it("sees the same people overhear us, and the same fleets land, six thousand times", () => {
+    const table = readThreats();
+    expect(differs(table, threatsInTypeScript(table))).toBeNull();
+    const answers = table.overheard.flatMap(({ found }) => found?.[0] ?? []);
+    expect(new Set(answers).size).toBe(3);
+    expect(new Set(table.landed.map(({ blow }) => `${blow.severity} ${blow.saved_by}`)).size).toBe(6);
+  });
+
+  const fleets = { seen: 0, held: 0 };
+  it.each(games.map((game) => game.name))("%s: every fleet is saved and shown the same, and everybody who may hear us is asked at the same chance", (name) => {
+    let before: SavedFleets | null = null;
+    for (const step of readGame(name).steps) {
+      if (step.save === null) continue;
+      const save = plain(step.save) as SavedFleets;
+      const stars = new Map(save.star_systems.map((star) => [star.name, readStar(star)]));
+      const threats = save.pending_attack_warnings.map((threat) => readThreat(threat, stars)!);
+      expect(differs((step.save as unknown as SavedFleets).pending_attack_warnings, threats.map(writeThreat))).toBeNull();
+      const { generation } = save.state;
+      expect(differs((step.view as { threats: Json }).threats, threats.map((threat, at) => threatView(threat, at + 1, generation)))).toBeNull();
+      fleets.seen += threats.length;
+
+      if (step.action?.[0] === "advance_generation" && before && generation === before.state.generation + 1 && !save.state.game_over) {
+        // Who was asked and did not hear: whoever did is marked by now, and may have been by something else.
+        const held = new Set(step.draws.flatMap((draw) => (draw[0] === "random" ? (draw[2].map(plain) as number[]) : [])));
+        const known = new Set(before.star_systems.map((star) => star.name));
+        for (const star of stars.values())
+          if (known.has(star.name) && mayOverhear(star, generation)) {
+            fleets.held += 1;
+            expect(held, `${star.name}, generation ${generation}`).toContain(noticeChance(star.distance, yearOfGeneration(generation), save.state.leakage_multiplier));
+          }
+      }
+      before = save;
+    }
+  });
+
+  it("has seen enough fleets and listeners", () => {
+    expect(fleets.seen).toBeGreaterThan(1000);
+    expect(fleets.held).toBeGreaterThan(1000);
   });
 
   const looked = { stars: 0, fromFirstSave: 0, texts: new Set<string>() };

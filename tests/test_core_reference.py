@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from scripts import star_table, timeline_table, words_table
+from scripts import star_table, threats_table, timeline_table, words_table
 from tests import core_reference
 
 
@@ -20,6 +20,9 @@ class CoreReferenceTest(unittest.TestCase):
 
     def test_the_words_are_what_python_writes(self):
         self.assertEqual(words_table.SMALL.read_text(encoding="utf-8"), words_table.text(words_table.FEW), "run scripts/words_table.py")
+
+    def test_the_threats_are_what_python_sees(self):
+        self.assertEqual(threats_table.SMALL.read_text(encoding="utf-8"), threats_table.text(threats_table.FEW), "run scripts/threats_table.py")
 
 
 if __name__ == "__main__":

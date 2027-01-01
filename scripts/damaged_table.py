@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:
 
 from src import legacy_of_stars_v3 as engine  # noqa: E402
 from src import textkeys  # noqa: E402
+from src.attack_warning import AttackWarning  # noqa: E402
 from src.swan_song_messages import SwanSongManager  # noqa: E402
 
 MISSING = "(missing)"
@@ -47,6 +48,10 @@ SONGS: Dict[str, Any] = {"next_tech_discount": 0.25, "swan_songs": [
     {"system_name": "Tau Ceti", "category": "archive", "extinct_years_ago": 12, "civ_age": 150000.5, "civ_type": "failed_transition",
      "discovered": False, "message": None},
     {"system_name": "Vega", "category": "plea", "extinct_years_ago": 900, "civ_age": 4200, "civ_type": None, "discovered": True, "message": "Help."}]}
+#: Of a save older than histories: the same people, who never change.
+OLD_STAR = {**STAR, "timeline": None, "observations": [], "messages_sent": [], "pending_responses": [], "received_messages": []}
+THREAT = {"source": "Tau Ceti", "arrival_gen": 9, "detected_gen": 4, "attack_type": "fusion_strike", "source_stage_name": "INTERPLANETARY",
+          "launch_year": 2030, "defensive_actions_taken": ["Evacuation"], "defense_multiplier": 0.7}
 #: Generations in which each change of the star is still on its way, and in which it has come.
 GENERATIONS = (1, 3, 4, 5, 6, 9, 10, 40)
 
@@ -88,7 +93,22 @@ def songs(_: engine.ContactProgram, data: Any) -> Dict[str, Any]:
     return {"written": manager.to_dict()}
 
 
-WHOLE: Dict[str, Tuple[Any, Callable[[engine.ContactProgram, Any], Dict[str, Any]]]] = {"star": (STAR, star), "songs": (SONGS, songs)}
+def threat(program: engine.ContactProgram, data: Any) -> Dict[str, Any]:
+    source = engine.StarSystem.from_dict(STAR)
+    program.star_systems = {source.name: source}
+    warning = AttackWarning.from_dict(data, program.star_systems)
+    program.pending_attack_warnings = [warning] if warning else []
+    written, seen = [json.loads(json.dumps(one.to_dict())) for one in program.pending_attack_warnings], []
+    for program.generation in GENERATIONS:
+        seen.append(program.view_state()["threats"])
+    if warning and warning.source_stage_name is not None:
+        engine.CivilizationStage[warning.source_stage_name]   # what the landing would ask for
+    program.pending_attack_warnings = []
+    return {"written": written, "seen": seen}
+
+
+WHOLE: Dict[str, Tuple[Any, Callable[[engine.ContactProgram, Any], Dict[str, Any]]]] = {
+    "star": (STAR, star), "old star": (OLD_STAR, star), "songs": (SONGS, songs), "threat": (THREAT, threat)}
 
 
 def rows() -> Iterator[Dict[str, Any]]:
