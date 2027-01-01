@@ -206,5 +206,34 @@ class SwanSongActionTest(unittest.TestCase):
         self.assertEqual(p.view_state()["swan_song_targets"], [system.name])
 
 
+class ExistenceYearsTest(unittest.TestCase):
+    """The number behind "we lasted 4200 years", for the languages that word it themselves."""
+
+    def test_the_number_says_what_the_phrase_says_and_no_more(self):
+        for age, phrase, years in ((4200.7, "4200 years", 4200), (9999.9, "9999 years", 9999),
+                                   (10000, "10 thousand years", 10000),
+                                   (123456.0, "123 thousand years", 123000)):
+            song = SwanSong("Tau Ceti", SwanSongCategory.ARCHIVE, 900, age)
+            self.assertEqual(song.existence_duration, phrase)
+            self.assertEqual(song.existence_years, years)
+            context = song._context()
+            self.assertEqual(context["existence_years"], years)
+            self.assertEqual(context["existence_duration"], phrase)
+            self.assertIsInstance(context["existence_years"], int)
+
+    def test_the_words_of_a_song_do_not_change_with_it(self):
+        import random
+        from src.content import ContentBank
+        bank = ContentBank(ROOT / "data" / "templates")
+        for category in SwanSongCategory:
+            song = SwanSong("Tau Ceti", category, 900, 4200.0, "failed_transition")
+            without = {key: value for key, value in song._context().items() if key != "existence_years"}
+            random.seed(11)
+            expected = bank.swan_song(song.category, song.civ_type, without)
+            random.seed(11)
+            self.assertEqual(bank.swan_song(song.category, song.civ_type, song._context()), expected)
+            self.assertNotIn("existence_years", expected)
+
+
 if __name__ == "__main__":
     unittest.main()

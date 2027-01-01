@@ -1,175 +1,152 @@
 /**
- * W5 acceptance: the W4 animations (fleets, reply spheres, Genesis arks/colonies) that a plain
- * seed-1 game rarely reaches within the length of a test, plus the end-of-run screen.
- * `scripts/make_web_fixtures.py` builds four saves already in those situations; this test
- * loads each one through the real Load
- * screen ("Import JSON file"), same path a player would use, and checks the star map picked the
- * effect up - via `window.__losMap`, the debug hook `?debug=1` publishes (Playwright runs
- * against `vite preview`, a production build, so the flag has to be in the URL).
+ * The situations a seed-1 game rarely reaches within the length of a test: a fleet on its
+ * way, a reply in flight, a landed ark, and a finished run. `scripts/make_web_fixtures.py`
+ * builds a save in each; every test loads one through the start screen's own import, the
+ * path a player would use, and checks that the map picked it up - through `window.__losMap`,
+ * the scene's debug hook.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { atRest, byId, handOver, importSave, open, selectStar, state } from "../scripts/e2e/driver";
+import { expect, test } from "../scripts/e2e/fixtures";
 
 const FIXTURES_DIR = join(import.meta.dirname, "fixtures");
 
-/** Start screen (with the debug hook armed) -> import one fixture save -> the main screen. */
-async function loadFixture(page: Page, name: string): Promise<void> {
-  await page.goto("/?debug=1");
-  const app = page.locator("#app");
-  await expect(app).toHaveAttribute("data-ready", "true", { timeout: 120_000 });
-  await expect(app).toHaveAttribute("data-phase", "start");
-
-  // The input is hidden behind the "Import JSON file" button, but Playwright can still set
-  // files on it directly - the same change event `StartScreen.importFile` listens for.
-  await page.locator('input[type="file"]').setInputFiles(join(FIXTURES_DIR, name));
-  await expect(app).toHaveAttribute("data-phase", "main", { timeout: 30_000 });
-  await page.waitForFunction(() => window.__losMap !== undefined, undefined, { timeout: 30_000 });
-}
-
-/** Clicks Advance, answering whatever dialog/modal the generation's events raise. */
-async function advanceOneGeneration(page: Page): Promise<void> {
-  const header = page.locator(".header-gen");
-  const before = await header.innerText();
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const doctrine = page.locator(".doctrine-modal .picker-row").first();
-    if (await doctrine.isVisible().catch(() => false)) {
-      await doctrine.click();
-      await page.waitForTimeout(200);
-      continue;
-    }
-    const modalContinue = page.locator(".event-modal .primary");
-    if (await modalContinue.isVisible().catch(() => false)) {
-      await modalContinue.click();
-      await page.waitForTimeout(200);
-      continue;
-    }
-    const respondNow = page.getByRole("button", { name: "Respond now" });
-    if (await respondNow.isVisible().catch(() => false)) {
-      await respondNow.click();
-      await page.waitForTimeout(200);
-      continue;
-    }
-    const eventDialogRow = page.locator(".dialog-modal .picker-row").first();
-    if (await eventDialogRow.isVisible().catch(() => false)) {
-      await eventDialogRow.click();
-      await page.waitForTimeout(200);
-      continue;
-    }
-    // Since W5 the Advance button opens the end-of-generation confirmation first.
-    const advanceConfirm = page.locator(".dialog-modal").getByRole("button", { name: "Advance", exact: true });
-    if (await advanceConfirm.isVisible().catch(() => false)) {
-      await advanceConfirm.click();
-      await page.waitForTimeout(300);
-      continue;
-    }
-    if ((await header.innerText()) !== before) return;
-    // Scoped to the actions panel: the generation panel (W6) has its own same-named button.
-    await page.locator(".actions-panel").getByRole("button", { name: "Advance to Next Generation" }).click();
-    await page.waitForTimeout(300);
-  }
-  throw new Error("generation did not advance after answering the dialogs the engine raised");
+function fixtureGeneration(name: string): number {
+  return (JSON.parse(readFileSync(join(FIXTURES_DIR, name), "utf-8")) as { generation: number }).generation;
 }
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test("threat.json: a hostile fleet is on the map", async ({ page }) => {
-  const consoleErrors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
-  page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
+test("threat.json: a hostile fleet is on the map", async ({ page, lang }, testInfo) => {
+  await open(page, "", lang);
+  await importSave(page, join(FIXTURES_DIR, "threat.json"));
+  await atRest(page);
 
-  const fixture = JSON.parse(readFileSync(join(FIXTURES_DIR, "threat.json"), "utf-8")) as { generation: number };
-  await loadFixture(page, "threat.json");
-  await expect(page.locator(".threats-panel")).toBeVisible();
+  const view = await state(page);
+  expect(view.generation).toBe(fixtureGeneration("threat.json"));
+  expect(view.threats.length, "the fixture lists no threat").toBeGreaterThan(0);
 
   const fleets = await page.evaluate(() => window.__losMap?.fleets() ?? []);
   expect(fleets.length, "no fleet marker in the scene").toBeGreaterThan(0);
   expect(fleets[0]!.eta).toBeGreaterThanOrEqual(3);
   expect(fleets[0]!.progress).toBeGreaterThanOrEqual(0);
   expect(fleets[0]!.progress).toBeLessThan(1);
+  // The fleet is drawn twice, and each drawing has its caption: where its launch was seen
+  // (at its star, in the light that left then) and where it must be now (inferred).
+  const source = view.threats[0]!.source;
+  const seen = page.locator(`[data-testid="fleet-seen"][data-source=${JSON.stringify(source)}]`);
+  const inferred = page.locator(`[data-testid="fleet-inferred"][data-source=${JSON.stringify(source)}]`);
+  await expect(seen).toHaveCount(1);
+  await expect(inferred).toHaveCount(1);
+  await expect(seen, "the launch seen at the star has no caption on screen").toBeVisible();
+  await expect(inferred, "the fleet's inferred position has no caption on screen").toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("threat.png"), fullPage: true });
 
-  await page.screenshot({ path: "test-results/showcase-threat.png", fullPage: true });
+  // Selecting the star the fleet left - the first thing a player does on seeing a launch -
+  // opens its dossier and takes neither caption away.
+  await selectStar(page, source);
+  await atRest(page);
+  await page.screenshot({ path: testInfo.outputPath("threat-source-selected.png"), fullPage: true });
+  await expect(seen, `with ${source} selected the launch has no caption`).toBeVisible();
+  await expect(inferred, `with ${source} selected the fleet's inferred position has no caption`).toBeVisible();
 
-  await advanceOneGeneration(page);
-  await expect(page.locator(".header-gen")).toContainText(`Generation ${fixture.generation + 1}`);
-  // Mid-glide: scene time is still animating towards the new generation.
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: "test-results/showcase-threat-generation.png", fullPage: true });
-
-  expect(consoleErrors, `console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
+  const handed = await handOver(page);
+  expect(handed.to).toBe(view.generation + 1);
+  await atRest(page);
+  await page.screenshot({ path: testInfo.outputPath("threat-next-generation.png"), fullPage: true });
 });
 
-test("reply.json: a reply sphere is in flight", async ({ page }) => {
-  const consoleErrors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
-  page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
+test("look.json: launch light, and the fleet keeps both captions when its star is selected", async ({
+  page,
+  lang,
+}, testInfo) => {
+  // The reference moment of the look (DEMO_PLAN 8.3): generation 11 of the demo's own line
+  // of play, a letter in flight to a star beyond 25 light-years, and one fleet whose launch
+  // light arrived within the last generation.
+  await open(page, "", lang);
+  await importSave(page, join(FIXTURES_DIR, "look.json"));
+  await atRest(page);
+  const view = await state(page);
+  expect(view.threats.length, "the fixture lists no threat").toBeGreaterThan(0);
+  const threat = view.threats[0]!;
+  expect(threat.launch_seen_year, "the launch light did not arrive within the last generation").toBeGreaterThan(view.year - 25);
+  expect(threat.launch_seen_year).toBeLessThanOrEqual(view.year);
 
-  const fixture = JSON.parse(readFileSync(join(FIXTURES_DIR, "reply.json"), "utf-8")) as { generation: number };
-  await loadFixture(page, "reply.json");
+  const seen = page.locator(`[data-testid="fleet-seen"][data-source=${JSON.stringify(threat.source)}]`);
+  const inferred = page.locator(`[data-testid="fleet-inferred"][data-source=${JSON.stringify(threat.source)}]`);
+  await expect(seen).toBeVisible();
+  await expect(inferred).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("look.png"), fullPage: true });
+
+  await selectStar(page, threat.source);
+  await atRest(page);
+  await page.screenshot({ path: testInfo.outputPath("look-source-selected.png"), fullPage: true });
+  await expect(seen, `with ${threat.source} selected the launch has no caption`).toBeVisible();
+  await expect(inferred, `with ${threat.source} selected the fleet's inferred position has no caption`).toBeVisible();
+});
+
+test("reply.json: a reply sphere is in flight", async ({ page, lang }, testInfo) => {
+  await open(page, "", lang);
+  await importSave(page, join(FIXTURES_DIR, "reply.json"));
+  await atRest(page);
+  const view = await state(page);
+  expect(view.generation).toBe(fixtureGeneration("reply.json"));
 
   const spheres = await page.evaluate(() => window.__losMap?.spheres() ?? []);
-  const replies = spheres.filter((s) => s.kind === "reply");
-  expect(replies.length, "no reply sphere in the scene").toBeGreaterThan(0);
+  expect(spheres.filter((s) => s.kind === "reply").length, "no reply sphere in the scene").toBeGreaterThan(0);
+  await page.screenshot({ path: testInfo.outputPath("reply.png"), fullPage: true });
 
-  await page.screenshot({ path: "test-results/showcase-reply.png", fullPage: true });
-
-  await advanceOneGeneration(page);
-  await expect(page.locator(".header-gen")).toContainText(`Generation ${fixture.generation + 1}`);
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: "test-results/showcase-reply-generation.png", fullPage: true });
-
-  expect(consoleErrors, `console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
+  const handed = await handOver(page);
+  expect(handed.to).toBe(view.generation + 1);
+  await atRest(page);
+  await page.screenshot({ path: testInfo.outputPath("reply-next-generation.png"), fullPage: true });
 });
 
-test("gameover.json: a finished run opens the final report by itself", async ({ page }) => {
-  const consoleErrors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
-  page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
+test("gameover.json: a finished run opens its report and offers no way forward", async ({ page, lang }, testInfo) => {
+  await open(page, "", lang);
+  await importSave(page, join(FIXTURES_DIR, "gameover.json"));
+  await atRest(page);
 
-  await loadFixture(page, "gameover.json");
-
-  // Nothing is clicked: `game_over` in the loaded state opens the report on its own.
-  const report = page.locator(".summary-modal");
+  const view = await state(page);
+  expect(view.game_over).toBe(true);
+  // Nothing is pressed: a finished game opens the final report on its own.
+  const report = byId(page, "summary");
   await expect(report).toBeVisible();
-  await expect(report.locator("h2")).toHaveText("Final report");
-
-  await page.screenshot({ path: "test-results/showcase-gameover.png", fullPage: true });
-
-  // Closing it leaves the banner that reopens it - and no action list to press.
-  await report.getByRole("button", { name: "Close" }).click();
+  await expect(report).not.toBeEmpty();
+  await page.screenshot({ path: testInfo.outputPath("gameover-report.png"), fullPage: true });
+  await page.keyboard.press("Escape");
   await expect(report).toBeHidden();
-  await expect(page.locator(".actions-gameover-title")).toHaveText("Game over");
-  await expect(page.locator(".actions-panel").getByRole("button", { name: "Advance to Next Generation" })).toHaveCount(
-    0,
-  );
+  // The engine refuses every action now, so the interface offers no hand-over to press.
+  await expect(byId(page, "action-advance_generation")).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath("gameover.png"), fullPage: true });
 
-  // The numbered hotkeys are dead here; the report button is the way back in.
+  // The hotkeys are dead here: nothing they press asks a question or changes the game.
+  await page.keyboard.press("Enter");
   await page.keyboard.press("5");
-  await expect(report).toBeHidden();
-  await page.getByRole("button", { name: "Final report" }).click();
-  await expect(report).toBeVisible();
-
-  expect(consoleErrors, `console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
+  await page.keyboard.press("1");
+  await atRest(page);
+  await expect(byId(page, "dialog")).toHaveCount(0);
+  const after = await state(page);
+  expect(after.generation).toBe(view.generation);
+  expect(after.generation_log).toEqual(view.generation_log);
+  await expect(page.locator("#app")).toHaveAttribute("data-phase", "main");
 });
 
-test("genesis.json: a landed ark's colony glow is on the map", async ({ page }) => {
-  const consoleErrors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
-  page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
-
-  const fixture = JSON.parse(readFileSync(join(FIXTURES_DIR, "genesis.json"), "utf-8")) as { generation: number };
-  await loadFixture(page, "genesis.json");
+test("genesis.json: a landed ark's colony is on the map", async ({ page, lang }, testInfo) => {
+  await open(page, "", lang);
+  await importSave(page, join(FIXTURES_DIR, "genesis.json"));
+  await atRest(page);
+  const view = await state(page);
+  expect(view.generation).toBe(fixtureGeneration("genesis.json"));
 
   const arks = await page.evaluate(() => window.__losMap?.arks() ?? []);
   expect(arks.length, "no ark in the scene").toBeGreaterThan(0);
   expect(arks.some((a) => a.landed), "no landed colony (stage >= 1) among the arks").toBe(true);
+  await page.screenshot({ path: testInfo.outputPath("genesis.png"), fullPage: true });
 
-  await page.screenshot({ path: "test-results/showcase-genesis.png", fullPage: true });
-
-  await advanceOneGeneration(page);
-  await expect(page.locator(".header-gen")).toContainText(`Generation ${fixture.generation + 1}`);
-  await page.waitForTimeout(400);
-  await page.screenshot({ path: "test-results/showcase-genesis-generation.png", fullPage: true });
-
-  expect(consoleErrors, `console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
+  const handed = await handOver(page);
+  expect(handed.to).toBe(view.generation + 1);
+  await atRest(page);
+  await page.screenshot({ path: testInfo.outputPath("genesis-next-generation.png"), fullPage: true });
 });

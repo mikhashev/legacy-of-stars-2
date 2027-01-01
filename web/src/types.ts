@@ -7,6 +7,45 @@
  * parsed - no Pyodide proxies, no engine objects.
  */
 
+/* -------------------------------------------------------------- text references */
+
+/**
+ * One value a text reference carries (DEMO_PLAN 5.7, docs/reference/web_contract.md 8). A
+ * string is shown as written, a number in the language's format; a nested reference is
+ * rendered first and a list item by item. What a value *means* (a star, a year, a technology
+ * id) is said by the placeholder in the catalogue string, never by the engine.
+ */
+export type TextParam = string | number | boolean | null | TextRef | TextParam[];
+
+export type TextParams = { [name: string]: TextParam };
+
+/** A player-facing text as a catalogue key plus parameters: `t(ref.key, ref.params)`. */
+export interface TextRef {
+  key: string;
+  params?: TextParams;
+}
+
+/**
+ * A bank text (a reply, a WOW text, the director's draft) by its opaque id. A `template_id`
+ * is itself a catalogue key, so it renders with `t(template_id, params)`; it names nothing
+ * hidden (no strategy, category or civilization type).
+ */
+export interface TemplateRef {
+  template_id: string;
+  params?: TextParams;
+}
+
+/**
+ * The rule of 5.7 for every English field the engine composes: beside `<field>` it sends
+ * `<field>_key` and `<field>_params`. The fields the plan names are declared where they
+ * belong; this pattern lets a field the plan missed get its reference the same way without
+ * this file changing again.
+ */
+export interface Keyed {
+  [key: `${string}_key`]: string | undefined;
+  [params: `${string}_params`]: TextParams | undefined;
+}
+
 /* -------------------------------------------------------------- actions */
 
 export type ActionId =
@@ -26,7 +65,8 @@ export type ActionId =
   | "compose_director_message"
   | "summary"
   | "help"
-  | "undo";
+  | "undo"
+  | "demo_replay";
 
 /** Parameter names the UI must collect for an action (`ViewState.actions[].needs`). */
 export type ParamName = "system" | "text" | "tech" | "threat" | "defense" | "choice";
@@ -59,13 +99,21 @@ export interface ActionParams {
   help: Record<string, never>;
   /** Steps one action back (docs/reference/web_contract.md 7); never takes parameters. */
   undo: Record<string, never>;
+  /**
+   * Debug only (DEMO_PLAN 5.3): replay the demo scenario's recorded reference line of play
+   * up to the start of `generation`. Refused outside the scenario.
+   */
+  demo_replay: { generation: IntParam };
 }
 
 /** The action bar: what the engine offers now. The six ungated actions are never listed. */
-export interface ActionSpec {
+export interface ActionSpec extends Keyed {
   id: ActionId;
+  /** English; render the label from `id`. */
   label: string;
   cost: string;
+  cost_key?: string;
+  cost_params?: TextParams;
   needs: ParamName[];
 }
 
@@ -109,37 +157,63 @@ export type SkyChangeKind = "stage_up" | "silence" | "extinction" | "activity";
 
 interface GameEventBase<K extends GameEventKind, D> {
   kind: K;
-  /** Ready to display; the engine writes it, sometimes multi-line with emoji. */
+  /**
+   * The engine's English sentence, sometimes multi-line with emoji. Render from `kind` and
+   * `data` (or from `text_key`) instead; this stays for the allow-listed kinds only (5.7).
+   */
   text: string;
+  /** Beside every text the engine composed from a key (web_contract.md 8). */
+  text_key?: string;
+  text_params?: TextParams;
   data: D;
   /** The generation the event was emitted in. */
   generation: number;
 }
 
+/** Why a fleet left: our message, a trap behind a friendly reply, our leakage, an ark's world. */
+export type LaunchCause = "message" | "trap" | "leakage" | "genesis" | "none";
+
 export type GameEvent =
   | GameEventBase<"generation_start", { year: number }>
   | GameEventBase<"crisis", Record<string, never>>
   | GameEventBase<"bonus", Record<string, never>>
-  | GameEventBase<"response_received", { system: string; text: string; first: boolean }>
+  | GameEventBase<
+      "response_received",
+      { system: string; text: string; first: boolean; knowledge_gain?: number; template_id?: string; params?: TextParams }
+    >
   | GameEventBase<"system_discovered", { system: string; distance: number }>
   | GameEventBase<
       "attack_warning",
-      { system: string; arrival_gen: number; eta: number; attack_type: AttackType }
+      { system: string; arrival_gen: number; eta: number; attack_type: AttackType; cause?: LaunchCause }
     >
   | GameEventBase<
       "attack_resolved",
-      { system: string; support_loss: number; funding_loss: number; severity: string }
+      {
+        system: string;
+        support_loss: number;
+        funding_loss: number;
+        severity: string;
+        attack_type?: AttackType;
+        actions_taken_ids?: string[];
+        damage_reduction_pct?: number;
+        /** What kept a devastating strike from ending the game. */
+        saved_by?: "none" | "defenses" | "colonies" | "evacuation";
+      }
     >
   | GameEventBase<"info_attack", { system: string; attack_type: InfoAttackType }>
   | GameEventBase<"philosophical_event", { event_id: string }>
   /** The mission analyst's unasked briefing after 2, 4, 6 ... generations with no player action. */
   | GameEventBase<"briefing", { idle_generations: number }>
-  | GameEventBase<"fermi_evidence", { kind: string; amount: number; total: number; reason: string }>
-  | GameEventBase<"achievement", { name: string }>
+  | GameEventBase<
+      "fermi_evidence",
+      { kind: string; amount: number; total: number; reason: string; reason_key?: string; reason_params?: TextParams }
+    >
+  /** `id` is the achievement's stable id; `name` is its English name. */
+  | GameEventBase<"achievement", { name: string; id?: string }>
   | GameEventBase<"genesis", { system: string; stage?: string; outcome?: "ally" | "hostile" }>
-  | GameEventBase<"victory", { contacts?: string[]; explanation?: string }>
+  | GameEventBase<"victory", { contacts?: string[]; explanation?: string; explanation_key?: string; explanation_params?: TextParams }>
   | GameEventBase<"wow", Record<string, never>>
-  | GameEventBase<"game_over", { reason: string }>
+  | GameEventBase<"game_over", { reason: string; reason_key?: string; reason_params?: TextParams }>
   /**
    * New light from a studied system (knowledge >= 20) shows it changed: a stage advance, a
    * fall into silence (an automated beacon still carries), an extinction (nothing followed),
@@ -147,7 +221,7 @@ export type GameEvent =
    * before replies are delivered; never a modal, always a journal line plus a brief flash on
    * the star (docs/reference/web_contract.md 5).
    */
-  | GameEventBase<"sky_change", { system: string; observed_year: number; change: SkyChangeKind }>;
+  | GameEventBase<"sky_change", { system: string; observed_year: number; change: SkyChangeKind; observed_stage?: string }>;
 
 /** The plan renders these as a modal; every other kind is a journal line. */
 export const MODAL_EVENT_KINDS: readonly GameEventKind[] = [
@@ -163,12 +237,15 @@ export const MODAL_EVENT_KINDS: readonly GameEventKind[] = [
 /* -------------------------------------------------------------- view state */
 
 export interface Director {
+  /** A person's name: shown as written in every language (`data-verbatim`). */
   name: string;
   traits: string[];
+  /** Trait ids, aligned with `traits`. */
+  trait_ids?: string[];
   skills: { diplomacy: number; science: number; administration: number };
 }
 
-export interface ProgramStatus {
+export interface ProgramStatus extends Keyed {
   action_points: number;
   max_action_points: number;
   /** 0-100; below 20 ends the game. */
@@ -190,6 +267,8 @@ export interface ProgramStatus {
   /** 0-1; tier 5 research needs 0.40. */
   integration_level: number;
   integration_status: string;
+  integration_status_key?: string;
+  integration_status_params?: TextParams;
 }
 
 /** What the player may know about a message we sent. See web_contract.md §6. */
@@ -208,6 +287,12 @@ export interface SentMessage {
    */
   explanation_year?: number | null;
   fate?: MessageFate;
+  /**
+   * The year of the generation in which a fleet launched on reading this message would land
+   * (DEMO_PLAN 5.3): never earlier than send year + 11 x distance. Arithmetic of the send
+   * generation and the distance only, so it is present whatever the fate.
+   */
+  all_clear_year?: number;
 }
 
 /**
@@ -215,7 +300,7 @@ export interface SentMessage {
  * light arriving in `year` showed, and when it left. Written by Focus Research and by every
  * generation whose new light changed something for a system at 20%+ knowledge.
  */
-export interface Observation {
+export interface Observation extends Keyed {
   /** The in-game year we looked (when this entry was recorded) - the Earth-frame year to show
    * for "last change seen", never `observed_year`, which is the far side's own year. */
   year: number;
@@ -223,13 +308,15 @@ export interface Observation {
   observed_year: number;
   /** One line, e.g. "digital era, cautious" or "Silent for 0 years." */
   summary: string;
+  summary_key?: string;
+  summary_params?: TextParams;
   /** True only when this entry came from an actual sky change; false (or absent, on an older
    * save) for a routine research check that found nothing new. "Last change seen" must only
    * ever read a `changed: true` entry. */
   changed?: boolean;
 }
 
-export interface StarSystem {
+export interface StarSystem extends Keyed {
   /** 1-based position: the console's menu number. */
   index: number;
   /** The id used in action parameters. */
@@ -241,6 +328,8 @@ export interface StarSystem {
   /** 0-100; 0 hides the description, 20 reveals a civilization, 30 enables swan songs. */
   knowledge: number;
   description: string;
+  description_key?: string;
+  description_params?: TextParams;
   round_trip_generations: number;
   /**
    * The year the light we are looking at left this system (`year - round(distance)`).
@@ -253,6 +342,8 @@ export interface StarSystem {
   observations: Observation[];
   messages_sent: SentMessage[];
   responses: string[];
+  /** The bank reference of each reply, aligned with `responses`. */
+  response_refs?: TemplateRef[];
   /** The next generation an answer *could* arrive: from our messages, not from a known reply. */
   next_reply_window_gen: number | null;
   contacted: boolean;
@@ -289,9 +380,20 @@ export interface Threat {
   enemy_stage: string;
   defense_pct: number;
   actions_taken: string[];
+  /** Defence ids (`emergency`, `evacuate`, `diplomacy`), aligned with `actions_taken`. */
+  actions_taken_ids?: string[];
+  /** The year the fleet left its star, recorded when the engine scheduled the launch. */
+  launch_year?: number;
+  /** `launch_year` plus the light-time, rounded up; never later than the current year. */
+  launch_seen_year?: number;
+  /**
+   * Where the fleet must be now, in light-years from Earth, one decimal: `source_distance`
+   * minus speed x years since `launch_year`, never below 0. Inferred, not seen.
+   */
+  inferred_distance_ly?: number;
 }
 
-export interface Technology {
+export interface Technology extends Keyed {
   id: string;
   name: string;
   tier: number;
@@ -299,8 +401,12 @@ export interface Technology {
   description: string;
   /** e.g. "Unlocks Gen 4+ (Year 2052). Launched 2015." */
   year_context: string;
+  year_context_key?: string;
+  year_context_params?: TextParams;
   /** null when researchable now, otherwise the reason it is locked. */
   locked: string | null;
+  locked_key?: string;
+  locked_params?: TextParams;
 }
 
 export interface Technologies {
@@ -331,7 +437,7 @@ export interface GenesisWorld {
   outcome: string | null;
 }
 
-export interface GenesisInfo {
+export interface GenesisInfo extends Keyed {
   unlocked: boolean;
   /** Multi-line status text. */
   summary: string;
@@ -341,13 +447,13 @@ export interface GenesisInfo {
   targets: string[];
 }
 
-export interface PendingEventChoice {
+export interface PendingEventChoice extends Keyed {
   name: string;
   description: string;
 }
 
 /** The philosophical crisis that blocks `advance_generation` until it is answered. */
-export interface PendingEvent {
+export interface PendingEvent extends Keyed {
   id: string;
   name: string;
   description: string;
@@ -361,20 +467,44 @@ export interface WowState {
 }
 
 /** One thing the player did this generation (`ViewState.generation_log`). */
-export interface GenerationLogEntry {
+export interface GenerationLogEntry extends Keyed {
   /** The action id it came from, e.g. "send_message". */
   action: string;
   /** The sentence to show, e.g. "Sent message to Proxima Centauri". */
   summary: string;
+  summary_key?: string;
+  summary_params?: TextParams;
   /** A short cost string, e.g. "1 AP"; may be empty. */
   cost: string;
+}
+
+/** What `demo.still_in_flight[]` may hold (DEMO_PLAN 5.3). */
+export type StillInFlightKind = "message" | "reply_window" | "all_clear" | "fleet" | "ark" | "wow_reply";
+
+export interface StillInFlightItem {
+  kind: StillInFlightKind;
+  /** A name from `systems[]`. */
+  system: string;
+  year: number;
+}
+
+/** The demo scenario's block of `ViewState`; `null` outside the scenario. */
+export interface DemoInfo {
+  /** `"first_300_years"`. */
+  scenario: string;
+  /** 12. */
+  last_generation: number;
+  /** True once generation 13 is reached; then only `summary` and `help` are offered. */
+  ended: boolean;
+  /** Derived from the rest of `ViewState` and nothing else; the end card reads it. */
+  still_in_flight: StillInFlightItem[];
 }
 
 /** messages_sent, responses_received, attacks_scheduled, ... (all ints). */
 export type GameStats = Record<string, number>;
 
 /** Produced by `ContactProgram.view_state()`; nothing hidden ever appears here. */
-export interface ViewState {
+export interface ViewState extends Keyed {
   /** 1-based; one generation = 25 years. */
   generation: number;
   /** `start_year + (generation - 1) * 25`. */
@@ -384,11 +514,15 @@ export interface ViewState {
   director: Director;
   status: ProgramStatus;
   active_doctrines: string[];
+  /** Doctrine ids, aligned with `active_doctrines`. */
+  active_doctrine_ids?: string[];
   /**
    * Every permanent modifier in force, as short display lines the engine wrote
    * (`ContactProgram.active_effects()`). Display only - never parse these.
    */
   active_effects: string[];
+  /** The reference of each line of `active_effects`, in the same order. */
+  effect_keys?: TextRef[];
   /** Known star systems, in discovery order. */
   systems: StarSystem[];
   catalog: CatalogInfo;
@@ -411,6 +545,8 @@ export interface ViewState {
   pending_event: PendingEvent | null;
   wow: WowState;
   achievements: string[];
+  /** Achievement ids, aligned with `achievements`. */
+  achievement_ids?: string[];
   stats: GameStats;
   /**
    * What the player has done in the current generation, oldest first. The engine writes it
@@ -421,6 +557,13 @@ export interface ViewState {
   game_over: boolean;
   /** Empty while playing. */
   game_over_reason: string;
+  game_over_reason_key?: string;
+  game_over_reason_params?: TextParams;
+  /**
+   * The demo scenario, or `null` in an ordinary game. Optional only so a save or a fixture
+   * written before the field existed still type-checks.
+   */
+  demo?: DemoInfo | null;
 }
 
 /* -------------------------------------------------------------- perform */
@@ -453,9 +596,12 @@ export interface PerformData {
     arrival_gen: number;
     response_gen: number;
     replied: true;
+    /** The bank reference of the standard reply; absent for the player's own words. */
+    template_id?: string;
+    params?: TextParams;
   };
   wow_silent: { replied: false; attack_damage_reduction: number };
-  compose_director_message: { draft: string };
+  compose_director_message: { draft: string; template_id?: string; params?: TextParams };
   summary: { score: number; score_breakdown: Record<string, number> };
   help: { ai: string };
 }
@@ -466,10 +612,12 @@ export interface UndoInfo {
   depth: number;
 }
 
-export interface PerformResult {
+export interface PerformResult extends Keyed {
   /** True when the engine applied the action; a refusal is false with the engine's message. */
   ok: boolean;
   message: string;
+  message_key?: string;
+  message_params?: TextParams;
   /** Emitted by this action only, in order. */
   events: GameEvent[];
   /** null only when no game is in progress. */

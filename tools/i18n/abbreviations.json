@@ -1,0 +1,81 @@
+{
+  "abbreviations": {
+    "en": {
+      "ly": "light_year",
+      "c": "speed_of_light",
+      "AP": "action_points",
+      "RP": "research_points",
+      "AU": "astronomical_unit",
+      "MHz": "hertz",
+      "GHz": "hertz",
+      "SETI": "seti",
+      "BC": "bc"
+    },
+    "ru": {
+      "св. г.": "light_year",
+      "св. года": "light_year",
+      "св. лет": "light_year",
+      "c": "speed_of_light",
+      "ОД": "action_points",
+      "ОИ": "research_points",
+      "а. е.": "astronomical_unit",
+      "МГц": "hertz",
+      "ГГц": "hertz",
+      "SETI": "seti",
+      "до н. э.": "bc",
+      "св. год": "light_year",
+      "св. годе": "light_year",
+      "св. годах": "light_year"
+    }
+  },
+  "words": {
+    "en": [
+      "WOW",
+      "AD",
+      "DX",
+      "EZ",
+      "TZ",
+      "YZ",
+      "AUTOMATED",
+      "RELAY",
+      "THEY",
+      "ARE",
+      "LISTENING",
+      "FINAL",
+      "SIGNAL",
+      "FRAGMENT",
+      "LOST"
+    ],
+    "ru": [
+      "WOW",
+      "AD",
+      "DX",
+      "EZ",
+      "TZ",
+      "YZ",
+      "АВТОМАТИЧЕСКИЙ",
+      "РЕТРАНСЛЯТОР",
+      "ОНИ",
+      "СЛУШАЮТ",
+      "ПОСЛЕДНИЙ",
+      "ОБРЫВОК",
+      "СИГНАЛА",
+      "СИГНАЛ",
+      "ПОТЕРЯН"
+    ]
+  },
+  "scene_captions": {
+    "scene.*": [
+      "light_year",
+      "speed_of_light",
+      "astronomical_unit",
+      "light_time",
+      "inferred",
+      "launch_light",
+      "all_clear"
+    ],
+    "format.year_bc": [
+      "bc"
+    ]
+  }
+}

@@ -143,7 +143,7 @@ def build_summary(program) -> str:
     elif wow.wow_replied:
         decision = "replied in 1977"
         if wow.outcome:
-            decision += f" - Generation 144 outcome: {wow.outcome}"
+            decision += f" - Generation {wow.wow_response_gen} outcome: {wow.outcome}"
         elif program.generation < wow.wow_response_gen:
             decision += f" - the answer would have arrived in Generation {wow.wow_response_gen}"
     else:

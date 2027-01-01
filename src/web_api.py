@@ -16,20 +16,20 @@ import random
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import save_manager
+from . import demo_scenario, save_manager, textkeys
 from .legacy_of_stars_v3 import ContactProgram
 from .summary import build_summary, compute_score, score_breakdown
 from .ui_text import HELP_TEXT
+from .wow_signal_event import DEFAULT_REPLY_MESSAGE, WOW_ARRIVAL_GENERATION
 
 WOW_MESSAGE_LIMIT = 500                       # the console truncates a custom reply at 500 chars
-WOW_ARRIVAL_GENERATION = 72                   # 1,800 LY at light speed
 DEFENSES = ("emergency", "evacuate", "diplomacy")
 
 #: Actions that are always offered, whatever `available_actions()` currently lists:
 #: the 1977 opening, the doctrine follow-up and the two read-only queries.
 UNGATED_ACTIONS = frozenset({
     "wow_reply", "wow_silent", "compose_director_message", "choose_doctrine", "summary", "help",
-    "undo",
+    "undo", "demo_replay",
 })
 #: Actions that still work once the game is over (they only read state).
 POST_GAME_ACTIONS = frozenset({"summary", "help"})
@@ -38,7 +38,7 @@ POST_GAME_ACTIONS = frozenset({"summary", "help"})
 #: clears the stack instead), the three read-only queries change nothing, and `undo` is the
 #: thing doing the popping.
 NON_UNDOABLE_ACTIONS = frozenset({
-    "advance_generation", "help", "summary", "compose_director_message", "undo",
+    "advance_generation", "help", "summary", "compose_director_message", "undo", "demo_replay",
 })
 #: How many actions back a player may step. One generation is a handful of AP, so 20 is well
 #: past "everything I did this generation" and keeps the snapshots bounded.
@@ -98,8 +98,13 @@ def _optional_text(params: Dict[str, Any], key: str) -> str:
 
 
 def _serialize_event(event) -> Dict[str, Any]:
-    """GameEvent -> plain dict. Every `emit()` in src/ passes plain values as `data`."""
-    return {"kind": event.kind, "text": event.text, "data": dict(event.data), "generation": event.generation}
+    """GameEvent -> plain dict. Every `emit()` in src/ passes plain values as `data`.
+
+    `text_key` and `text_params` are beside `text` whenever the engine composed it from a key
+    (DEMO_PLAN 5.7); the kinds the demo cannot reach still send words alone.
+    """
+    return {"kind": event.kind, **textkeys.fields("text", event.text), "data": dict(event.data),
+            "generation": event.generation}
 
 
 def _doctrine_needs(tech) -> Dict[str, Any]:
@@ -121,6 +126,7 @@ class GameSession:
 
         session = GameSession()
         state = session.new_game(seed=7)                       # JSON view_state
+        state = session.new_game(scenario="first_300_years")   # the demo scenario's own seed
         result = session.perform("wow_silent")                 # JSON perform result
         save_text = session.save()                             # JSON save file
         session.load(save_text)
@@ -153,6 +159,7 @@ class GameSession:
             "summary": self._do_summary,
             "help": self._do_help,
             "undo": self._do_undo,
+            "demo_replay": self._do_demo_replay,
         }
         # One snapshot per undoable action, oldest first: `(program.to_dict(), RNG state)`.
         # In memory only - it is not part of a save (`save()` serializes the program alone),
@@ -160,9 +167,20 @@ class GameSession:
         self._undo_stack: List[Tuple[Dict[str, Any], tuple]] = []
 
     # ------------------------------------------------------------------ lifecycle
-    def new_game(self, seed: Optional[int] = None) -> str:
-        """Start a fresh program and return its `view_state` as JSON."""
-        self.program = ContactProgram(seed=seed, offline=self.offline, data_dir=self.data_dir)
+    def new_game(self, seed: Optional[int] = None, scenario: Optional[str] = None) -> str:
+        """Start a fresh program and return its `view_state` as JSON.
+
+        `scenario` names a curated scenario (`"first_300_years"`), which brings its own seed:
+        with a scenario and no `seed` that seed is used, and `view_state()["demo"]` is the
+        scenario's block (DEMO_PLAN 5.3). A `seed` given with a scenario plays the scenario's
+        rules on that seed instead, which is what the seed search and the tests do. An unknown
+        scenario raises `demo_scenario.ScenarioError`.
+        """
+        if scenario is None:
+            self.program = ContactProgram(seed=seed, offline=self.offline, data_dir=self.data_dir)
+        else:
+            self.program = demo_scenario.new_program(scenario, seed=seed, offline=self.offline,
+                                                     data_dir=self.data_dir)
         self.program.drain_events()
         self._undo_stack.clear()
         return self.state()
@@ -220,6 +238,12 @@ class GameSession:
         - the "a philosophical crisis must be answered first" refusal names the
           `respond_event` action instead of a numeric menu key.
         """
+        if self.program is None and action_id == "demo_replay":
+            # The one action that starts a game of its own: a frame of the demo is one call away
+            # whatever the session held before.
+            result = self._replay_without_a_game(params_json)
+            if result is not None:
+                return result
         if self.program is None:
             if action_id == "help":
                 # The only action that needs no game: the start screen shows the rules.
@@ -236,7 +260,8 @@ class GameSession:
         program = self.program
         payload: Dict[str, Any] = {
             "ok": result.ok,
-            "message": result.message if result.message is not None else (program.message or ""),
+            # `message_key` and `message_params` beside the words, when they have a reference.
+            **textkeys.fields("message", result.message if result.message is not None else (program.message or "")),
             "events": [_serialize_event(event) for event in program.drain_events()],
             "state": program.view_state(),
             "needs": result.needs,
@@ -259,13 +284,17 @@ class GameSession:
         except _ParamError as exc:
             return _Result(False, message=str(exc))
 
-        if program.game_over and action_id not in POST_GAME_ACTIONS:
-            reason = program.game_over_reason or "The program ended."
-            return _Result(False, message=f"the game is over: {reason}")
+        if program.game_over and action_id not in POST_GAME_ACTIONS | {"demo_replay"}:
+            reason = program.game_over_reason or textkeys.text("gameover.unspecified", "The program ended.")
+            return _Result(False, message=textkeys.text("message.game_over", f"the game is over: {reason}",
+                                                        reason=reason))
+        if program.demo_ended and action_id not in POST_GAME_ACTIONS | {"demo_replay"}:
+            return _Result(False, message=textkeys.text(
+                "message.demo_ended", "the demo has ended: the first three hundred years are played"))
 
         if action_id not in UNGATED_ACTIONS:
             if action_id not in {spec.id for spec in program.available_actions()}:
-                return _Result(False, message="action not available now")
+                return _Result(False, message=textkeys.text("message.not_available", "action not available now"))
 
         # The doctrine follow-up appends to the message the research action left behind,
         # exactly as the console does; every other action starts from a clean message.
@@ -317,7 +346,7 @@ class GameSession:
     def _do_undo(self, params: Dict[str, Any]) -> _Result:
         """Step one action back: rebuild the program from the snapshot and restore the RNG."""
         if not self._undo_stack:
-            return _Result(False, message="nothing to undo")
+            return _Result(False, message=textkeys.text("message.undo.nothing", "nothing to undo"))
         undone = self.program.generation_log[-1] if self.program.generation_log else None
         snapshot, rng_state = self._undo_stack.pop()
         program = ContactProgram.from_dict(snapshot, offline=self.offline, data_dir=self.data_dir)
@@ -325,8 +354,12 @@ class GameSession:
         self.program = program
         # After the rebuild, so that whatever `from_dict` drew from the RNG is undone too.
         random.setstate(rng_state)
-        summary = undone["summary"] if undone else "the last action"
-        return _Result(True, message=f"Undone: {summary}.")
+        if undone:
+            # The log row keeps its summary's reference beside the words.
+            summary = textkeys.restore(undone["summary"], {"key": undone.get("summary_key"),
+                                                           "params": undone.get("summary_params")})
+            return _Result(True, message=textkeys.text("message.undo.done", f"Undone: {summary}.", what=summary))
+        return _Result(True, message=textkeys.text("message.undo.done_unnamed", "Undone: the last action."))
 
     @staticmethod
     def _parse_params(params_json: Any) -> Dict[str, Any]:
@@ -375,7 +408,8 @@ class GameSession:
         if tech is None:
             raise _ParamError(f"unknown technology '{tech_id}'")
         if tech.researched:
-            return _Result(False, message=f"{tech.name} is already researched.")
+            return _Result(False, message=textkeys.text("message.research.already", f"{tech.name} is already researched.",
+                                                        tech=tech.id))
         needs_doctrine = program.research_tech(tech_id)
         if not tech.researched:
             return _Result(False)
@@ -389,9 +423,13 @@ class GameSession:
         if tech is None:
             raise _ParamError(f"unknown technology '{tech_id}'")
         if not tech.doctrine_choice:
-            return _Result(False, message=f"{tech.name} has no doctrine choice.")
+            return _Result(False, message=textkeys.text("message.doctrine.not_offered",
+                                                        f"{tech.name} has no doctrine choice.", tech=tech.id))
         if tech.chosen_doctrine:
-            return _Result(False, message=f"A doctrine is already in force for {tech.name}: {tech.chosen_doctrine}.")
+            return _Result(False, message=textkeys.text(
+                "message.doctrine.in_force",
+                f"A doctrine is already in force for {tech.name}: {tech.chosen_doctrine}.",
+                tech=tech.id, doctrine=program.doctrine_id(tech.chosen_doctrine) or tech.chosen_doctrine))
         options = tech.doctrine_choice["options"]
         choice = _need_int(params, "choice")
         if not 0 <= choice < len(options):
@@ -402,8 +440,10 @@ class GameSession:
     def _do_advance_generation(self, params: Dict[str, Any]) -> _Result:
         program = self.program
         if program.pending_philosophical_event is not None:
-            program.message = ("A philosophical crisis demands a decision before this generation can end "
-                               "(action 'respond_event').")
+            program.message = textkeys.text(
+                "message.advance.event_pending",
+                "A philosophical crisis demands a decision before this generation can end "
+                "(action 'respond_event').")
             return _Result(False)
         before = program.generation
         program.advance_generation()
@@ -414,14 +454,16 @@ class GameSession:
         self._undo_stack.clear()
         if not program.message:
             year = program.start_year + (program.generation - 1) * 25
-            program.message = f"Advanced to Generation {program.generation} (Year {year})."
+            program.message = textkeys.text("message.advance.done",
+                                            f"Advanced to Generation {program.generation} (Year {year}).",
+                                            generation=program.generation, year=year)
         return _Result(True)
 
     def _do_defend(self, params: Dict[str, Any]) -> _Result:
         program = self.program
         warnings = program.pending_attack_warnings
         if not warnings:
-            program.message = "No active threats."
+            program.message = textkeys.text("message.defend.no_threats", "No active threats.")
             return _Result(False)
         index = _need_int(params, "threat")
         if not 0 <= index < len(warnings):
@@ -456,7 +498,7 @@ class GameSession:
         name = _need_str(params, "system")
         system = program.star_systems.get(name)
         if system is None:
-            program.message = f"System {name} not found in database."
+            program.message = program._system_not_found(name)
             return _Result(False)
         success, message = program.genesis.seed_world(program, system)
         program.message = message
@@ -466,7 +508,7 @@ class GameSession:
         program = self.program
         event = program.pending_philosophical_event
         if event is None:
-            program.message = "No philosophical event is pending."
+            program.message = textkeys.text("message.no_event_pending", "No philosophical event is pending.")
             return _Result(False)
         choice = _need_int(params, "choice")
         if not 0 <= choice < len(event.choices):
@@ -477,51 +519,106 @@ class GameSession:
         program = self.program
         wow = program.wow_signal
         if wow.decided:
-            return _Result(False, message="Earth's 1977 decision has already been made.")
+            return _Result(False, message=self._wow_decided())
         text = _optional_text(params, "text")[:WOW_MESSAGE_LIMIT]
         wow.reply(text)
         sent = wow.wow_reply_message
         excerpt = sent[:100] + ("..." if len(sent) > 100 else "")
         arrival_year = program.start_year + (WOW_ARRIVAL_GENERATION - 1) * 25
         response_year = program.start_year + (wow.wow_response_gen - 1) * 25
-        message = (
+        # The standard reply is a written text with a `template_id`; anything else is the
+        # player's own words (or the director's draft they chose to send) and stays as written.
+        standard = textkeys.template_fields(DEFAULT_REPLY_MESSAGE) if sent == DEFAULT_REPLY_MESSAGE else {}
+        message = textkeys.text(
+            "message.wow.replied",
             "November 1977 - Reply Transmitted\n\n"
             f"Message: \"{excerpt}\"\n\n"
             "Target: Chi Sagittarii region (~1,800 LY)\n"
             f"ETA: Generation {WOW_ARRIVAL_GENERATION} (Year {arrival_year})\n"
             f"Response ETA: Generation {wow.wow_response_gen} (Year {response_year})\n\n"
             "The die is cast. Future generations will learn the truth.\n"
-            "+100 Research Points\n+10% Public Support"
-        )
+            "+100 Research Points\n+10% Public Support",
+            excerpt=excerpt, standard=bool(standard), arrival_generation=WOW_ARRIVAL_GENERATION,
+            arrival_year=arrival_year, response_generation=wow.wow_response_gen, response_year=response_year,
+            rp=100, support=10)
         # `message`/`message_full` are the whole stored reply; `excerpt` is the 100-character
         # form the console prints. A front-end that wants to show the player what Earth
         # actually said must have the full text - it is theirs, and it is 500 characters at most.
         data = {"message": sent, "message_full": sent, "excerpt": excerpt,
                 "arrival_gen": WOW_ARRIVAL_GENERATION,
-                "response_gen": wow.wow_response_gen, "replied": True}
+                "response_gen": wow.wow_response_gen, "replied": True, **standard}
         return _Result(True, data=data, message=message)
+
+    @staticmethod
+    def _wow_decided() -> str:
+        return textkeys.text("message.wow.decided", "Earth's 1977 decision has already been made.")
 
     def _do_wow_silent(self, params: Dict[str, Any]) -> _Result:
         program = self.program
         wow = program.wow_signal
         if wow.decided:
-            return _Result(False, message="Earth's 1977 decision has already been made.")
+            return _Result(False, message=self._wow_decided())
         wow.stay_silent()
-        message = (
+        message = textkeys.text(
+            "message.wow.silent",
             "November 1977 - Silence Maintained\n\n"
             "Earth chooses caution over contact.\n"
             "The WOW! Signal remains unexplained.\n"
             "Humanity stays hidden in the dark.\n\n"
             "Defensive Mindset: -15% attack damage (permanent)\n"
-            "Achievement Unlocked: Silent Wisdom"
-        )
+            "Achievement Unlocked: Silent Wisdom",
+            percent=15, achievement="silent_wisdom")
         return _Result(True, data={"replied": False, "attack_damage_reduction": wow.attack_damage_reduction},
                        message=message)
 
     def _do_compose_director_message(self, params: Dict[str, Any]) -> _Result:
         """The director's draft for the WOW! reply. Decides nothing; feed it back to wow_reply."""
         draft = self.program.compose_director_message()
-        return _Result(True, data={"draft": draft}, message=draft)
+        # A draft from the bank brings its `template_id`; `message` is the same text, so its
+        # `message_key` is that id too.
+        return _Result(True, data={"draft": draft, **textkeys.template_fields(draft)}, message=draft)
+
+    def _replay_without_a_game(self, params_json: Any) -> Optional[str]:
+        """`demo_replay` before any `new_game()`: the same result `perform` gives with a game."""
+        try:
+            result = self._do_demo_replay(self._parse_params(params_json))
+        except (_ParamError, demo_scenario.ScenarioError) as exc:
+            return _dumps({"ok": False, "message": str(exc), "events": [], "state": None,
+                           "needs": None, "undo": self._undo_info()})
+        return _dumps({"ok": result.ok, **textkeys.fields("message", result.message), "events": [],
+                       "state": self.program.view_state(), "needs": None, "undo": self._undo_info()})
+
+    def _do_demo_replay(self, params: Dict[str, Any]) -> _Result:
+        """Debug: the demo scenario replayed along its recorded reference line of play, up to
+        the start of `generation` (DEMO_PLAN 5.3). The game in progress is replaced.
+
+        The line is replayed through the same handlers a player's actions go through, on a
+        fresh scenario game, so the state is exactly what those actions produce.
+        """
+        generation = _need_int(params, "generation")
+        try:
+            spec = demo_scenario.load(demo_scenario.SCENARIO_ID,
+                                      self.data_dir if self.data_dir is not None
+                                      else demo_scenario.default_data_dir())
+            rows = demo_scenario.reference_actions(spec, generation)
+        except demo_scenario.ScenarioError as exc:
+            raise _ParamError(str(exc)) from exc
+        # A line that no longer replays leaves the session as it was, not half-way through it.
+        previous, previous_undo = self.program, list(self._undo_stack)
+        self.new_game(scenario=demo_scenario.SCENARIO_ID)
+        for row in rows:
+            result = self._invoke(row["action"], row.get("params") or {})
+            if not result.ok:
+                message = result.message if result.message is not None else self.program.message
+                self.program, self._undo_stack = previous, previous_undo
+                raise _ParamError(f"the reference line of play no longer replays: "
+                                  f"{row['action']} was refused ({message})")
+        self.program.drain_events()
+        self._undo_stack.clear()
+        year = self.program.current_year
+        return _Result(True, message=textkeys.text(
+            "message.demo_replayed", f"Demo replayed to the start of Generation {generation} (Year {year}).",
+            generation=generation, year=year))
 
     def _do_summary(self, params: Dict[str, Any]) -> _Result:
         program = self.program

@@ -10,6 +10,7 @@ import random
 from enum import Enum
 from typing import Dict, Optional
 
+from . import textkeys
 from .content import ContentBank
 
 
@@ -65,10 +66,20 @@ class SwanSong:
             return f"{int(self.civ_age)} years"
         return f"{int(self.civ_age / 1000)} thousand years"
 
+    @property
+    def existence_years(self) -> int:
+        """The number `existence_duration` states, in years: the age itself below ten thousand
+        years, whole thousands above. It says what the phrase says and no more, so another
+        language can word the phrase its own way without learning a more exact age."""
+        if self.civ_age < 10000:
+            return int(self.civ_age)
+        return int(self.civ_age / 1000) * 1000
+
     def _context(self) -> Dict:
         return {
             "system": self.system_name,
             "existence_duration": self.existence_duration,
+            "existence_years": self.existence_years,
             "extinct_years_ago": self.extinct_years_ago,
         }
 
@@ -213,20 +224,24 @@ class SwanSongManager:
     def discover_swan_song(self, system_name: str, system_knowledge: float) -> Dict:
         """Attempt to discover a swan song. Returns discovery results or an error dict."""
         if system_name not in self.swan_songs:
-            return {"error": "No swan song exists for this system"}
+            return {"error": textkeys.text("message.scan.no_song", "No swan song exists for this system")}
 
         swan_song = self.swan_songs[system_name]
         if swan_song.discovered:
-            return {"error": "Swan song already discovered"}
+            return {"error": textkeys.text("message.scan.already_found", "Swan song already discovered")}
 
         # Minimum 20% knowledge required: the level at which the game offers the scan at all
         if system_knowledge < 20:
-            return {"error": "Insufficient knowledge. Need 20%+ to detect artifacts."}
+            return {"error": textkeys.text("message.scan.too_little_knowledge",
+                                           "Insufficient knowledge. Need 20%+ to detect artifacts.", percent=20)}
 
         # Discovery chance: 50% at 20 knowledge, 100% at 60+
         discovery_chance = min(1.0, (system_knowledge - 20) / 40 * 0.5 + 0.5)
         if random.random() > discovery_chance:
-            return {"error": f"Deep scan in progress... ({int(discovery_chance * 100)}% detection probability)"}
+            return {"error": textkeys.text(
+                "message.scan.in_progress",
+                f"Deep scan in progress... ({int(discovery_chance * 100)}% detection probability)",
+                percent=int(discovery_chance * 100))}
 
         swan_song.ensure_message(self.ai, self.content)
         result = swan_song.discover()

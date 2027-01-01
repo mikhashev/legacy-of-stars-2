@@ -1,39 +1,43 @@
 /**
- * The physics behind every W4 animation, as pure functions: no Three.js, no DOM, no state.
- * `tests/unit/timeline.test.ts` exercises this file directly.
+ * The arithmetic behind everything on the map that moves, as pure functions: no Three.js, no
+ * DOM, no state. `tests/unit/scene/timeline.test.ts` exercises this file directly.
  *
- * All of it is the *game's* physics, read off `docs/reference/web_contract.md`, not new rules:
+ * None of it is a rule. A rule lives in the engine; this is presentation arithmetic
+ * (DEMO_PLAN 5.1): unit conversion, and interpolation between two engine states while scene
+ * time glides from one generation to the next.
  *
- * - one generation is 25 years (`ViewState.year = start_year + (generation - 1) * 25`), so a
- *   signal, which travels at light speed, covers 25 light-years per generation;
- * - `status.broadcast_radius` is the leakage front in LY and grows by exactly that much;
- * - a fleet covers `speed_c * 25` LY per generation, and the speed is the one printed in
- *   `threats[].type_label` ("fusion strike fleet (0.12c)");
- * - a Genesis ark flies at 0.12c, but its `seed_gen` and `arrival_gen` come from the engine,
- *   so the front-end interpolates between them rather than recomputing the flight.
+ * - One generation is 25 years (`ViewState.year = start_year + (generation - 1) * 25`), so a
+ *   signal covers 25 light-years per generation, and a light front is that many light-years out.
+ * - `status.broadcast_radius` is the leakage front in light-years and grows by the same amount.
+ * - A fleet at rest is drawn where `threats[].inferred_distance_ly` says it must be. Between
+ *   two states it is interpolated between the two values the engine gave; no speed is applied
+ *   here. `ATTACK_SPEED_C` is only what the caption prints, and the unit test holds it to the
+ *   engine's own positions in every fixture.
+ * - A Genesis ark's `seed_gen` and `arrival_gen` come from the engine; the map interpolates.
  *
  * The single free variable is **scene time `t`**, a continuous generation number: it equals
- * `ViewState.generation` when the map is at rest and glides to the new value over ~1.5 s after
- * a generation advance. Every radius and position below is a function of `t`.
+ * `ViewState.generation` when the map is at rest and glides to the new value after a handover.
  */
+
+/** Years in one generation (docs/reference/web_contract.md: `year = start_year + (generation - 1) * 25`). */
+export const YEARS_PER_GENERATION = 25;
 
 /** Light-years a signal covers in one generation (25 years at c). */
 export const LY_PER_GENERATION = 25;
 
-/** Genesis arks fly at this fraction of c (plan W4). */
-export const ARK_SPEED_C = 0.12;
-
-/** Fraction of c per `threats[].attack_type` (docs/reference/web_contract.md 5). */
+/**
+ * Fraction of c per `threats[].attack_type`: a copy of the engine's `ATTACK_SPEED_C`
+ * (`src/attack_warning.py`), read only by the fleet caption. No position is computed from it;
+ * `tests/scene/look.spec.ts` holds it to the engine's `inferred_distance_ly`.
+ */
 export const ATTACK_SPEED_C: Readonly<Record<string, number>> = {
   fleet: 0.1,
   laser_sail_probe: 0.175,
   fusion_strike: 0.12,
+  wow_fleet: 0.1,
   genesis_fleet: 0.1,
   mirror_fleet: 0.1,
 };
-
-/** What an unrecognised `attack_type` (e.g. `wow_fleet`) is drawn at. */
-export const DEFAULT_ATTACK_SPEED_C = 0.1;
 
 /** How long, in generations of scene time, a sphere keeps fading after it has arrived. */
 export const FADE_TAIL_GENERATIONS = 0.35;
@@ -53,12 +57,6 @@ export function clamp01(value: number): number {
 export function easeInOut(x: number): number {
   const p = clamp01(x);
   return p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
-}
-
-/** Fraction of c for an attack type; anything unknown is drawn as a 0.1c fleet. */
-export function attackSpeedC(attackType: string | null | undefined): number {
-  if (!attackType) return DEFAULT_ATTACK_SPEED_C;
-  return ATTACK_SPEED_C[attackType] ?? DEFAULT_ATTACK_SPEED_C;
 }
 
 /** Generations something covers `distanceLy` in, at `speedC` times the speed of light. */
@@ -149,25 +147,6 @@ export function replyProgress(nextResponseGen: number, distanceLy: number, t: nu
 
 /* ------------------------------------------------------------------ fleets and arks */
 
-/**
- * The generation a fleet left its home star: it arrives at `arrival_gen` having crossed
- * `source_distance` at `speed_c * 25` LY per generation.
- */
-export function fleetLaunchGen(
-  arrivalGen: number,
-  sourceDistanceLy: number,
-  attackType: string | null | undefined,
-): number {
-  return arrivalGen - travelGenerations(sourceDistanceLy, attackSpeedC(attackType));
-}
-
-/** Fraction of the star -> Earth trajectory a fleet has covered at scene time `t`. */
-export function fleetProgress(t: number, launchGen: number, arrivalGen: number): number {
-  const span = arrivalGen - launchGen;
-  if (span <= 0) return 1;
-  return clamp01((t - launchGen) / span);
-}
-
 /** Fraction of the Earth -> target flight a Genesis ark has covered at scene time `t`. */
 export function arkProgress(seedGen: number, arrivalGen: number, t: number): number {
   const span = arrivalGen - seedGen;
@@ -184,4 +163,51 @@ export function arkProgress(seedGen: number, arrivalGen: number, t: number): num
  */
 export function leakageRadiusLy(broadcastRadiusLy: number, targetGen: number, t: number): number {
   return Math.max(0, broadcastRadiusLy - LY_PER_GENERATION * (targetGen - t));
+}
+
+/* ------------------------------------------------------------------ fronts, years, fleets */
+
+/**
+ * How brightly a light front is drawn. It belongs to the transmissions of one generation and
+ * is whole while any of them is on its way; it fades over the last `FADE_TAIL_GENERATIONS`
+ * before the generation in which the engine has the last of them arrive, so that at rest a
+ * front is on the map exactly as long as a beam it belongs to.
+ */
+export function frontOpacity(sentGen: number, lastArrivalGen: number, t: number): number {
+  if (t <= sentGen) return 0;
+  return clamp01((lastArrivalGen - t) / FADE_TAIL_GENERATIONS);
+}
+
+/**
+ * The calendar year a generation begins in, from the year and generation of the state in
+ * hand. A conversion of units by the contract's own formula, not a rule.
+ */
+export function yearOfGeneration(stateYear: number, stateGeneration: number, generation: number): number {
+  return stateYear + (generation - stateGeneration) * YEARS_PER_GENERATION;
+}
+
+/**
+ * The year the engine has our transmission arrive. It does not publish that year, but it
+ * publishes `expected_reply_year = send year + 2 x (its receipt delay)`, so the receipt year
+ * is the midpoint. Nothing is rounded here: the delay is the engine's own.
+ */
+export function receiptYear(sentYear: number, expectedReplyYear: number): number {
+  return sentYear + (expectedReplyYear - sentYear) / 2;
+}
+
+/**
+ * Where a fleet is drawn, in light-years from Earth, while scene time glides from the
+ * generation of one state (`fromLy`) to the next (`toLy`). At rest it is exactly `toLy`, the
+ * engine's `inferred_distance_ly`.
+ */
+export function fleetDistanceLy(fromLy: number | null, toLy: number, fromGen: number, toGen: number, t: number): number {
+  if (fromLy === null || toGen <= fromGen) return toLy;
+  const k = clamp01((t - fromGen) / (toGen - fromGen));
+  return fromLy + (toLy - fromLy) * k;
+}
+
+/** The speed the caption may print for an attack type, or null when the type is not in the table. */
+export function captionSpeedC(attackType: string | null | undefined): number | null {
+  if (!attackType) return null;
+  return ATTACK_SPEED_C[attackType] ?? null;
 }

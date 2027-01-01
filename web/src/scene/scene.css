@@ -1,0 +1,209 @@
+/*
+ * The map's own DOM layer (look A, DEMO_PLAN 4.2 to 4.5): captions and markers drawn over the
+ * WebGL canvas. Every size is a token of styles/tokens.css, so the layer scales with the rest
+ * of the interface. `StarMap` owns each element's `transform` and `visibility`; nothing else
+ * about them is set from code.
+ *
+ * The selectors carry `.scene-layer` so they outrank the rules the old dashboard still has
+ * for `.star-label`, whichever stylesheet loads last.
+ */
+.scene-host { position: absolute; inset: 0; overflow: hidden; background: var(--sky); }
+.scene-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-synthesis: none;
+}
+
+/* ---------------------------------------------------------------- captions */
+.scene-layer .scene-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  white-space: nowrap;
+  user-select: none;
+  cursor: default;
+  z-index: 2;
+  outline: none;
+  font: 400 var(--data-size-small) / var(--data-line) var(--font-mono);
+  letter-spacing: var(--track-map);
+  text-transform: var(--label-transform);
+  color: var(--ink-dim);
+  /* The plate: over the brightest of the Milky Way it keeps a caption at 5:1 or better. */
+  background: var(--caption-plate);
+  box-shadow: var(--caption-plate-shadow);
+  border-radius: var(--caption-plate-radius);
+  text-shadow:
+    0 0 calc(10 * var(--u)) var(--sky),
+    0 0 calc(6 * var(--u)) var(--sky),
+    0 0 calc(3 * var(--u)) var(--sky),
+    0 0 calc(2 * var(--u)) var(--sky),
+    0 1px 1px var(--sky);
+  will-change: transform;
+}
+.scene-layer .scene-caption:hover { background: var(--caption-plate); color: var(--ink-dim); }
+/* A caption that found no place but over a star: a denser plate, or the star would show through the words. */
+.scene-layer .scene-caption[data-ground="star"],
+.scene-layer .scene-caption[data-ground="star"]:hover {
+  background: rgba(var(--sky-rgb), 0.86);
+  box-shadow: 0 0 calc(10 * var(--u)) calc(7 * var(--u)) rgba(var(--sky-rgb), 0.6);
+}
+.scene-layer .scene-caption[data-shown="false"] { visibility: hidden; }
+.scene-layer .scene-caption-name,
+.scene-layer .scene-caption-line { display: block; }
+.scene-layer .scene-caption-name {
+  font: 400 var(--star-name-size) / var(--star-name-line) var(--font-serif);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.scene-layer .scene-caption-key { font-weight: 500; }
+/* "ly", "c", "AU": a unit symbol keeps the case science writes it in. */
+.scene-unit { text-transform: none; }
+
+/* A star: its name in sentence case, its distance under it. */
+.scene-layer .scene-star { pointer-events: auto; cursor: pointer; }
+.scene-layer .scene-star[data-tier] .scene-caption-name { font-size: var(--star-name-secondary-size); }
+.scene-layer .scene-star[data-tier] .scene-caption-line { font-size: var(--text-min); }
+.scene-layer .scene-star[data-tier="near"] .scene-caption-name { color: var(--caption-name-near); }
+.scene-layer .scene-star[data-tier="mid"] .scene-caption-name { color: var(--caption-name-mid); }
+.scene-layer .scene-star[data-tier="far"] .scene-caption-name { color: var(--caption-name-far); }
+.scene-layer .scene-star[data-tier] .scene-caption-line { color: var(--caption-distance); }
+.scene-layer .scene-star[data-tier="far"] .scene-caption-line { color: var(--caption-distance-far); }
+.scene-layer .scene-star[data-hovered="true"] .scene-caption-name { color: var(--ink); }
+.scene-layer .scene-star[data-selected="true"] .scene-caption-name { font-size: var(--star-name-selected-size); }
+.scene-layer .scene-star[data-role="ours"],
+.scene-layer .scene-star[data-role="ours"] .scene-caption-name,
+.scene-layer .scene-star[data-role="ours"] .scene-caption-line { color: var(--ours); }
+.scene-layer .scene-star[data-role="threat"],
+.scene-layer .scene-star[data-role="threat"] .scene-caption-name,
+.scene-layer .scene-star[data-role="threat"] .scene-caption-line { color: var(--threat); }
+.scene-layer .scene-star[data-role] .scene-caption-name { font-size: var(--star-name-size); }
+.scene-layer .scene-star[data-role][data-selected="true"] .scene-caption-name { font-size: var(--star-name-selected-size); }
+.scene-layer .scene-sol { cursor: default; font-weight: 400; }
+.scene-layer .scene-sol .scene-caption-name { color: var(--ink); }
+/* Below nine tenths of the reference size the distance line goes before the type shrinks. */
+.scene-layer[data-compact="true"] .scene-star[data-tier] .scene-caption-line { display: none; }
+
+.scene-layer .scene-note-ours { color: var(--ours); }
+.scene-layer .scene-beam { pointer-events: auto; }
+.scene-layer .scene-note-threat { color: var(--threat); }
+.scene-layer .scene-note-reach { color: var(--ink-dim); }
+.scene-layer .scene-note-scale {
+  font-size: calc(9.5 * var(--u));
+  letter-spacing: 0.08em;
+  color: rgba(var(--ours-rgb), 0.78);
+}
+
+/* The hairline from a point to a caption that had to stand a step out from it. */
+.scene-layer .scene-leader {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  transform-origin: 0 50%;
+  background: rgba(var(--ink-rgb), 0.4);
+  z-index: 1;
+}
+.scene-layer .scene-leader[data-tone="ours"] { background: rgba(var(--ours-rgb), 0.55); }
+.scene-layer .scene-leader[data-tone="threat"] { background: rgba(var(--threat-rgb), 0.6); }
+.scene-layer .scene-leader[data-shown="false"] { visibility: hidden; }
+
+/* ---------------------------------------------------------------- markers */
+.scene-layer .scene-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  z-index: 1;
+  will-change: transform;
+}
+.scene-layer .scene-marker[data-shown="false"] { visibility: hidden; }
+.scene-layer .scene-reticle {
+  width: var(--mark-selection);
+  height: var(--mark-selection);
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: var(--mark-selection-halo);
+}
+.scene-layer .scene-seen {
+  width: var(--mark-launch);
+  height: var(--mark-launch);
+  border: var(--mark-launch-line) solid var(--threat);
+  border-radius: 50%;
+  box-shadow: var(--mark-launch-halo);
+}
+.scene-layer .scene-fleet { width: var(--mark-fleet); height: var(--mark-fleet); }
+.scene-layer .scene-fleet svg { display: block; width: 100%; height: 100%; fill: var(--threat); }
+.scene-layer .scene-bead {
+  width: var(--mark-bead);
+  height: var(--mark-bead);
+  border-radius: 50%;
+  background: var(--bead);
+  box-shadow: var(--mark-bead-glow);
+}
+.scene-layer .scene-aim {
+  width: var(--mark-target);
+  height: var(--mark-target);
+  border: 1px dashed var(--ours);
+  border-radius: 50%;
+}
+/* A star a selected front has passed. */
+.scene-layer .scene-inside {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  border: 1px solid rgba(var(--ours-rgb), 0.7);
+  border-radius: 50%;
+}
+.scene-layer .scene-rule { width: 1px; height: var(--mark-scale-tick); background: rgba(var(--ours-rgb), 0.85); }
+.scene-layer .scene-rule[data-major="true"] { height: var(--mark-scale-tick-major); }
+/* An ark of ours under way: a small open diamond, the shape of nothing else on the map. */
+.scene-layer .scene-ark {
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  border: 1px solid var(--ours);
+  background: var(--sky);
+}
+
+/* ---------------------------------------------------------------- the Home view (3.5) */
+.scene-layer .scene-home {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms ease, visibility 0s linear 400ms;
+}
+.scene-layer .scene-home[data-on="true"] { opacity: 1; visibility: visible; transition: opacity 400ms ease; }
+.scene-layer .scene-home svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.scene-layer .scene-home-orbit { fill: none; stroke: rgba(var(--ink-rgb), 0.3); stroke-width: 1; }
+.scene-layer .scene-home-orbit[data-selected="true"] { stroke: var(--ink); stroke-width: 1.4; }
+/* A spoke from an orbit to its label, dashed: it marks no place on the orbit. */
+.scene-layer .scene-home-spoke { stroke: rgba(var(--ink-rgb), 0.22); stroke-width: 1; stroke-dasharray: 2 4; }
+.scene-layer .scene-home-spoke[data-selected="true"] { stroke: rgba(var(--ink-rgb), 0.6); }
+.scene-layer .scene-home-spoke[data-shown="false"] { visibility: hidden; }
+.scene-layer .scene-home[data-on="true"] .scene-home-body { pointer-events: auto; cursor: pointer; }
+.scene-layer .scene-home-body .scene-caption-name { font-size: var(--star-name-size); }
+.scene-layer .scene-home-body[data-selected="true"] .scene-caption-name { font-size: var(--star-name-selected-size); }
+.scene-layer .scene-home-title { text-align: center; white-space: normal; }
+.scene-layer .scene-home-title .scene-caption-name { font-size: var(--star-name-selected-size); margin-bottom: calc(4 * var(--u)); }
+.scene-layer[data-reduced="true"] .scene-home,
+.scene-layer[data-reduced="true"] .scene-home[data-on="true"] { transition: none; }
+
+/* A fleet two generations out or nearer asks to be looked at; the state says so without it too. */
+@keyframes scene-urgent {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.scene-layer .scene-fleet[data-urgent="true"] { animation: scene-urgent 1.1s ease-in-out infinite; }
+.scene-layer[data-reduced="true"] .scene-fleet[data-urgent="true"] { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .scene-layer .scene-fleet[data-urgent="true"] { animation: none; }
+}

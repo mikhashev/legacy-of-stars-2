@@ -69,14 +69,17 @@ _SKIPPED_CATEGORIES = {"neglect": ("Transcendence",)}
 class AutoPlayer:
     """A scripted player that spends every action point each generation."""
 
-    def __init__(self, run_id: int, strategy: str = "balanced", seed=None, max_gen: int = 200):
+    def __init__(self, run_id: int, strategy: str = "balanced", seed=None, max_gen: int = 200,
+                 program=None):
         if strategy not in _AP_WEIGHTS:
             raise ValueError(f"Unknown strategy {strategy!r}; choose from {STRATEGIES}")
         self.run_id = run_id
         self.strategy = strategy
         self.seed = seed
         self.max_gen = max_gen
-        self.program = ContactProgram(seed=seed, offline=True)
+        # `program` lets a caller hand in a game that was started some other way (the demo
+        # scenario, `scripts/find_demo_seed.py`); the profile plays it exactly as it plays its own.
+        self.program = program if program is not None else ContactProgram(seed=seed, offline=True)
         self.logs = []
         # Sky changes seen during the run (T1): new light showing a watched system advance a
         # stage or fall silent. Counted from the event stream, which nothing else here reads.
@@ -275,7 +278,8 @@ class AutoPlayer:
     # ------------------------------------------------------------------ game
     def run(self) -> dict:
         p = self.program
-        while not p.game_over and p.generation < self.max_gen:
+        # A scenario game stops at its own last generation, whatever the cap says.
+        while not p.game_over and not p.demo_ended and p.generation < self.max_gen:
             self.resolve_pending_event()
             self.make_decisions()
             p.advance_generation()

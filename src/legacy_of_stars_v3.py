@@ -8,10 +8,11 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from pathlib import Path
 import logging
 import datetime
-from .ai_manager import AIManager
+from . import demo_scenario, textkeys
+from .ai_manager import AIManager, load_dotenv
 from .content import ContentBank
 from .wow_signal_event import WOWSignalEvent
-from .attack_warning import AttackWarning
+from .attack_warning import FLEET_SPEED_C, AttackWarning
 from .ai_strategic_advisor import AIStrategicAdvisor
 from .swan_song_messages import SwanSongManager
 from .passive_leakage import PassiveLeakageSystem
@@ -26,6 +27,7 @@ DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 CATALOG_PATH = DATA_DIR / "star_catalog.json"
 
 START_YEAR = 1977  # WOW! Signal era; base year for Technology.year_context calculations
+GENERATION_YEARS = 25  # one turn, one director
 
 CONTACT_VICTORY_GOAL = 5  # distinct civilizations that must reply for the contact victory
 
@@ -84,6 +86,32 @@ def stage_phrase(stage: Optional[CivilizationStage]) -> str:
     return f"{stage.name.replace('_', ' ').lower()} era" if stage else "unknown era"
 
 
+def keyed(name: str, value: Any) -> Dict[str, Any]:
+    """`{name: value}` as it is, with `name_key` and `name_params` beside it when `value` is a
+    text that carries a reference (DEMO_PLAN 5.7). Unlike `textkeys.fields` it leaves a `None`
+    a `None`, for the contract's nullable fields."""
+    out: Dict[str, Any] = {name: value}
+    reference = textkeys.ref(value)
+    if reference is not None and value:
+        out[f"{name}_key"] = reference["key"]
+        out[f"{name}_params"] = reference["params"]
+    return out
+
+
+def identifier(name: str) -> str:
+    """A stable id for something the engine knows by its English name: "The WOW! Response"
+    -> "the_wow_response". Used for achievements and director traits, whose names are their
+    only identity in a save."""
+    return "_".join("".join(ch if ch.isalnum() else " " for ch in str(name).lower()).split())
+
+
+#: What sets a fleet off, by the sentence the warning adds about it (`attack_warning.data.cause`).
+#: The sentence is what a save holds, so the id is read back from it.
+def _launch_cause(note: str) -> Optional[str]:
+    return {"": "none", MESSAGE_NOTE: "message", TRAP_NOTE: "trap", LEAKAGE_NOTE: "leakage",
+            GENESIS_NOTE: "genesis"}.get(note)
+
+
 def observed_change(before: Optional[CivState], after: Optional[CivState],
                     has_beacon: bool = False) -> Optional[str]:
     """What a watcher would notice between two observations of the same system, or None.
@@ -121,6 +149,11 @@ HIDDEN_STATS = frozenset({"messages_silent", "messages_died_in_flight", "passive
 MESSAGE_NOTE = " It left when our message reached them."
 TRAP_NOTE = " Their friendly transmission masked a launch signature behind it."
 LEAKAGE_NOTE = " They found us through our own electromagnetic leakage."
+GENESIS_NOTE = " Our own creation has turned against us."
+
+#: `threats[].actions_taken_ids`: the `defend` action's own `defense` values.
+DEFENSE_IDS = {"Emergency Defense Protocol": "emergency", "Evacuation": "evacuate",
+               "Diplomatic Contact": "diplomacy"}
 
 
 def sent_message(text: str, generation: int, arrival_gen: int, expected_reply_year: int,
@@ -390,12 +423,19 @@ class Technology:
         self.tier = data.get("tier", 0)
         self.min_generation = data.get("min_generation", 1)
         if self.min_generation <= 1:
-            year_line = "Available from start"
+            year_line = textkeys.text("tech.context.start", "Available from start")
         else:
             unlock_year = START_YEAR + (self.min_generation - 1) * 25
-            year_line = f"Unlocks Gen {self.min_generation}+ (Year {unlock_year})"
+            year_line = textkeys.text("tech.context.unlocks",
+                                      f"Unlocks Gen {self.min_generation}+ (Year {unlock_year})",
+                                      generation=self.min_generation, year=unlock_year)
         history = data.get("history", "")
-        self.year_context = f"{year_line}. {history}" if history else year_line
+        # The history line is the technology's own, written once in the data file: its key is
+        # the technology's id.
+        self.year_context = (textkeys.text("tech.context.with_history", f"{year_line}. {history}",
+                                           when=year_line,
+                                           history=textkeys.text(f"tech.history.{self.id}", history))
+                             if history else year_line)
         self.special = data.get("special", None)
         self.passive_rp = data.get("passive_rp", 0)  # New: Passive research points per turn
         self.is_legacy = False  # Flag for pre-1977 legacy knowledge
@@ -429,7 +469,8 @@ class StarSystem:
         self.messages_sent = []
         self.pending_responses = []
         self.received_messages = []
-        # Dated telescope observations: {"year", "observed_year", "summary"}, oldest first.
+        # Dated telescope observations: {"year", "observed_year", "summary", "changed"} and the
+        # summary's text reference (`summary_key`, `summary_params`), oldest first.
         self.observations: List[Dict[str, Any]] = []
         self.pending_attack = None
         self.is_seeded = False           # Genesis Project marker
@@ -655,23 +696,27 @@ class StarSystem:
 
     def observation_summary(self, year_now: int) -> str:
         """One line for the dossier's observation history ("digital era, cautious")."""
+        # One key for one sentence: "nobody there" and "nobody there yet" read the same, and
+        # their references must too.
         if not self.has_civilization:
-            return "No artificial signals."
+            return textkeys.text("dossier.obs.no_signals", "No artificial signals.")
         state = self.observed(year_now)
         if not state.alive:
             if state.died_year is None:
-                return "No artificial signals."
+                return textkeys.text("dossier.obs.no_signals", "No artificial signals.")
             silent = self.observed_silent_years(year_now) or 0
-            return f"Silent for {int(silent)} years."
+            return textkeys.text("dossier.obs.silent", f"Silent for {int(silent)} years.", years=int(silent))
         summary = stage_phrase(state.stage)
+        stage = state.stage.name if state.stage else "UNKNOWN"
         if self.knowledge >= 40:
-            attitude = "cautious"
+            attitude, attitude_id = "cautious", "cautious"
             if state.attitude < 0.4:
-                attitude = "potentially hostile"
+                attitude, attitude_id = "potentially hostile", "hostile"
             elif state.attitude > 0.6:
-                attitude = "seemingly friendly"
-            summary = f"{summary}, {attitude}"
-        return summary
+                attitude, attitude_id = "seemingly friendly", "friendly"
+            return textkeys.text("dossier.obs.stage_attitude", f"{summary}, {attitude}",
+                                 stage=stage, attitude=attitude_id)
+        return textkeys.text("dossier.obs.stage", summary, stage=stage)
 
     def record_observation(self, year_now: int, summary: Optional[str] = None,
                            changed: bool = False) -> Optional[Dict[str, Any]]:
@@ -683,12 +728,16 @@ class StarSystem:
         showing a research-only entry there displays a date with nothing behind it).
         """
         entry = {"year": int(year_now), "observed_year": self.observed_year(year_now),
-                 "summary": summary if summary is not None else self.observation_summary(year_now),
+                 **textkeys.fields("summary", summary if summary is not None
+                                   else self.observation_summary(year_now)),
                  "changed": changed}
         history = getattr(self, "observations", None)
         if history is None:
             history = self.observations = []
-        if history and history[-1] == entry:
+        # "Verbatim" is about what was seen and when; an entry from a save written before
+        # summaries had references still counts as the same observation.
+        if history and all(history[-1].get(field) == entry[field]
+                           for field in ("year", "observed_year", "summary", "changed")):
             return None
         history.append(entry)
         del history[:-MAX_OBSERVATIONS]
@@ -721,6 +770,10 @@ class StarSystem:
         data["messages_sent"] = [dict(entry) for entry in self.normalize_messages(self.messages_sent)]
         data["pending_responses"] = [[text, gen] for text, gen in self.pending_responses]
         data["received_messages"] = list(self.received_messages)
+        # A reply is a bank text: its reference (`template_id`, parameters) is kept beside the
+        # words, in the same order, so a reloaded game can still show it in another language.
+        data["pending_response_refs"] = [textkeys.ref(text) for text, _gen in self.pending_responses]
+        data["received_refs"] = [textkeys.ref(text) for text in self.received_messages]
         return data
 
     @classmethod
@@ -750,8 +803,15 @@ class StarSystem:
         system.observations = [dict(entry) for entry in data.get("observations", [])]
         # Saves written before T2 hold `[text, generation]` pairs; they migrate on load.
         system.messages_sent = system.normalize_messages(data.get("messages_sent", []))
-        system.pending_responses = [tuple(item) for item in data.get("pending_responses", [])]
-        system.received_messages = list(data.get("received_messages", []))
+        # Saves written before replies carried a reference have no `*_refs`: plain words then.
+        pending_refs = list(data.get("pending_response_refs", []))
+        system.pending_responses = [
+            (textkeys.restore(item[0], pending_refs[index] if index < len(pending_refs) else None), item[1])
+            for index, item in enumerate(data.get("pending_responses", []))]
+        received_refs = list(data.get("received_refs", []))
+        system.received_messages = [
+            textkeys.restore(text, received_refs[index] if index < len(received_refs) else None)
+            for index, text in enumerate(data.get("received_messages", []))]
         system.pending_attack = None
         system.is_seeded = bool(data.get("is_seeded", False))
         system.has_detected_earth = bool(data.get("has_detected_earth", False))
@@ -771,6 +831,14 @@ class StarSystem:
     def one_way_generations(self) -> int:
         """Generations our signal needs to reach this system (half the round trip, rounded up)."""
         return math.ceil(self.get_round_trip_time() / 2)
+
+    def launch_seen_years(self) -> int:
+        """Whole years between a launch at this star and Earth seeing its light, rounded up.
+
+        `launchSeenYears` of `spec/TimeSpec.lean`: the light-time in whole years, never less
+        than light needs.
+        """
+        return math.ceil(self.distance)
 
     def normalize_messages(self, items: List[Any], start_year: int = START_YEAR) -> List[Dict[str, Any]]:
         """Sent messages as dicts, from either shape a save can hold.
@@ -811,14 +879,15 @@ class StarSystem:
         observed frame existed - the fallback for old callers and for systems written by hand.
         """
         if not self.has_civilization:
-            return "No signs of civilization detected."
+            return textkeys.text("dossier.no_signs", "No signs of civilization detected.")
 
         state = self.observed(year_now) if year_now is not None else self._state_from_fields()
 
         if not state.alive and state.died_year is None:
             # Nothing has reached us yet: this civilization is younger than the light we are
-            # looking at. An empty sky is the honest description of that.
-            return "No signs of civilization detected."
+            # looking at. An empty sky is the honest description of that - in the same words
+            # and under the same key as a sky that is empty for good.
+            return textkeys.text("dossier.no_signs", "No signs of civilization detected.")
 
         # Handle extinct civilizations (their stage is cleared at the death)
         if not state.alive:
@@ -826,27 +895,39 @@ class StarSystem:
                       else getattr(self, "extinct_years_ago", None))
             silent = max(0, int(silent or 0))
             if self.knowledge < 20:
-                return "Faint signals detected. System appears lifeless."
+                return textkeys.text("dossier.lifeless", "Faint signals detected. System appears lifeless.")
             elif self.knowledge < 60:
-                return f"EXTINCT CIVILIZATION detected. Silent for ~{silent} years (as seen from Earth)."
+                return textkeys.text(
+                    "dossier.extinct",
+                    f"EXTINCT CIVILIZATION detected. Silent for ~{silent} years (as seen from Earth).",
+                    years=silent)
             else:
                 beacon = self.observed_swan_song(year_now)
                 swan_info = " Data archives may exist." if beacon else " No archives detected."
-                return f"EXTINCT: Civilization went silent {silent} years ago; automated transmissions continue.{swan_info}"
+                english = (f"EXTINCT: Civilization went silent {silent} years ago; "
+                           f"automated transmissions continue.{swan_info}")
+                if beacon:
+                    return textkeys.text("dossier.extinct_archives", english, years=silent)
+                return textkeys.text("dossier.extinct_no_archives", english, years=silent)
 
         if self.knowledge < 20:
-            return "Possible artificial signals detected."
+            return textkeys.text("dossier.possible_signals", "Possible artificial signals detected.")
         elif self.knowledge < 40:
-            return f"Civilization detected at {state.stage.name} stage."
+            return textkeys.text("dossier.stage", f"Civilization detected at {state.stage.name} stage.",
+                                 stage=state.stage.name)
         elif self.knowledge < 60:
-            attitude = "cautious"
+            attitude, attitude_id = "cautious", "cautious"
             if state.attitude < 0.4:
-                attitude = "potentially hostile"
+                attitude, attitude_id = "potentially hostile", "hostile"
             elif state.attitude > 0.6:
-                attitude = "seemingly friendly"
-            return f"{state.stage.name} civilization. Attitude: {attitude}."
+                attitude, attitude_id = "seemingly friendly", "friendly"
+            return textkeys.text("dossier.attitude", f"{state.stage.name} civilization. Attitude: {attitude}.",
+                                 stage=state.stage.name, attitude=attitude_id)
         elif self.knowledge < 80:
-            return f"{state.stage.name} civilization with {int(state.attitude * 100)}% positive attitude toward contact."
+            return textkeys.text(
+                "dossier.attitude_percent",
+                f"{state.stage.name} civilization with {int(state.attitude * 100)}% positive attitude toward contact.",
+                stage=state.stage.name, percent=int(state.attitude * 100))
         else:
             # Full knowledge
             stage_descriptions = {
@@ -857,7 +938,7 @@ class StarSystem:
                 CivilizationStage.INTERSTELLAR: "Advanced interstellar civilization with probes and settlements in several star systems.",
                 CivilizationStage.POST_BIOLOGICAL: "Post-biological intelligence transcending physical limitations."
             }
-            return stage_descriptions[state.stage]
+            return textkeys.text("dossier.full", stage_descriptions[state.stage], stage=state.stage.name)
 
 
 class Director:
@@ -923,7 +1004,7 @@ class ContactProgram:
         "voyager_golden_record",    # Launched 1977
     )
 
-    def __init__(self, seed: Optional[int] = None, offline: bool = False, generate: bool = True,
+    def __init__(self, seed: Optional[int] = None, offline: Optional[bool] = None, generate: bool = True,
                  data_dir: Optional[Path] = None):
         if seed is not None:
             random.seed(seed)
@@ -931,6 +1012,11 @@ class ContactProgram:
         # Before any system is generated: the timelines follow the game seed. Saved with the
         # game (an unseeded game still has to reload and undo into the same histories).
         self.civ_seed_base = set_civ_seed_base(seed)
+        # The game is complete without a language model and never looks for one unasked:
+        # LOS_ONLINE=1 (or `offline=False`) turns it on, LOS_OFFLINE=1 overrules both.
+        if offline is None:
+            load_dotenv()                  # the switch may be set in .env
+            offline = os.getenv("LOS_ONLINE") != "1"
         self.offline = bool(offline) or os.getenv("LOS_OFFLINE") == "1"
 
         # --- where star_catalog.json, tech_tree.json and templates/ are read from.
@@ -941,6 +1027,11 @@ class ContactProgram:
             self.data_dir = Path(data_dir)
             if not self.data_dir.is_dir():
                 raise FileNotFoundError(f"data directory not found: {self.data_dir}")
+
+        # --- the curated scenario this game belongs to, if any (`src/demo_scenario.py`): its id
+        # and the last generation it lets the player play. `None` in an ordinary game.
+        self.scenario: Optional[str] = None
+        self.scenario_last_generation: Optional[int] = None
 
         # --- core program state
         self.generation = 1
@@ -1004,7 +1095,8 @@ class ContactProgram:
         # Information attacks in flight: [system_name, arrival_generation]
         self.pending_info_attacks: List[List] = []
         # Fleets under way whose launch light has not reached Earth: {"system", "detect_gen",
-        # "arrival_gen", "source_stage", "attack_type", "note"}. Hidden until `detect_gen`.
+        # "arrival_gen", "source_stage", "attack_type", "note", "launch_year"}. Hidden until
+        # `detect_gen`.
         self.pending_launches: List[Dict[str, Any]] = []
         self.integration = IntegrationProgress()
         self.philosophical_events = PhilosophicalEvents()
@@ -1116,6 +1208,8 @@ class ContactProgram:
         return {
             "seed": self.seed,
             "civ_seed_base": self.civ_seed_base,
+            "scenario": (None if self.scenario is None else
+                         {"id": self.scenario, "last_generation": self.scenario_last_generation}),
             "state": {name: getattr(self, name) for name in self._SCALAR_STATE},
             "flags": {name: getattr(self, name) for name in self._FLAG_STATE},
             "undiscovered": list(self.undiscovered),
@@ -1140,15 +1234,22 @@ class ContactProgram:
             "stats": dict(self.stats),
             "achievements": list(self.achievements),
             "generation_log": [dict(entry) for entry in self.generation_log],
+            # `state.game_over_reason` is words; this is what they were made from.
+            "game_over_reason_ref": textkeys.ref(self.game_over_reason),
         }
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any], offline: Optional[bool] = None,
                   data_dir: Optional[Path] = None) -> "ContactProgram":
         """Rebuild a program from to_dict() output. Unknown keys are ignored, missing ones get defaults."""
-        program = cls(seed=None, offline=bool(offline) if offline is not None else False, generate=False,
+        program = cls(seed=None, offline=offline, generate=False,
                       data_dir=data_dir)
         program.seed = data.get("seed")
+        # A save written outside a scenario, or before scenarios existed, has no entry.
+        scenario = data.get("scenario")
+        if isinstance(scenario, dict) and scenario.get("id") in demo_scenario.SCENARIOS:
+            program.scenario = scenario["id"]
+            program.scenario_last_generation = int(scenario["last_generation"])
         # Systems discovered after the load keep the stream the game was played with.
         program.civ_seed_base = set_civ_seed_base(data.get("civ_seed_base", data.get("seed")))
 
@@ -1192,7 +1293,10 @@ class ContactProgram:
         program.pending_launches = [
             {"system": entry["system"], "detect_gen": int(entry["detect_gen"]),
              "arrival_gen": int(entry["arrival_gen"]), "source_stage": entry.get("source_stage"),
-             "attack_type": entry.get("attack_type", "fleet"), "note": entry.get("note", TRAP_NOTE)}
+             "attack_type": entry.get("attack_type", "fleet"), "note": entry.get("note", TRAP_NOTE),
+             # A save written before the year was kept has none; `launch_year_of` derives it
+             # once the warning exists.
+             "launch_year": None if entry.get("launch_year") is None else int(entry["launch_year"])}
             for entry in data.get("pending_launches", data.get("pending_trap_attacks", []))
             if entry.get("system") in program.star_systems]
 
@@ -1211,6 +1315,8 @@ class ContactProgram:
         program.achievements = list(data.get("achievements", []))
         program.generation_log = [dict(entry) for entry in data.get("generation_log", [])
                                   if isinstance(entry, dict)]
+        program.game_over_reason = textkeys.restore(program.game_over_reason,
+                                                    data.get("game_over_reason_ref"))
         return program
 
         
@@ -1362,14 +1468,17 @@ class ContactProgram:
                 continue
             observed_year = system.observed_year(year)
             system.record_observation(year, changed=True)
+            # The stage is part of what the sentence says, so the data carries it too.
+            entered = {"observed_stage": after.stage.name} if change == "stage_up" and after.stage else {}
             self.emit("sky_change", self._sky_change_text(name, observed_year, change, after),
-                      system=name, observed_year=observed_year, change=change)
+                      system=name, observed_year=observed_year, change=change, **entered)
             logging.info(f"SKY CHANGE: {name} ({change}) as of {format_year(observed_year)}")
             if change in ("extinction", "silence"):
                 # Owner decision 4: watching the sky is the cautious strategy, and a death seen
                 # with our own telescopes is evidence about the Fermi paradox.
                 self.add_fermi_evidence("extinction_evidence", 1,
-                                        f"{name} observed to fall silent")
+                                        textkeys.text("fermi.reason.fell_silent",
+                                                      f"{name} observed to fall silent", system=name))
 
     @staticmethod
     def _sky_change_text(name: str, observed_year: int, change: str, after: CivState) -> str:
@@ -1379,8 +1488,18 @@ class ContactProgram:
             "extinction": "their broadcasts have stopped, and nothing has followed.",
             "activity": "artificial signals have appeared where the sky was quiet.",
         }
-        return (f"🔭 New light from {name} (as of {format_year(observed_year)}): "
-                f"{bodies.get(change, 'something has changed.')}")
+        english = (f"🔭 New light from {name} (as of {format_year(observed_year)}): "
+                   f"{bodies.get(change, 'something has changed.')}")
+        if change == "stage_up":
+            return textkeys.text("event.sky_change.stage_up", english, system=name, year=observed_year,
+                                 stage=after.stage.name if after.stage else "UNKNOWN")
+        if change == "silence":
+            return textkeys.text("event.sky_change.silence", english, system=name, year=observed_year)
+        if change == "extinction":
+            return textkeys.text("event.sky_change.extinction", english, system=name, year=observed_year)
+        if change == "activity":
+            return textkeys.text("event.sky_change.activity", english, system=name, year=observed_year)
+        return textkeys.text("event.sky_change.other", english, system=name, year=observed_year)
 
     # ------------------------------------------------------------------ events, evidence, achievements
     FERMI_LABELS = {
@@ -1419,7 +1538,8 @@ class ContactProgram:
         counting as anti-stagnation activity: the free advisor consultation, and the
         follow-up choices (a doctrine, a philosophical crisis) that answer an earlier action.
         """
-        self.generation_log.append({"action": action, "summary": summary, "cost": cost})
+        self.generation_log.append({"action": action, **textkeys.fields("summary", summary),
+                                    **textkeys.fields("cost", cost)})
 
     def drain_events(self) -> List[GameEvent]:
         events, self.events = self.events, []
@@ -1432,21 +1552,26 @@ class ContactProgram:
         label = self.FERMI_LABELS.get(kind, kind)
         logging.info(f"FERMI EVIDENCE: +{amount} {label} ({reason}) -> {total}/15")
         if announce:
-            self.emit("fermi_evidence", f"🔭 Fermi evidence +{amount} ({label}): {reason}. Total {total}/15.",
-                      kind=kind, amount=amount, total=total, reason=reason)
+            self.emit("fermi_evidence",
+                      textkeys.text("event.fermi_evidence",
+                                    f"🔭 Fermi evidence +{amount} ({label}): {reason}. Total {total}/15.",
+                                    amount=amount, kind=kind, reason=reason, total=total),
+                      kind=kind, amount=amount, total=total, **keyed("reason", reason))
 
     def unlock_achievement(self, name: str) -> None:
         if name in self.achievements:
             return
         self.achievements.append(name)
         logging.info(f"ACHIEVEMENT UNLOCKED: {name}")
-        self.emit("achievement", f"🏆 Achievement unlocked: {name}", name=name)
+        self.emit("achievement",
+                  textkeys.text("event.achievement", f"🏆 Achievement unlocked: {name}", id=identifier(name)),
+                  name=name, id=identifier(name))
 
     def _end_game(self, reason: str, text: str) -> None:
         self.game_over = True
         self.game_over_reason = reason
         logging.critical(f"GAME OVER: {reason}")
-        self.emit("game_over", text, reason=reason)
+        self.emit("game_over", text, **keyed("reason", reason))
 
     def _researched(self, tech_id: str) -> bool:
         tech = self.technologies.get(tech_id)
@@ -1460,14 +1585,17 @@ class ContactProgram:
     def tech_lock_reason(self, tech) -> Optional[str]:
         """Why an otherwise available technology cannot be researched right now (None if it can)."""
         if tech.tier >= 5 and not self.integration.can_research_tier5():
-            return f"requires 40% integration progress (currently {self.integration.integration_level:.0%})"
+            level = f"{self.integration.integration_level:.0%}"
+            return textkeys.text("tech.locked.integration",
+                                 f"requires 40% integration progress (currently {level})",
+                                 required=40, current=int(level[:-1]))
         return None
 
     def _transmission_bonus(self) -> float:
         """Extra response chance from high-power directed transmissions."""
         return 0.10 if self.has_laser_sails else 0.0
 
-    FLEET_SPEED_C = 0.10  # hostile fleets travel at a tenth of light speed (no FTL in this universe)
+    FLEET_SPEED_C = FLEET_SPEED_C  # hostile fleets travel at a tenth of light speed (no FTL in this universe)
 
     def base_research_income(self) -> float:
         """Research points per generation from funding alone."""
@@ -1477,10 +1605,61 @@ class ContactProgram:
         """Research points per generation before the integration efficiency modifier."""
         return self.base_research_income() + sum(t.passive_rp for t in self.technologies.values() if t.researched)
 
+    def fleet_generations(self, system) -> int:
+        """Generations from our transmission to the landing of a fleet sent on reading it."""
+        years = system.distance + system.distance / self.FLEET_SPEED_C
+        return max(2, math.ceil(years / 25))
+
     def attack_arrival_generation(self, system) -> int:
         """When a fleet launched in reply to our message reaches Earth: light-speed message out, slow fleet back."""
-        years = system.distance + system.distance / self.FLEET_SPEED_C
-        return self.generation + max(2, math.ceil(years / 25))
+        return self.generation + self.fleet_generations(system)
+
+    def all_clear_years(self, system) -> int:
+        """Whole years from a transmission to the landing of a fleet launched on reading it.
+
+        `allClearYears` of `spec/TimeSpec.lean`: the `fleet` rule as years. Added to the send
+        year it is the message's `all_clear_year`: by then a fleet sent in answer has landed.
+        """
+        return GENERATION_YEARS * self.fleet_generations(system)
+
+    def launch_year_answering_message(self, system) -> int:
+        """The year a fleet leaves `system` when it is launched on reading a message sent now.
+
+        The light of that launch travels with the reply and is back `2 x distance` years after
+        we transmit; rounded up to a whole year that is the fleet's `launch_seen_year`. The
+        launch is dated one light-time (`launch_seen_years`, rounded up) before it, so the two
+        dates never show light arriving early, and the launch year is within one year of the
+        moment our message is read.
+        """
+        return self.current_year + math.ceil(2 * system.distance) - system.launch_seen_years()
+
+    def launch_year_of(self, warning) -> int:
+        """The year a listed fleet left its star.
+
+        Recorded when the launch was scheduled. A warning from a save written before that has
+        no year, and one is derived from what such a save does hold: the fleet left early enough
+        to land in its arrival generation at its speed, and early enough for its launch light to
+        have been here in the generation the warning was raised.
+        """
+        if warning.launch_year is not None:
+            return int(warning.launch_year)
+        distance_milli = round(warning.source.distance * 1000)
+        speed_milli = round(warning.speed_c * 1000)
+        travel_years = -(-distance_milli // speed_milli)          # rounded up
+        arrival_year = self.start_year + (warning.arrival_gen - 1) * GENERATION_YEARS
+        detected_year = self.start_year + (warning.detected_gen - 1) * GENERATION_YEARS
+        return min(arrival_year - travel_years, detected_year - warning.source.launch_seen_years())
+
+    def inferred_distance_ly(self, warning) -> float:
+        """Where a listed fleet must be now, in light-years from Earth: arithmetic, not a sighting.
+
+        The source's distance minus speed x years since the launch, never below zero, to one
+        decimal. Worked in thousandths of a light-year so the figure does not depend on how a
+        platform rounds a binary fraction.
+        """
+        years = self.current_year - self.launch_year_of(warning)
+        remaining_milli = round(warning.source.distance * 1000) - round(warning.speed_c * 1000) * years
+        return ((max(0, remaining_milli) + 50) // 100) / 10
 
     def calculate_ap(self):
         """Calculate Action Points for the current generation"""
@@ -1510,6 +1689,12 @@ class ContactProgram:
         away is `state_at(current_year - round(d))`.
         """
         return self.start_year + (self.generation - 1) * 25
+
+    @property
+    def demo_ended(self) -> bool:
+        """Whether a scenario game has reached the generation after its last: nothing more is
+        offered then, and the front-end shows the end card."""
+        return self.scenario is not None and self.generation > int(self.scenario_last_generation)
 
     @property
     def tech_level(self) -> int:
@@ -1632,12 +1817,16 @@ class ContactProgram:
         # Check minimum generation requirement
         if self.generation < tech.min_generation:
             min_year = self.start_year + ((tech.min_generation - 1) * 25)
-            self.message = f"Technology not yet available. Unlocks in Generation {tech.min_generation} (Year {min_year})."
+            self.message = textkeys.text(
+                "message.research.not_yet",
+                f"Technology not yet available. Unlocks in Generation {tech.min_generation} (Year {min_year}).",
+                generation=tech.min_generation, year=min_year)
             return False
 
         lock_reason = self.tech_lock_reason(tech)
         if lock_reason:
-            self.message = f"{tech.name} is locked: {lock_reason}."
+            self.message = textkeys.text("message.research.locked", f"{tech.name} is locked: {lock_reason}.",
+                                         tech=tech.id, reason=lock_reason)
             return False
             
         # Director Science Skill: Reduces research cost
@@ -1646,14 +1835,18 @@ class ContactProgram:
         effective_cost = int(tech.cost * cost_modifier)
         
         if self.research_points < effective_cost:
-            self.message = f"Not enough Research Points! Need {effective_cost} (Base: {tech.cost}, Director Efficiency: {int((1-cost_modifier)*100)}%)"
+            self.message = textkeys.text(
+                "message.research.too_dear",
+                f"Not enough Research Points! Need {effective_cost} (Base: {tech.cost}, Director Efficiency: {int((1-cost_modifier)*100)}%)",
+                need=effective_cost, base=tech.cost, efficiency=int((1-cost_modifier)*100))
             return False
             
         # Check prerequisites
         for prereq_id in tech.prerequisites:
             if prereq_id not in self.technologies or not self.technologies[prereq_id].researched:
                 prereq_name = self.technologies[prereq_id].name if prereq_id in self.technologies else prereq_id
-                self.message = f"Prerequisite not met: {prereq_name}"
+                self.message = textkeys.text("message.research.prerequisite", f"Prerequisite not met: {prereq_name}",
+                                             tech=prereq_id)
                 return False
         
         # Handle Swan Song discount
@@ -1668,7 +1861,10 @@ class ContactProgram:
                  discount_msg = f" (Discounted by {int(swan_discount*100)}%)"
 
         if self.research_points < final_cost:
-            self.message = f"Not enough Research Points! Need {final_cost} (Base: {tech.cost}, Dir: {int(effective_cost)}, Discount: {int(swan_discount*100)}%)"
+            self.message = textkeys.text(
+                "message.research.too_dear_discounted",
+                f"Not enough Research Points! Need {final_cost} (Base: {tech.cost}, Dir: {int(effective_cost)}, Discount: {int(swan_discount*100)}%)",
+                need=final_cost, base=tech.cost, director_cost=int(effective_cost), discount=int(swan_discount*100))
             return False
             
         # Consume discount if used
@@ -1678,14 +1874,26 @@ class ContactProgram:
         # Research complete
         self.research_points -= final_cost
         tech.researched = True
-        self.note_player_action("research_tech", f"Researched {tech.name}", f"{final_cost} RP")
+        self.note_player_action("research_tech",
+                                textkeys.text("log.research_tech", f"Researched {tech.name}", tech=tech.id),
+                                textkeys.text("cost.rp", f"{final_cost} RP", n=final_cost))
         self.stats["techs_researched"] += 1
-        self.message = f"Researched {tech.name}!{discount_msg}\nDirector Efficiency Saved {tech.cost - effective_cost} RP."
+        # The message is built line by line, each line keeping its reference; the special
+        # effect of the technology and the integration read-out add theirs below.
+        researched = f"Researched {tech.name}!{discount_msg}"
+        lines = [
+            textkeys.text("message.research.done_discounted", researched, tech=tech.id,
+                          discount=int(swan_discount*100)) if discount_msg else
+            textkeys.text("message.research.done", researched, tech=tech.id),
+            textkeys.text("message.research.saved", f"Director Efficiency Saved {tech.cost - effective_cost} RP.",
+                          rp=tech.cost - effective_cost),
+        ]
         logging.info(f"Researched Technology: {tech.name} (Tier {tech.tier}, Gen {self.generation})")
         
         # Apply special effects
         if tech.special:
-            self._apply_tech_special_effect(tech)
+            lines.extend(self._apply_tech_special_effect(tech))
+        self.message = textkeys.join(lines, "\n")
         
         # Check for doctrine choice
         if tech.doctrine_choice:
@@ -1693,122 +1901,129 @@ class ContactProgram:
             
         return False
 
-    def _apply_tech_special_effect(self, tech):
-        """Apply special effects from technology research"""
+    def _apply_tech_special_effect(self, tech) -> List[str]:
+        """Apply special effects from technology research; the lines they add to the message."""
+        lines: List[str] = []
         if tech.special == "passive_defense_40":
             self.passive_defense_bonus = 0.6
             logging.info(f"PASSIVE DEFENSE ACTIVATED: {tech.name} - 40% damage reduction")
-            self.message += f"\n🛡️ Passive Defense Online: All future attacks reduced by 40%"
+            lines.append(textkeys.text("message.effect.passive_defense", "🛡️ Passive Defense Online: All future attacks reduced by 40%"))
             
         elif tech.special == "warning_time_bonus_2":
             self.warning_time_bonus = 2
             logging.info(f"EARLY WARNING ACTIVATED: {tech.name} - +2 generations warning time")
-            self.message += f"\n⚠️ Early Warning Active: +2 generations to prepare for attacks"
+            lines.append(textkeys.text("message.effect.early_warning", "⚠️ Early Warning Active: +2 generations to prepare for attacks"))
             
         elif tech.special == "prevents_annihilation":
             self.has_backup_colonies = True
             logging.info(f"BACKUP COLONIES ESTABLISHED: {tech.name}")
-            self.message += f"\n🌍 Backup Colonies Online: Humanity no longer depends on Earth alone"
+            lines.append(textkeys.text("message.effect.backup_colonies", "🌍 Backup Colonies Online: Humanity no longer depends on Earth alone"))
             
         elif tech.special == "reduces_leakage":
             self.cloaking_active = True
             logging.info(f"CLOAKING ACTIVATED: {tech.name}")
-            self.message += f"\n🔇 Cloaking Active: Earth's electromagnetic signature reduced"
+            lines.append(textkeys.text("message.effect.cloaking", "🔇 Cloaking Active: Earth's electromagnetic signature reduced"))
             
         elif tech.special == "unlocks_ai_advisor":
             self.ai_advisor_unlocked = True
             logging.info(f"AI ADVISOR UNLOCKED: {tech.name}")
-            self.message += f"\n🤖 AI Strategic Advisor unlocked!"
+            lines.append(textkeys.text("message.effect.advisor", "🤖 AI Strategic Advisor unlocked!"))
             
         elif tech.special == "unlock_post_bio_contact":
             self.can_contact_post_biological = True
             logging.info(f"POST-BIOLOGICAL CONTACT: {tech.name}")
-            self.message += f"\n✨ Post-Biological Contact enabled!"
+            lines.append(textkeys.text("message.effect.post_biological", "✨ Post-Biological Contact enabled!"))
             
         elif tech.special == "ultimate_survival":
             self.ultimate_survival = True
             logging.info(f"ULTIMATE SURVIVAL: {tech.name}")
-            self.message += f"\n🚀 Emergency Evacuation: Humanity WILL survive any attack"
+            lines.append(textkeys.text("message.effect.evacuation", "🚀 Emergency Evacuation: Humanity WILL survive any attack"))
             
         elif tech.special == "reduces_ecological_risk":
             self.ecological_risk = max(0.0, self.ecological_risk - 0.10)
             logging.info(f"ECOLOGICAL REMEDIATION: {tech.name} - Risk reduced by 10%")
-            self.message += f"\n🌱 Planetary Remediation: Ecological Risk reduced by 10%"
+            lines.append(textkeys.text("message.effect.remediation", "🌱 Planetary Remediation: Ecological Risk reduced by 10%"))
         
         elif tech.special == "passive_eco_scrubbing":
             logging.info(f"ECO TECHNOLOGY: {tech.name} - Passive scrubbing enabled")
-            self.message += f"\n🍃 Atmospheric Scrubbing: Passive ecological repair initiated"
+            lines.append(textkeys.text("message.effect.scrubbing", "🍃 Atmospheric Scrubbing: Passive ecological repair initiated"))
             
         elif tech.special == "unlocks_nano_ecology":
             logging.info(f"ECO TECHNOLOGY: {tech.name} - Nano-swarm ready")
-            self.message += f"\n🌫️ Nano-Ecological Swarm: Active ecological purge capability unlocked"
+            lines.append(textkeys.text("message.effect.nano_swarm", "🌫️ Nano-Ecological Swarm: Active ecological purge capability unlocked"))
         
         # === PASSIVE LEAKAGE MITIGATION TECHS ===
         elif tech.special == "reduces_leakage_30":
             self.leakage_multiplier *= 0.7
             logging.info(f"LEAKAGE REDUCTION: {tech.name} - 30%")
-            self.message += f"\n📡 Directional Transmission: Broadcast leakage reduced by 30%"
+            lines.append(textkeys.text("message.effect.leakage_30", "📡 Directional Transmission: Broadcast leakage reduced by 30%"))
         
         elif tech.special == "reduces_leakage_50":
             self.leakage_multiplier *= 0.5
             logging.info(f"LEAKAGE REDUCTION: {tech.name} - 50%")
-            self.message += f"\n🔇 Radio Silence Protocol: Broadcast leakage reduced by 50%"
+            lines.append(textkeys.text("message.effect.leakage_50", "🔇 Radio Silence Protocol: Broadcast leakage reduced by 50%"))
         
         elif tech.special == "reduces_leakage_80":
             self.leakage_multiplier *= 0.2
             self.cloaking_active = True
             logging.info(f"LEAKAGE REDUCTION: {tech.name} - 80%")
-            self.message += f"\n👻 Civilization Cloaking: Broadcast leakage reduced by 80%"
+            lines.append(textkeys.text("message.effect.leakage_80", "👻 Civilization Cloaking: Broadcast leakage reduced by 80%"))
         
         elif tech.special == "dark_forest_protocol":
             self.leakage_multiplier = 0.0
             self.public_support = max(0, self.public_support - 50)
             logging.info(f"DARK FOREST PROTOCOL ACTIVATED: {tech.name}")
-            self.message += f"\n🌑 Dark Forest Protocol: Complete electromagnetic silence (-50% public support)"
+            lines.append(textkeys.text("message.effect.total_silence", "🌑 Dark Forest Protocol: Complete electromagnetic silence (-50% public support)"))
         
         # === PROPULSION TECHNOLOGY UNLOCKS ===
         elif tech.special == "unlocks_solar_sails":
             self.has_solar_sails = True
             logging.info(f"PROPULSION UNLOCKED: {tech.name}")
-            self.message += f"\n☀️ Solar Sails: Foundation for advanced propulsion"
+            lines.append(textkeys.text("message.effect.solar_sails", "☀️ Solar Sails: Foundation for advanced propulsion"))
         
         elif tech.special == "unlocks_laser_sails":
             self.has_laser_sails = True
             self.message_delivery_speed = 0.175
             logging.info(f"PROPULSION UNLOCKED: {tech.name} - 0.175c")
-            self.message += f"\n🚀 Laser Sails: high-power directed transmissions, +10% response chance"
+            lines.append(textkeys.text("message.effect.laser_sails", "🚀 Laser Sails: high-power directed transmissions, +10% response chance"))
         
         elif tech.special == "unlocks_von_neumann_defense":
             self.von_neumann_defense_bonus = 0.7
             logging.info(f"DEFENSE UNLOCKED: {tech.name}")
-            self.message += f"\n🛡️ Von Neumann Defense: +30% defense against probe attacks"
+            lines.append(textkeys.text("message.effect.von_neumann", "🛡️ Von Neumann Defense: +30% defense against probe attacks"))
         
         elif tech.special == "unlocks_fusion_propulsion":
             self.has_fusion_propulsion = True
             self.can_send_heavy_probes = True
             logging.info(f"PROPULSION UNLOCKED: {tech.name}")
-            self.message += f"\n⚛️ Fusion Propulsion: Heavy payload delivery capability"
+            lines.append(textkeys.text("message.effect.fusion", "⚛️ Fusion Propulsion: Heavy payload delivery capability"))
         
         elif tech.special == "unlocks_genesis":
             self.genesis.unlocked = True
             logging.info(f"GENESIS PROJECT UNLOCKED: {tech.name}")
-            self.message += f"\n🌱 Genesis Project unlocked: sterile worlds can now be seeded with Earth life"
+            lines.append(textkeys.text("message.effect.genesis", "🌱 Genesis Project unlocked: sterile worlds can now be seeded with Earth life"))
 
         # === INTEGRATION PROGRESS ===
         elif tech.special == "integration_30":
             self.integration.add_integration(0.3, tech.name)
-            self.message += f"\n🧬 {tech.name}: +30% integration progress (+2 Fermi evidence)"
-            self.add_fermi_evidence("great_filter_evidence", 2, f"{tech.name} advances the biological-technological transition", announce=False)
+            lines.append(textkeys.text("message.effect.integration_30",
+                                       f"🧬 {tech.name}: +30% integration progress (+2 Fermi evidence)",
+                                       tech=tech.id))
+            self.add_fermi_evidence("great_filter_evidence", 2, self._transition_reason(tech), announce=False)
         
         elif tech.special == "integration_40":
             self.integration.add_integration(0.4, tech.name)
-            self.message += f"\n🧠 {tech.name}: +40% integration progress (+2 Fermi evidence)"
-            self.add_fermi_evidence("great_filter_evidence", 2, f"{tech.name} advances the biological-technological transition", announce=False)
+            lines.append(textkeys.text("message.effect.integration_40",
+                                       f"🧠 {tech.name}: +40% integration progress (+2 Fermi evidence)",
+                                       tech=tech.id))
+            self.add_fermi_evidence("great_filter_evidence", 2, self._transition_reason(tech), announce=False)
         
         elif tech.special == "integration_60":
             self.integration.add_integration(0.6, tech.name)
-            self.message += f"\n💾 {tech.name}: +60% integration progress (+2 Fermi evidence)"
-            self.add_fermi_evidence("great_filter_evidence", 2, f"{tech.name} advances the biological-technological transition", announce=False)
+            lines.append(textkeys.text("message.effect.integration_60",
+                                       f"💾 {tech.name}: +60% integration progress (+2 Fermi evidence)",
+                                       tech=tech.id))
+            self.add_fermi_evidence("great_filter_evidence", 2, self._transition_reason(tech), announce=False)
             
         elif tech.special == "integration_variable":
             # The integration amount is decided by the doctrine choice that follows
@@ -1818,16 +2033,24 @@ class ContactProgram:
             self.self_destruct_risk = 0.001
             self.integration.add_integration(0.1, tech.name)
             logging.info(f"HYBRID CIVILIZATION ACHIEVED")
-            self.message += f"\n✨ HYBRID CIVILIZATION COMPLETE ✨\nSelf-destruct risk minimized."
+            lines.append(textkeys.text("message.effect.hybrid", "✨ HYBRID CIVILIZATION COMPLETE ✨"))
+            lines.append(textkeys.text("message.effect.hybrid_risk", "Self-destruct risk minimized."))
             
         if hasattr(self, 'integration'):
-            self.message += self.integration.get_display_message(self.generation)
+            lines.extend(self.integration.get_display_lines(self.generation))
+        return lines
+
+    @staticmethod
+    def _transition_reason(tech) -> str:
+        """Why a Transcendence technology counts as Great Filter evidence."""
+        return textkeys.text("fermi.reason.transition",
+                             f"{tech.name} advances the biological-technological transition", tech=tech.id)
 
     def choose_doctrine(self, tech_id: str, option_index: int) -> None:
         """Apply the effects of a doctrine choice attached to a researched technology."""
         tech = self.technologies.get(tech_id)
         if tech is None or not tech.doctrine_choice:
-            self.message = "No doctrine choice available for that technology."
+            self.message = textkeys.text("message.doctrine.none", "No doctrine choice available for that technology.")
             return
         options = tech.doctrine_choice["options"]
         if not 0 <= option_index < len(options):
@@ -1839,30 +2062,46 @@ class ContactProgram:
 
         if "integration" in effects:
             self.integration.add_integration(effects["integration"], f"{tech.name}: {option['name']}")
-            self.add_fermi_evidence("great_filter_evidence", 2, f"{tech.name} advances the biological-technological transition", announce=False)
-            details.append(f"+{int(effects['integration'] * 100)}% integration, +2 Fermi evidence (Great Filter)")
+            self.add_fermi_evidence("great_filter_evidence", 2, self._transition_reason(tech), announce=False)
+            details.append(textkeys.text(
+                "message.doctrine.integration",
+                f"+{int(effects['integration'] * 100)}% integration, +2 Fermi evidence (Great Filter)",
+                percent=int(effects['integration'] * 100)))
         if "public_support" in effects:
             self.public_support = max(0, min(100, self.public_support + effects["public_support"]))
-            details.append(f"{effects['public_support']:+.0f}% public support")
+            details.append(textkeys.text("message.doctrine.support", f"{effects['public_support']:+.0f}% public support",
+                                         percent=float(f"{effects['public_support']:.0f}")))
         for key in ("self_destruct_modifier", "self_destruct_risk"):
             if key in effects:
                 self.self_destruct_risk = max(0.0, self.self_destruct_risk + effects[key])
-                details.append(f"{effects[key] * 100:+.1f}% self-destruct risk")
+                details.append(textkeys.text("message.doctrine.risk", f"{effects[key] * 100:+.1f}% self-destruct risk",
+                                             percent=float(f"{effects[key] * 100:.1f}")))
         if "funding" in effects:
             self.funding = max(0, min(100, self.funding + effects["funding"]))
-            details.append(f"{effects['funding']:+.0f}% funding")
+            details.append(textkeys.text("message.doctrine.funding", f"{effects['funding']:+.0f}% funding",
+                                         percent=float(f"{effects['funding']:.0f}")))
 
         self.active_doctrines.append(option["name"])
+        doctrine_id = f"{tech.id}.{option_index}"
         summary = f"Doctrine adopted: {option['name']}"
         if details:
             summary += " (" + "; ".join(details) + ")"
-        self.message = (self.message + "\n\n" if self.message else "") + summary
-        self.log_action("choose_doctrine", f"Adopted the doctrine {option['name']}", "no AP")
+            summary = textkeys.text("message.doctrine.adopted_with", summary, doctrine=doctrine_id,
+                                    details=textkeys.join(details, "; "))
+        else:
+            summary = textkeys.text("message.doctrine.adopted", summary, doctrine=doctrine_id)
+        # The research message stays above it, as the console shows the two together.
+        self.message = textkeys.join([self.message, summary], "\n\n") if self.message else summary
+        self.log_action("choose_doctrine",
+                        textkeys.text("log.choose_doctrine", f"Adopted the doctrine {option['name']}",
+                                      doctrine=doctrine_id),
+                        textkeys.text("cost.no_ap", "no AP"))
         logging.info(f"Doctrine Adopted: {option['name']} for {tech.name}")
 
     def _schedule_attack(self, system, arrival_gen: int, attack_type: str = "fleet",
                          note: str = "", announce: bool = True,
-                         source_stage: Optional[str] = None) -> AttackWarning:
+                         source_stage: Optional[str] = None,
+                         launch_year: Optional[int] = None) -> AttackWarning:
         """Register an incoming attack. The Early Warning Network adds preparation time.
 
         `source_stage` is what the source was when it *launched* - the receipt year for a fleet
@@ -1875,36 +2114,51 @@ class ContactProgram:
         if source_stage is None and system.civilization_stage is not None:
             source_stage = system.civilization_stage.name
         warning = AttackWarning(system, arrival, self.generation, attack_type=attack_type,
-                                source_stage_name=source_stage)
+                                source_stage_name=source_stage, launch_year=launch_year)
         self.pending_attack_warnings.append(warning)
         system.has_detected_earth = True
         self.stats["attacks_scheduled"] += 1
-        self.add_fermi_evidence("dark_forest_evidence", 1, f"hostile launch from {system.name}", announce=announce)
+        self.add_fermi_evidence("dark_forest_evidence", 1,
+                                textkeys.text("fermi.reason.hostile_launch", f"hostile launch from {system.name}",
+                                              system=system.name),
+                                announce=announce)
         eta = warning.get_etas_remaining(self.generation)
         year = self.start_year + (arrival - 1) * 25
         logging.critical(f"HOSTILE LAUNCH: {system.name} ({attack_type}) - arrival Gen {arrival} ({eta} gens to prepare)")
         if announce:
-            self.emit("attack_warning",
-                      f"⚠️ HOSTILE LAUNCH DETECTED: {warning.type_label} from {system.name}.\n"
-                      f"ETA: Generation {arrival} (Year {year}) - {eta} generation(s) to prepare.{note}\n"
-                      "Use Defensive Actions to prepare.",
-                      system=system.name, arrival_gen=arrival, eta=eta, attack_type=attack_type)
+            english = (f"⚠️ HOSTILE LAUNCH DETECTED: {warning.type_label} from {system.name}.\n"
+                       f"ETA: Generation {arrival} (Year {year}) - {eta} generation(s) to prepare.{note}\n"
+                       "Use Defensive Actions to prepare.")
+            cause = _launch_cause(note)
+            # A note this version does not know (a hand-edited save) cannot be named by an id:
+            # the warning then goes out as words alone.
+            text = english if cause is None else textkeys.text(
+                "event.attack_warning", english, attack_type=attack_type, system=system.name,
+                generation=arrival, year=year, eta=eta, cause=cause)
+            self.emit("attack_warning", text,
+                      system=system.name, arrival_gen=arrival, eta=eta, attack_type=attack_type,
+                      **({} if cause is None else {"cause": cause}))
         return warning
 
     def _launch_fleet(self, system, arrival_gen: int, detect_gen: int, attack_type: str = "fleet",
-                      note: str = "", source_stage: Optional[str] = None) -> None:
+                      note: str = "", source_stage: Optional[str] = None,
+                      launch_year: Optional[int] = None) -> None:
         """A fleet sets out. Nobody on Earth knows until the light of the launch gets here.
 
         `detect_gen` is when that light arrives; `_reveal_launches` turns the entry into a
         warning then. The system is marked now so that it does not launch twice. Rounding to
         whole generations can put the nearest stars' probes in the same generation as their own
         launch light, so the strike is held to at least one generation after it.
+
+        `launch_year` is the year it leaves its star. It stays in this hidden entry until the
+        launch light arrives, and is shown only on the warning that light raises.
         """
         system.has_detected_earth = True
         self.pending_launches.append({
             "system": system.name, "detect_gen": detect_gen,
             "arrival_gen": max(arrival_gen, detect_gen + 1), "source_stage": source_stage,
-            "attack_type": attack_type, "note": note})
+            "attack_type": attack_type, "note": note,
+            "launch_year": None if launch_year is None else int(launch_year)})
         logging.critical(f"LAUNCH (not yet visible): {system.name} ({attack_type}) - seen Gen {detect_gen}, "
                          f"arrives Gen {max(arrival_gen, detect_gen + 1)}")
 
@@ -1913,34 +2167,53 @@ class ContactProgram:
         attack_type = random.choice(["corrupted_technology", "societal_manipulation", "false_hope_signal", "philosophical_weapon"])
         self.stats["info_attacks"] += 1
 
+        losses: Dict[str, int] = {}
         if attack_type == "corrupted_technology":
             rp_loss = random.randint(100, 300)
             self.research_points = max(0, self.research_points - rp_loss)
+            losses = {"rp_loss": rp_loss}
             detail = f"Corrupted technical data spread through our research networks (-{rp_loss} RP)."
         elif attack_type == "societal_manipulation":
             support_loss = random.randint(15, 30)
             self.public_support -= support_loss
+            losses = {"support_loss": support_loss}
             detail = f"Engineered memes fracture public opinion (-{support_loss}% support)."
         elif attack_type == "false_hope_signal":
             funding_loss = random.randint(10, 25)
             support_loss = random.randint(5, 15)
             self.funding -= funding_loss
             self.public_support -= support_loss
+            losses = {"funding_loss": funding_loss, "support_loss": support_loss}
             detail = f"A false promise of salvation collapses when exposed (-{funding_loss}% funding, -{support_loss}% support)."
         else:
             self.self_destruct_risk += 0.01
             support_loss = random.randint(10, 20)
             self.public_support -= support_loss
+            losses = {"support_loss": support_loss}
             detail = f"A philosophical weapon seeds despair in our institutions (+1% self-destruct risk, -{support_loss}% support)."
 
         logging.critical(f"Info Attack {system_name}: {attack_type}")
-        self.emit("info_attack", f"⚠️ INFORMATION ATTACK FROM {system_name.upper()} ⚠️\n{detail}",
-                  system=system_name, attack_type=attack_type)
-        self.add_fermi_evidence("dark_forest_evidence", 1, f"information warfare from {system_name}")
+        english = f"⚠️ INFORMATION ATTACK FROM {system_name.upper()} ⚠️\n{detail}"
+        if attack_type == "corrupted_technology":
+            text = textkeys.text("event.info_attack.corrupted_technology", english, system=system_name, **losses)
+        elif attack_type == "societal_manipulation":
+            text = textkeys.text("event.info_attack.societal_manipulation", english, system=system_name, **losses)
+        elif attack_type == "false_hope_signal":
+            text = textkeys.text("event.info_attack.false_hope_signal", english, system=system_name, **losses)
+        else:
+            text = textkeys.text("event.info_attack.philosophical_weapon", english, system=system_name, **losses)
+        self.emit("info_attack", text, system=system_name, attack_type=attack_type, **losses)
+        self.add_fermi_evidence("dark_forest_evidence", 1,
+                                textkeys.text("fermi.reason.information_warfare",
+                                              f"information warfare from {system_name}", system=system_name))
 
         if self.public_support < 10 or self.funding < 20:
-            self._end_game(f"The program was terminated after information warfare from {system_name}.",
-                           "PROGRAM TERMINATED: information warfare destroyed public trust in the contact program.")
+            self._end_game(
+                textkeys.text("gameover.information_warfare",
+                              f"The program was terminated after information warfare from {system_name}.",
+                              system=system_name),
+                textkeys.text("event.game_over.information_warfare",
+                              "PROGRAM TERMINATED: information warfare destroyed public trust in the contact program."))
 
     def handle_philosophical_event_choice(self, choice_index: int) -> bool:
         """
@@ -1961,7 +2234,7 @@ class ContactProgram:
         self.add_fermi_evidence("great_filter_evidence", 1, f"humanity confronted {event.name}", announce=False)
 
         # Build response message
-        self.message = f"""============================================================
+        self.message = textkeys.text("message.event_answered", f"""============================================================
          🤔 PHILOSOPHICAL EVENT: {event.name}
 ============================================================
 
@@ -1971,8 +2244,11 @@ CHOICE: {event.chosen_option}
 
 +1 Fermi evidence (Great Filter): humanity confronted this crisis.
 ============================================================
-"""
-        self.log_action("respond_event", f"Answered {event.name}: {event.chosen_option}", "no AP")
+""", event=event.name, choice=event.chosen_option, result=result_message)
+        self.log_action("respond_event",
+                        textkeys.text("log.respond_event", f"Answered {event.name}: {event.chosen_option}",
+                                      event=event.name, choice=event.chosen_option),
+                        textkeys.text("cost.no_ap", "no AP"))
         logging.info(f"PHILOSOPHICAL EVENT RESOLVED: {event.name} -> {event.chosen_option}")
 
         # Clear pending event
@@ -2008,6 +2284,8 @@ YOUR CHOICE:
     # ------------------------------------------------------------------ generation processing
     def advance_generation(self):
         """End the current generation: decay, risks, arrivals, attacks, income, victory checks."""
+        if self.demo_ended:
+            return  # the scenario stops here; `available_actions()` offers nothing either
         # Anti-stagnation bookkeeping, before anything can return early: a generation the
         # player spent no action in extends the idle streak, any action at all breaks it.
         if self.actions_this_generation == 0:
@@ -2022,7 +2300,10 @@ YOUR CHOICE:
         self.generation += 1
         year = self.start_year + (self.generation - 1) * 25
         logging.info(f"--- Advanced to Generation {self.generation} (Year {year}) ---")
-        self.emit("generation_start", f"── Generation {self.generation} begins (Year {year}) ──", year=year)
+        self.emit("generation_start",
+                  textkeys.text("event.generation_start", f"── Generation {self.generation} begins (Year {year}) ──",
+                                generation=self.generation, year=year),
+                  year=year)
 
         # Twenty-five more years of light have arrived: bring every system's observed state up
         # to date and report the differences before anything else happens this generation.
@@ -2041,8 +2322,11 @@ YOUR CHOICE:
         integration_support_penalty = self.integration.get_support_penalty(self.generation)
         if integration_support_penalty < 0:
             self.public_support += integration_support_penalty
-            self.emit("crisis", f"🧬 Integration crisis: public support {integration_support_penalty:+.0f}% "
-                                "(our biology and our technology are pulling apart).")
+            self.emit("crisis", textkeys.text(
+                "event.crisis.integration",
+                f"🧬 Integration crisis: public support {integration_support_penalty:+.0f}% "
+                "(our biology and our technology are pulling apart).",
+                support=int(integration_support_penalty)))
 
         # Risks: the biology-technology mismatch keeps growing until the two are integrated
         self.self_destruct_risk = self._next_self_destruct_risk()
@@ -2055,20 +2339,25 @@ YOUR CHOICE:
             self.public_support += 1.0
         if "Intuitive" in self.current_director.traits and random.random() < 0.05:
             self.research_points += 50
-            self.emit("bonus", "💡 The director's intuition pays off: +50 RP.")
+            self.emit("bonus", textkeys.text("event.bonus.intuition", "💡 The director's intuition pays off: +50 RP.",
+                                             rp=50))
 
         filter_modifier = self.integration.get_filter_risk_modifier(self.generation)
         adjusted_self_destruct = self.self_destruct_risk * filter_modifier if self.generation > 30 else 0.0
         if random.random() < adjusted_self_destruct:
-            self._end_game("Humanity destroyed itself; the contact program died with its civilization.",
-                           "💀 GAME OVER: SELF-DESTRUCTION 💀\n\n"
-                           "The instincts that built the program outran the wisdom needed to survive it.\n"
-                           "Somewhere, a listener notes that another young voice has gone quiet.")
+            self._end_game(
+                textkeys.text("gameover.self_destruction",
+                              "Humanity destroyed itself; the contact program died with its civilization."),
+                textkeys.text("event.game_over.self_destruction",
+                              "💀 GAME OVER: SELF-DESTRUCTION 💀\n\n"
+                              "The instincts that built the program outran the wisdom needed to survive it.\n"
+                              "Somewhere, a listener notes that another young voice has gone quiet."))
             return
 
         if self.generation > 30 and random.random() < self.ecological_risk:
             self.public_support -= 15
-            self.emit("crisis", "🌍 EVENT: Ecological collapse. Public support -15%.")
+            self.emit("crisis", textkeys.text("event.crisis.ecological",
+                                              "🌍 EVENT: Ecological collapse. Public support -15%.", support=-15))
 
         # Responses arriving this generation, and the trap fleets some of them were hiding
         self._deliver_responses()
@@ -2083,9 +2372,9 @@ YOUR CHOICE:
         if self.game_over:
             return
 
-        # WOW! Signal: Generation 144
-        if self.wow_signal.check_gen144_event():
-            self.wow_signal.trigger_gen144_event()
+        # WOW! Signal: the answer to 1977, when light has had time to bring one
+        if self.wow_signal.response_is_due():
+            self.wow_signal.resolve_response()
             if self.game_over:
                 return
 
@@ -2124,8 +2413,10 @@ YOUR CHOICE:
         if self.idle_generations >= 2 and self.idle_generations % 2 == 0:
             briefing = self.ai_advisor._rule_based_briefing(self)
             self.emit("briefing",
-                      f"Mission analyst's briefing (the program has been idle for "
-                      f"{self.idle_generations} generations):{briefing}",
+                      textkeys.text("event.briefing",
+                                    f"Mission analyst's briefing (the program has been idle for "
+                                    f"{self.idle_generations} generations):{briefing}",
+                                    idle_generations=self.idle_generations, briefing=briefing),
                       idle_generations=self.idle_generations)
 
         # Genesis Project worlds evolve
@@ -2136,7 +2427,7 @@ YOUR CHOICE:
         if len(contacted) >= CONTACT_VICTORY_GOAL and not self.victory:
             self.victory = True
             names = ", ".join(s.name for s in contacted)
-            self.emit("victory", f"""
+            self.emit("victory", textkeys.text("event.victory.contact", f"""
 ============================================================
        🎉 ACHIEVEMENT UNLOCKED: FIRST CONTACT NETWORK 🎉
 ============================================================
@@ -2147,14 +2438,16 @@ Humanity is no longer alone in the dark.
 The program continues. Foster these relationships, warn them of dangers,
 or seek the answer to the ultimate question.
 ============================================================
-""", contacts=[s.name for s in contacted])
+""", count=len(contacted), systems=[s.name for s in contacted]), contacts=[s.name for s in contacted])
             self.unlock_achievement("First Contact Network")
             logging.info("CONTACT VICTORY (game continues)")
 
         # Defunding
         if self.funding < 20 or self.public_support < 10:
-            self._end_game("The contact program was defunded: public support collapsed.",
-                           "GAME OVER: The contact program has been defunded due to lack of results or public support.")
+            self._end_game(
+                textkeys.text("gameover.defunded", "The contact program was defunded: public support collapsed."),
+                textkeys.text("event.game_over.defunded",
+                              "GAME OVER: The contact program has been defunded due to lack of results or public support."))
             return
 
         # Philosophical crisis events
@@ -2163,7 +2456,9 @@ or seek the answer to the ultimate question.
             if event:
                 self.pending_philosophical_event = event
                 self.emit("philosophical_event",
-                          f"🤔 PHILOSOPHICAL CRISIS: {event.name}. A decision is required before the next generation.",
+                          textkeys.text("event.philosophical_event",
+                                        f"🤔 PHILOSOPHICAL CRISIS: {event.name}. A decision is required "
+                                        "before the next generation.", event=event.name),
                           event_id=event.id)
 
         # Philosophical victory (the game continues afterwards)
@@ -2207,16 +2502,23 @@ or seek the answer to the ultimate question.
                 self.public_support = min(100, self.public_support + 5)
                 self.stats["responses_received"] += 1
 
+                # `reply` is the bank text's own reference when it has one, the words otherwise.
                 self.emit("response_received",
-                          f"📨 RESPONSE RECEIVED FROM {name.upper()}\n\"{message}\"\n\n"
-                          f"Knowledge of {name} +{k_gain}%, public support +5%.",
-                          system=name, text=message, first=first)
+                          textkeys.text("event.response_received",
+                                        f"📨 RESPONSE RECEIVED FROM {name.upper()}\n\"{message}\"\n\n"
+                                        f"Knowledge of {name} +{k_gain}%, public support +5%.",
+                                        system=name, reply=message, knowledge=k_gain, support=5),
+                          system=name, text=message, first=first, knowledge_gain=k_gain,
+                          **textkeys.template_fields(message))
                 # Evidence of cooperation: the first two replies from a civilization count, later ones do not
                 replies = len(system.received_messages)
                 amount = 2 if replies == 1 else (1 if replies == 2 else 0)
                 if amount:
-                    self.add_fermi_evidence("cooperation_evidence", amount,
-                                            f"{'first' if first else 'second'} response from {name}")
+                    english = f"{'first' if first else 'second'} response from {name}"
+                    self.add_fermi_evidence(
+                        "cooperation_evidence", amount,
+                        textkeys.text("fermi.reason.first_response", english, system=name) if first else
+                        textkeys.text("fermi.reason.second_response", english, system=name))
                 logging.info(f"Response received from {name} (reply #{replies})")
         self._reveal_launches()
 
@@ -2234,7 +2536,8 @@ or seek the answer to the ultimate question.
             if source is None:
                 continue
             self._schedule_attack(source, int(entry["arrival_gen"]), entry["attack_type"],
-                                  note=entry["note"], source_stage=entry.get("source_stage"))
+                                  note=entry["note"], source_stage=entry.get("source_stage"),
+                                  launch_year=entry.get("launch_year"))
 
     def _mark_message_replied(self, system) -> None:
         """A reply just landed: close the oldest message on this system that was still open."""
@@ -2259,7 +2562,7 @@ or seek the answer to the ultimate question.
             if not now.alive or now.strategy not in ("LA", "LBA"):
                 continue
             if system.is_wow_source:
-                continue  # the WOW! source has its own scripted answer in Generation 144
+                continue  # the WOW! source has its own scripted answer (`WOWSignalEvent.resolve_response`)
             if system.distance > self.broadcast_radius or system.has_detected_earth:
                 continue
             detection_chance = self.leakage_system.calculate_detection_probability(
@@ -2281,11 +2584,11 @@ or seek the answer to the ultimate question.
             elif attack_type == "laser_sail":
                 travel = self.leakage_system.calculate_travel_time(system.distance, "laser_sail")
                 self._launch_fleet(system, self.generation + travel, launch_light, "laser_sail_probe",
-                                   note=LEAKAGE_NOTE, source_stage=launch_stage)
+                                   note=LEAKAGE_NOTE, source_stage=launch_stage, launch_year=year)
             else:
                 travel = self.leakage_system.calculate_travel_time(system.distance, "fusion")
                 self._launch_fleet(system, self.generation + travel, launch_light, "fusion_strike",
-                                   note=LEAKAGE_NOTE, source_stage=launch_stage)
+                                   note=LEAKAGE_NOTE, source_stage=launch_stage, launch_year=year)
 
     def _deliver_pending_info_attacks(self) -> None:
         """Information attacks in flight land when their signal finally reaches Earth."""
@@ -2344,18 +2647,23 @@ or seek the answer to the ultimate question.
         self.stats["attacks_landed"] += 1
         logging.critical(f"ATTACK ARRIVED from {source.name}: tech gap {tech_gap}, damage multiplier {multiplier:.2f}")
 
-        saved_by = None
+        saved_by, saved_by_id = None, "none"
         if devastating and multiplier <= 0.5:
-            devastating, saved_by = False, "our defensive preparations"
+            devastating, saved_by, saved_by_id = False, "our defensive preparations", "defenses"
         if devastating and self.has_backup_colonies:
-            devastating, saved_by = False, "the backup colonies beyond Earth"
+            devastating, saved_by, saved_by_id = False, "the backup colonies beyond Earth", "colonies"
         if devastating and self.ultimate_survival:
-            devastating, saved_by = False, "the emergency evacuation infrastructure"
+            devastating, saved_by, saved_by_id = False, "the emergency evacuation infrastructure", "evacuation"
             support_loss, funding_loss = min(support_loss, 30), min(funding_loss, 20)
 
         self.public_support -= support_loss
         self.funding -= funding_loss
-        self.add_fermi_evidence("dark_forest_evidence", 1, f"the attack from {source.name} struck Earth", announce=False)
+        self.add_fermi_evidence("dark_forest_evidence", 1,
+                                textkeys.text("fermi.reason.attack_struck", f"the attack from {source.name} struck Earth",
+                                              system=source.name),
+                                announce=False)
+        actions_taken_ids = [DEFENSE_IDS.get(name, identifier(name)) for name in warning.defensive_actions_taken]
+        reduction = int((1 - multiplier) * 100)
 
         defense_info = ""
         if warning.defensive_actions_taken:
@@ -2364,28 +2672,40 @@ or seek the answer to the ultimate question.
 
         stage_name = launch_stage or "UNKNOWN"
         if devastating:
-            self._end_game(f"Earth annihilated by the {warning.type_label} from {source.name}.",
-                           f"""💀 GAME OVER: EARTH ANNIHILATED 💀
+            self._end_game(
+                textkeys.text("gameover.annihilated", f"Earth annihilated by the {warning.type_label} from {source.name}.",
+                              attack_type=warning.attack_type, system=source.name),
+                textkeys.text("event.game_over.annihilated", f"""💀 GAME OVER: EARTH ANNIHILATED 💀
 
 {source.name}'s overwhelming technological superiority ({stage_name} vs our tech level {self.tech_level})
 has proven catastrophic. The {warning.type_label} has destroyed all major population centers.
 Humanity's first contact... was its last.{defense_info}
 
-Dark Forest theory confirmed.""")
+Dark Forest theory confirmed.""", system=source.name, stage=stage_name, tech_level=self.tech_level,
+                              attack_type=warning.attack_type, actions=actions_taken_ids, reduction=reduction))
             return
 
         self.stats["attacks_survived"] += 1
         self.unlock_achievement("Survivor")
         survived_note = f"\nWe survived only thanks to {saved_by}." if saved_by else "\nThe program survives, but at great cost."
-        self.emit("attack_resolved", f"""⚠️ {severity} ATTACK FROM {source.name.upper()} ⚠️
+        self.emit("attack_resolved", textkeys.text("event.attack_resolved", f"""⚠️ {severity} ATTACK FROM {source.name.upper()} ⚠️
 
 The {warning.type_label} has struck Earth.
 Support: -{support_loss}% | Funding: -{funding_loss}%{defense_info}{survived_note}""",
-                  system=source.name, support_loss=support_loss, funding_loss=funding_loss, severity=severity)
+                                                   severity=severity, system=source.name,
+                                                   attack_type=warning.attack_type, support_loss=support_loss,
+                                                   funding_loss=funding_loss, actions=actions_taken_ids,
+                                                   reduction=reduction, saved_by=saved_by_id),
+                  system=source.name, support_loss=support_loss, funding_loss=funding_loss, severity=severity,
+                  attack_type=warning.attack_type, actions_taken_ids=actions_taken_ids,
+                  damage_reduction_pct=reduction, saved_by=saved_by_id)
 
         if self.funding < 20 or self.public_support < 10:
-            self._end_game(f"The program was shut down after the attack from {source.name}.",
-                           "Public support and funding have collapsed. The contact program is shut down.")
+            self._end_game(
+                textkeys.text("gameover.attack_shutdown", f"The program was shut down after the attack from {source.name}.",
+                              system=source.name),
+                textkeys.text("event.game_over.attack_shutdown",
+                              "Public support and funding have collapsed. The contact program is shut down."))
 
     def _check_philosophical_victory(self) -> None:
         if self.philosophical_victory or self.game_over:
@@ -2401,7 +2721,9 @@ Support: -{support_loss}% | Funding: -{funding_loss}%{defense_info}{survived_not
             "cooperation_evidence": "Peaceful civilizations exist but are extremely rare and cautious.",
             "great_filter_evidence": "The biological-technological integration crisis destroys most species.",
         }
-        self.emit("victory", f"""🌟 PHILOSOPHICAL VICTORY 🌟
+        # The answer is named by the kind of evidence that led to it (`fermi.answer.<kind>`).
+        explanation = textkeys.text(f"fermi.answer.{primary}", explanations[primary])
+        self.emit("victory", textkeys.text("event.victory.fermi", f"""🌟 PHILOSOPHICAL VICTORY 🌟
 
 After {self.generation} generations, humanity has gathered sufficient evidence
 to answer the Fermi Paradox:
@@ -2418,7 +2740,12 @@ Total Evidence: {total_evidence}/15
 
 You have answered one of humanity's greatest questions.
 (The game continues...)
-""", explanation=explanations[primary])
+""", generations=self.generation, answer=explanation,
+                                           extinction=self.fermi_evidence['extinction_evidence'],
+                                           hostile=self.fermi_evidence['dark_forest_evidence'],
+                                           peaceful=self.fermi_evidence['cooperation_evidence'],
+                                           great_filter=self.fermi_evidence['great_filter_evidence'],
+                                           total=total_evidence), **keyed("explanation", explanation))
         self.unlock_achievement("Answer to Fermi")
         logging.info(f"PHILOSOPHICAL VICTORY ACHIEVED: {explanations[primary]}")
 
@@ -2470,15 +2797,22 @@ You have answered one of humanity's greatest questions.
             system.pending_responses.append((self.content.mirror_reply(False, ctx), self.generation + round_trip))
             self.public_support = min(100, self.public_support + 10)
             logging.info(f"MIRROR CONTACT: {system.name} friendly")
-            return (f"{intro} Our message is on its way; their reply, if it comes, arrives around "
-                    f"Generation {self.generation + round_trip}. Public support +10%.")
+            return textkeys.text(
+                "message.mirror.friendly",
+                f"{intro} Our message is on its way; their reply, if it comes, arrives around "
+                f"Generation {self.generation + round_trip}. Public support +10%.",
+                system=system.name, distance=float(f"{system.distance:.1f}"),
+                generation=self.generation + round_trip, support=10)
         system.true_strategy = "LA"
         system.civilization_attitude = 0.2
         system.set_static_timeline(system.timeline.origin_year)  # refresh: the profile is final now
         warning = self._schedule_attack(system, self.attack_arrival_generation(system), "mirror_fleet", announce=False)
         logging.warning(f"MIRROR CONTACT: {system.name} hostile")
-        return (f"{intro} {self.content.mirror_reply(True, ctx)} "
-                f"Hostile fleet ETA: Generation {warning.arrival_gen}.")
+        answer = self.content.mirror_reply(True, ctx)
+        return textkeys.text("message.mirror.hostile",
+                             f"{intro} {answer} Hostile fleet ETA: Generation {warning.arrival_gen}.",
+                             system=system.name, distance=float(f"{system.distance:.1f}"),
+                             answer=answer, generation=warning.arrival_gen)
 
     # ------------------------------------------------------------------ public state
     def active_effects(self) -> List[str]:
@@ -2491,46 +2825,82 @@ You have answered one of humanity's greatest questions.
         """
         lines: List[str] = []
 
+        def percent(share: float) -> Tuple[str, int]:
+            """A share as the line prints it ("15%") and as the number the reference carries."""
+            shown = f"{share:.0%}"
+            return shown, int(shown[:-1])
+
         if self.wow_signal.attack_damage_reduction > 0:
-            lines.append(f"Defensive mindset: -{self.wow_signal.attack_damage_reduction:.0%} attack damage")
+            shown, number = percent(self.wow_signal.attack_damage_reduction)
+            lines.append(textkeys.text("effect.defensive_mindset", f"Defensive mindset: -{shown} attack damage",
+                                       percent=number))
         if self.passive_defense_bonus < 1.0:
-            lines.append(f"Orbital Defense Grid: -{1 - self.passive_defense_bonus:.0%} attack damage")
+            shown, number = percent(1 - self.passive_defense_bonus)
+            lines.append(textkeys.text("effect.orbital_defense", f"Orbital Defense Grid: -{shown} attack damage",
+                                       percent=number))
         if self.warning_time_bonus:
-            lines.append(f"Early Warning Network: +{self.warning_time_bonus} generations of warning")
+            lines.append(textkeys.text("effect.early_warning",
+                                       f"Early Warning Network: +{self.warning_time_bonus} generations of warning",
+                                       generations=self.warning_time_bonus))
         if self.has_backup_colonies:
-            lines.append("Distributed Backup Colonies: Earth is no longer humanity's only home")
+            lines.append(textkeys.text("effect.backup_colonies",
+                                       "Distributed Backup Colonies: Earth is no longer humanity's only home"))
         if self.ultimate_survival:
-            lines.append("Emergency Evacuation Infrastructure: humanity survives any attack")
+            lines.append(textkeys.text("effect.evacuation",
+                                       "Emergency Evacuation Infrastructure: humanity survives any attack"))
 
         if self.leakage_multiplier == 0:
-            lines.append("Dark Forest Protocol: total silence")
+            lines.append(textkeys.text("effect.total_silence", "Dark Forest Protocol: total silence"))
         elif self.leakage_multiplier < 1.0:
-            lines.append(f"Leakage reduced by {1 - self.leakage_multiplier:.0%}")
+            shown, number = percent(1 - self.leakage_multiplier)
+            lines.append(textkeys.text("effect.leakage_reduced", f"Leakage reduced by {shown}", percent=number))
 
         if self.has_laser_sails:
-            lines.append("Laser sails: +10% response chance")
+            lines.append(textkeys.text("effect.laser_sails", "Laser sails: +10% response chance"))
         if self.von_neumann_defense_bonus < 1.0:
-            lines.append(f"Von Neumann Defense: -{1 - self.von_neumann_defense_bonus:.0%} probe attack damage")
+            shown, number = percent(1 - self.von_neumann_defense_bonus)
+            lines.append(textkeys.text("effect.von_neumann", f"Von Neumann Defense: -{shown} probe attack damage",
+                                       percent=number))
         if self.has_fusion_propulsion:
-            lines.append("Fusion Propulsion: heavy payloads can be delivered")
+            lines.append(textkeys.text("effect.fusion", "Fusion Propulsion: heavy payloads can be delivered"))
         if self.can_contact_post_biological:
-            lines.append("Post-Biological Transition: post-biological minds can be addressed")
+            lines.append(textkeys.text("effect.post_biological",
+                                       "Post-Biological Transition: post-biological minds can be addressed"))
         if self.genesis.unlocked:
-            lines.append("Genesis Ark Program: sterile worlds can be seeded")
+            lines.append(textkeys.text("effect.genesis", "Genesis Ark Program: sterile worlds can be seeded"))
         if self.ai_advisor_unlocked:
-            lines.append("AI Strategic Advisor: a free briefing once per generation")
+            lines.append(textkeys.text("effect.advisor", "AI Strategic Advisor: a free briefing once per generation"))
 
         integration = self.integration.get_integration_status(self.generation)
         if integration["status"].startswith("CRISIS") and self.generation > 30:
-            lines.append("Integration crisis: -10% public support per generation")
-            lines.append("Integration crisis: +20% self-destruct risk")
-            lines.append("Integration crisis: -15% research income")
+            lines.append(textkeys.text("effect.crisis_support",
+                                       "Integration crisis: -10% public support per generation"))
+            lines.append(textkeys.text("effect.crisis_risk", "Integration crisis: +20% self-destruct risk"))
+            lines.append(textkeys.text("effect.crisis_research", "Integration crisis: -15% research income"))
         elif integration["status"] == "INTEGRATED":
-            lines.append("High integration: -30% self-destruct risk")
+            lines.append(textkeys.text("effect.integrated", "High integration: -30% self-destruct risk"))
 
         for doctrine in self.active_doctrines:
-            lines.append(f"Doctrine: {doctrine}")
+            doctrine_id = self.doctrine_id(doctrine)
+            # A doctrine the technology tree no longer lists has no id: it is named as written.
+            lines.append(textkeys.text("effect.doctrine_unlisted", f"Doctrine: {doctrine}", name=doctrine)
+                         if doctrine_id is None else
+                         textkeys.text("effect.doctrine", f"Doctrine: {doctrine}", doctrine=doctrine_id))
         return lines
+
+    def doctrine_id(self, name: str) -> Optional[str]:
+        """`<technology id>.<option index>` of the doctrine option called `name`, or None.
+
+        A save and `active_doctrines` hold a doctrine by its English name; the id is what the
+        other languages are keyed by (`active_doctrine_ids`).
+        """
+        for tech in self.technologies.values():
+            if not tech.doctrine_choice:
+                continue
+            for index, option in enumerate(tech.doctrine_choice["options"]):
+                if option["name"] == name:
+                    return f"{tech.id}.{index}"
+        return None
 
     def view_state(self) -> Dict[str, Any]:
         """Everything the player may see, as plain data. Hidden strategies never appear here."""
@@ -2547,7 +2917,7 @@ You have answered one of humanity's greatest questions.
                 "ra": getattr(s, "ra", None),
                 "dec": getattr(s, "dec", None),
                 "knowledge": int(s.knowledge),
-                "description": s.describe_civilization(year) if s.knowledge > 0 else "",
+                **textkeys.fields("description", s.describe_civilization(year) if s.knowledge > 0 else ""),
                 "round_trip_generations": s.get_round_trip_time(),
                 # Light-time honesty: what our telescopes see of this system left it
                 # `distance` years ago, so everything `description` says describes that year.
@@ -2567,15 +2937,23 @@ You have answered one of humanity's greatest questions.
                                    "explanation_year": (
                                        public_explanation_year(m, year)
                                        if s.knowledge >= OBSERVATION_KNOWLEDGE_REQUIRED else None),
-                                   "fate": public_message_fate(m, year)}
+                                   "fate": public_message_fate(m, year),
+                                   # Arithmetic of when it was sent and how far it went, the
+                                   # same whoever is there: by this year a fleet launched on
+                                   # reading the message has landed.
+                                   "all_clear_year": (self.start_year
+                                                      + (m["generation"] - 1) * GENERATION_YEARS
+                                                      + self.all_clear_years(s))}
                                   for m in s.normalize_messages(s.messages_sent)],
                 "responses": list(s.received_messages),
+                **self._response_refs(s),
                 "next_reply_window_gen": self._next_reply_window(s),
                 "contacted": bool(s.received_messages),
                 "is_seeded": s.is_seeded,
             })
         threats = []
         for i, w in enumerate(self.pending_attack_warnings, 1):
+            launch_year = self.launch_year_of(w)
             threats.append({
                 "index": i,
                 "source": w.source.name,
@@ -2591,20 +2969,28 @@ You have answered one of humanity's greatest questions.
                                 or (w.source.civilization_stage.name if w.source.civilization_stage else "UNKNOWN")),
                 "defense_pct": w.get_defense_percentage(),
                 "actions_taken": list(w.defensive_actions_taken),
+                "actions_taken_ids": [DEFENSE_IDS.get(name, identifier(name)) for name in w.defensive_actions_taken],
+                # The light facts of a fleet we can see (DEMO_PLAN 5.3): when it left, when the
+                # light of that reached us, and where it must be by now.
+                "launch_year": launch_year,
+                "launch_seen_year": launch_year + w.source.launch_seen_years(),
+                "inferred_distance_ly": self.inferred_distance_ly(w),
             })
         available = [{"id": t.id, "name": t.name, "tier": t.tier, "cost": t.cost, "description": t.description,
-                      "year_context": t.year_context, "locked": self.tech_lock_reason(t)}
+                      **keyed("year_context", t.year_context), **keyed("locked", self.tech_lock_reason(t))}
                      for t in self.available_technologies()]
         integration = self.integration.get_integration_status(self.generation)
         passive_rp = self.passive_research_income() * self.integration.get_research_efficiency(self.generation)
         event = self.pending_philosophical_event
-        return {
+        effects = self.active_effects()
+        view = {
             "generation": self.generation,
             "year": year,
             "start_year": self.start_year,
             "director": {
                 "name": director.name,
                 "traits": list(director.traits),
+                "trait_ids": [identifier(trait) for trait in director.traits],
                 "skills": {k: round(director.get_effective_skill(k), 2) for k in ("diplomacy", "science", "administration")},
             },
             "status": {
@@ -2621,10 +3007,15 @@ You have answered one of humanity's greatest questions.
                 "broadcast_radius": self.leakage_system.leakage_front(year),
                 "leakage_multiplier": self.leakage_multiplier,
                 "integration_level": integration["level"],
-                "integration_status": integration["status"],
+                **keyed("integration_status", integration["status"]),
             },
             "active_doctrines": list(self.active_doctrines),
-            "active_effects": self.active_effects(),
+            # A doctrine the tree no longer lists keeps its name as its id, so the two lists
+            # stay aligned.
+            "active_doctrine_ids": [self.doctrine_id(name) or name for name in self.active_doctrines],
+            "active_effects": effects,
+            # One reference per line above, in the same order.
+            "effect_keys": [textkeys.ref(line) for line in effects],
             "systems": systems,
             "catalog": {"known": len(self.star_systems), "total": max(len(self.catalog), len(self.star_systems)),
                         "undiscovered": len(self.undiscovered), "discovery_chance": round(self.discovery_chance(), 2),
@@ -2640,23 +3031,43 @@ You have answered one of humanity's greatest questions.
             "contacts_goal": CONTACT_VICTORY_GOAL,
             "victory": self.victory,
             "philosophical_victory": self.philosophical_victory,
-            "genesis": {"unlocked": self.genesis.unlocked, "summary": self.genesis.get_summary(),
+            "genesis": {"unlocked": self.genesis.unlocked, **keyed("summary", self.genesis.get_summary()),
                         "worlds": [world.public_dict() for world in self.genesis.seeded_worlds.values()],
                         "targets": self.genesis_targets()},
             "swan_song_targets": self.swan_song_targets(),
             "pending_event": None if event is None else {
-                "id": event.id, "name": event.name, "description": event.description,
-                "choices": [{"name": c["name"], "description": c["description"]} for c in event.choices],
+                "id": event.id, **keyed("name", event.name), **keyed("description", event.description),
+                "choices": [{**keyed("name", c["name"]), **keyed("description", c["description"])}
+                            for c in event.choices],
             },
             "wow": {"decided": self.wow_signal.decided, "replied": self.wow_signal.wow_replied,
                     "outcome": self.wow_signal.outcome},
             "achievements": list(self.achievements),
+            "achievement_ids": [identifier(name) for name in self.achievements],
             "stats": {k: v for k, v in self.stats.items() if k not in HIDDEN_STATS},
             "generation_log": [dict(entry) for entry in self.generation_log],
-            "actions": [{"id": a.id, "label": a.label, "cost": a.cost, "needs": list(a.needs)} for a in self.available_actions()],
+            "actions": [{"id": a.id, "label": a.label, **keyed("cost", a.cost), "needs": list(a.needs)}
+                        for a in self.available_actions()],
             "game_over": self.game_over,
-            "game_over_reason": self.game_over_reason,
+            **keyed("game_over_reason", self.game_over_reason),
         }
+        # The demo scenario's block (DEMO_PLAN 5.3); `None` in an ordinary game. It is built
+        # from the dictionary above, which is what keeps its list free of anything hidden.
+        view["demo"] = demo_scenario.block(self, view)
+        return view
+
+    @staticmethod
+    def _response_refs(system) -> Dict[str, Any]:
+        """`response_refs`, aligned with `responses`: each reply's bank reference.
+
+        Present only when every reply of the system has one. A reply written by a live model, or
+        kept by a save from before replies carried references, is words alone; a list with a gap
+        in it would misalign the two, so the field is left out for that system instead.
+        """
+        references = [textkeys.template_fields(text) for text in system.received_messages]
+        if not references or not all(references):
+            return {}
+        return {"response_refs": references}
 
     def _next_reply_window(self, system) -> Optional[int]:
         """The next generation in which an answer to one of our messages could arrive, or None.
@@ -2745,9 +3156,15 @@ You have answered one of humanity's greatest questions.
         self.stats["systems_discovered"] += 1
         if announce:
             kind = system.spectral_type or "unknown type"
+            english = (f"🔭 ADDED TO SETI TARGET LIST: {system.name} ({system.distance:.1f} LY, {kind}). "
+                       "Focus Research to learn whether anyone lives there.")
+            shown_distance = float(f"{system.distance:.1f}")
             self.emit("system_discovered",
-                      f"🔭 ADDED TO SETI TARGET LIST: {system.name} ({system.distance:.1f} LY, {kind}). "
-                      "Focus Research to learn whether anyone lives there.",
+                      textkeys.text("event.system_discovered", english, system=system.name,
+                                    distance=shown_distance, spectral_type=system.spectral_type)
+                      if system.spectral_type else
+                      textkeys.text("event.system_discovered_untyped", english, system=system.name,
+                                    distance=shown_distance),
                       system=system.name, distance=system.distance)
         return system
 
@@ -2811,17 +3228,21 @@ You have answered one of humanity's greatest questions.
 
     def available_actions(self) -> List[ActionSpec]:
         """Actions the player may take right now (drives the menu and any other front-end)."""
+        if self.demo_ended:
+            return []
+        one_ap = textkeys.text("cost.ap", "1 AP", n=1)
         actions = [
-            ActionSpec("send_message", "Send Message to Star System", "1 AP", ("system", "text")),
-            ActionSpec("focus_research", "Focus Research on Star System", "1 AP", ("system",)),
-            ActionSpec("public_outreach", "Conduct Public Outreach Campaign", "1 AP"),
-            ActionSpec("research_tech", "Research Technology", "Free", ("tech",)),
+            ActionSpec("send_message", "Send Message to Star System", one_ap, ("system", "text")),
+            ActionSpec("focus_research", "Focus Research on Star System", one_ap, ("system",)),
+            ActionSpec("public_outreach", "Conduct Public Outreach Campaign", one_ap),
+            ActionSpec("research_tech", "Research Technology", textkeys.text("cost.free_of_charge", "Free"), ("tech",)),
             ActionSpec("advance_generation", "Advance to Next Generation"),
         ]
         if self.pending_attack_warnings:
             actions.append(ActionSpec("defend", "Defensive Actions (Respond to Threats)", "", ("threat", "defense")))
         if self.ai_advisor_unlocked:
-            actions.append(ActionSpec("consult_advisor", "Consult AI Strategic Advisor", "Free, once/gen"))
+            actions.append(ActionSpec("consult_advisor", "Consult AI Strategic Advisor",
+                                      textkeys.text("cost.free_once", "Free, once/gen")))
         # Candidates, not archives: the label may only count systems the player already knows
         # are extinct, never the (hidden) systems that actually hold a swan song.
         candidates = self.swan_song_targets()
@@ -2829,10 +3250,12 @@ You have answered one of humanity's greatest questions.
             plural = "" if len(candidates) == 1 else "s"
             actions.append(ActionSpec("listen_swan_song",
                                       f"Listen for Swan Song ({len(candidates)} candidate system{plural})",
-                                      "1 AP", ("system",)))
+                                      one_ap, ("system",)))
         if self.genesis.unlocked:
             actions.append(ActionSpec("genesis_seed", "Genesis Ark Program (Launch Ark)",
-                                      f"1 AP + {self.genesis.seed_cost_rp} RP", ("system",)))
+                                      textkeys.text("cost.ap_and_rp", f"1 AP + {self.genesis.seed_cost_rp} RP",
+                                                    ap=1, rp=self.genesis.seed_cost_rp),
+                                      ("system",)))
         if self.pending_philosophical_event is not None:
             actions.append(ActionSpec("respond_event",
                                       f"Respond to Philosophical Event: {self.pending_philosophical_event.name}",
@@ -2847,8 +3270,23 @@ You have answered one of humanity's greatest questions.
         """
         arrival_generation = self.generation + round_trip_time
         arrival_year = self.start_year + (arrival_generation - 1) * 25
-        return (f"Message sent to {system_name}. If anyone answers, the reply arrives around "
-                f"Generation {arrival_generation} (year {arrival_year}).")
+        return textkeys.text("message.send.sent",
+                             f"Message sent to {system_name}. If anyone answers, the reply arrives around "
+                             f"Generation {arrival_generation} (year {arrival_year}).",
+                             system=system_name, generation=arrival_generation, year=arrival_year)
+
+    @staticmethod
+    def _no_action_points() -> str:
+        return textkeys.text("message.no_action_points", "Not enough Action Points!")
+
+    @staticmethod
+    def _system_not_found(system_name: str) -> str:
+        return textkeys.text("message.system_not_found", f"System {system_name} not found in database.",
+                             system=system_name)
+
+    @staticmethod
+    def _log_cost_one() -> str:
+        return textkeys.text("cost.ap", "1 AP", n=1)
 
     def send_message(self, system_name: str, message_content: str):
         """Transmit to a system - and let the civilization that will be there answer it.
@@ -2861,11 +3299,11 @@ You have answered one of humanity's greatest questions.
         the wording they are given, must never give the future away.
         """
         if self.action_points < 1:
-            self.message = "Not enough Action Points!"
+            self.message = self._no_action_points()
             return
 
         if system_name not in self.star_systems:
-            self.message = f"System {system_name} not found in database."
+            self.message = self._system_not_found(system_name)
             return
 
         system = self.star_systems[system_name]
@@ -2878,8 +3316,10 @@ You have answered one of humanity's greatest questions.
                 and observed.alive
                 and observed.stage == CivilizationStage.POST_BIOLOGICAL
                 and not self.can_contact_post_biological):
-            self.message = (f"{system_name}: the structured signals from this system follow no protocol we can "
-                            "address. Research Post-Biological Transition to attempt contact.")
+            self.message = textkeys.text(
+                "message.send.post_biological",
+                f"{system_name}: the structured signals from this system follow no protocol we can "
+                "address. Research Post-Biological Transition to attempt contact.", system=system_name)
             return
 
         light_years = int(round(system.distance))
@@ -2908,15 +3348,20 @@ You have answered one of humanity's greatest questions.
         logging.info(f"Message Sent to {system_name} (Dir. Skill: {diplomacy_skill:.2f}, Quality Multiplier: {quality_multiplier:.2f})")
 
         self.action_points -= 1
-        self.note_player_action("send_message", f"Sent message to {system_name}", "1 AP")
+        self.note_player_action("send_message",
+                                textkeys.text("log.send_message", f"Sent message to {system_name}", system=system_name),
+                                self._log_cost_one())
 
         # The WOW! source is 1,800 light-years away: whatever is there answers, if at all, in the
         # scripted response window, and nothing we learn before then reveals its nature.
         if system.is_wow_source and self.wow_signal.outcome is None:
-            self.message = (f"Message sent toward {system_name} (1,800 LY). It arrives in 72 generations; "
-                            f"any answer comes with the response window in Generation "
-                            f"{self.wow_signal.wow_response_gen}.")
-            logging.info("Message to the WOW! source queued behind the Generation 144 window")
+            self.message = textkeys.text(
+                "message.send.sent_wow",
+                f"Message sent toward {system_name} (1,800 LY). It arrives in 72 generations; "
+                f"any answer comes with the response window in Generation "
+                f"{self.wow_signal.wow_response_gen}.",
+                system=system_name, generation=self.wow_signal.wow_response_gen)
+            logging.info("Message to the WOW! source queued behind its response window")
             return
 
         round_trip_time = system.get_round_trip_time()
@@ -2949,9 +3394,13 @@ You have answered one of humanity's greatest questions.
             if not known_unable:
                 self.message = self._await_reply_message(system_name, round_trip_time)
             elif system.has_civilization and system.is_extinct:
-                self.message = f"Message sent to {system_name}. No response detected."
+                self.message = textkeys.text("message.send.sent_extinct",
+                                             f"Message sent to {system_name}. No response detected.",
+                                             system=system_name)
             else:
-                self.message = f"Message sent to {system_name}, but no response capability detected."
+                self.message = textkeys.text("message.send.sent_nobody",
+                                             f"Message sent to {system_name}, but no response capability detected.",
+                                             system=system_name)
             return
 
         # A hostile civilization that has already launched against us does not launch again per message
@@ -2976,7 +3425,8 @@ You have answered one of humanity's greatest questions.
             settle("silent")
             # They read us one light-time from now; the light of their launch needs another
             self._launch_fleet(system, self.attack_arrival_generation(system),
-                               self.generation + round_trip_time, note=MESSAGE_NOTE, source_stage=launch_stage)
+                               self.generation + round_trip_time, note=MESSAGE_NOTE, source_stage=launch_stage,
+                               launch_year=self.launch_year_answering_message(system))
             self.message = self._await_reply_message(system_name, round_trip_time)
             return
 
@@ -2989,7 +3439,8 @@ You have answered one of humanity's greatest questions.
                 attack_gen = self.attack_arrival_generation(system)
                 # The launch is as far away as the reply: Earth sees both in the same generation.
                 self._launch_fleet(system, attack_gen, arrival_generation, note=TRAP_NOTE,
-                                   source_stage=launch_stage)
+                                   source_stage=launch_stage,
+                                   launch_year=self.launch_year_answering_message(system))
 
                 response_text = self._compose_alien_reply(system, "LBA", message_content, them)
                 system.pending_responses.append((response_text, arrival_generation))
@@ -3000,7 +3451,8 @@ You have answered one of humanity's greatest questions.
                 # Low deception LBA - silent attack, no bait
                 settle("silent")
                 self._launch_fleet(system, self.attack_arrival_generation(system),
-                                   self.generation + round_trip_time, note=MESSAGE_NOTE, source_stage=launch_stage)
+                                   self.generation + round_trip_time, note=MESSAGE_NOTE, source_stage=launch_stage,
+                                   launch_year=self.launch_year_answering_message(system))
                 self.message = self._await_reply_message(system_name, round_trip_time)
             return
 
@@ -3047,18 +3499,21 @@ You have answered one of humanity's greatest questions.
     def focus_research(self, system_name: str):
         """Focus research efforts on a particular system"""
         if self.action_points < 1:
-            self.message = "Not enough Action Points!"
+            self.message = self._no_action_points()
             return
 
         if system_name not in self.star_systems:
-            self.message = f"System {system_name} not found in database."
+            self.message = self._system_not_found(system_name)
             return
             
         system = self.star_systems[system_name]
         
         # Deduct AP
         self.action_points -= 1
-        self.note_player_action("focus_research", f"Focused research on {system_name}", "1 AP")
+        self.note_player_action("focus_research",
+                                textkeys.text("log.focus_research", f"Focused research on {system_name}",
+                                              system=system_name),
+                                self._log_cost_one())
 
         # Research effectiveness based on science skill
         science_factor = self.current_director.get_effective_skill("science")
@@ -3081,8 +3536,14 @@ You have answered one of humanity's greatest questions.
         # does, so the history can never contradict the description.
         observed_year = system.observed_year(self.current_year)
         system.record_observation(self.current_year)
-        self.message = (f"Research focused on {system_name}. Knowledge increased by {int(knowledge_gain)} points.\n"
-                        f"The light we studied left {system_name} in {format_year(observed_year)}.")
+        lines = [
+            textkeys.text("message.focus.done",
+                          f"Research focused on {system_name}. Knowledge increased by {int(knowledge_gain)} points.",
+                          system=system_name, points=int(knowledge_gain)),
+            textkeys.text("message.focus.light",
+                          f"The light we studied left {system_name} in {format_year(observed_year)}.",
+                          system=system_name, year=observed_year),
+        ]
         logging.info(f"Research Focused on {system_name}. Knowledge +{int(knowledge_gain)}")
 
         # Check for Discovery Bonus (Crossing 20% threshold)
@@ -3090,18 +3551,24 @@ You have answered one of humanity's greatest questions.
             self.public_support += 20
             self.public_support = min(100, self.public_support)
             self.research_points += 50
-            self.message += f"\n*** MAJOR DISCOVERY: Civilization Detected at {system_name}! (+20 Support, +50 RP) ***"
+            lines.append(textkeys.text(
+                "message.focus.discovery",
+                f"*** MAJOR DISCOVERY: Civilization Detected at {system_name}! (+20 Support, +50 RP) ***",
+                system=system_name, support=20, rp=50))
             logging.info(f"MAJOR DISCOVERY: Civilization Detected at {system_name}")
+        self.message = textkeys.join(lines, "\n")
 
     def public_outreach(self):
         """Conduct public outreach to boost support"""
         if self.action_points < 1:
-            self.message = "Not enough Action Points!"
+            self.message = self._no_action_points()
             return
             
         # Deduct AP
         self.action_points -= 1
-        self.note_player_action("public_outreach", "Ran a public outreach campaign", "1 AP")
+        self.note_player_action("public_outreach",
+                                textkeys.text("log.public_outreach", "Ran a public outreach campaign"),
+                                self._log_cost_one())
 
         admin_skill = self.current_director.get_effective_skill("administration")
         support_gain = 10 + (20 * admin_skill)
@@ -3112,9 +3579,15 @@ You have answered one of humanity's greatest questions.
         if admin_skill > 0.7:
             self.funding += 5
             self.funding = min(100, self.funding)
-            self.message = f"Successful public outreach campaign! Public support increased by {int(support_gain)} points. Funding also increased."
+            self.message = textkeys.text(
+                "message.outreach.funded",
+                f"Successful public outreach campaign! Public support increased by {int(support_gain)} points. Funding also increased.",
+                points=int(support_gain))
         else:
-            self.message = f"Public outreach campaign completed. Public support increased by {int(support_gain)} points."
+            self.message = textkeys.text(
+                "message.outreach.done",
+                f"Public outreach campaign completed. Public support increased by {int(support_gain)} points.",
+                points=int(support_gain))
     
     def _build_tech_context(self) -> str:
         """Build tech context for AI message generation"""
@@ -3154,17 +3627,23 @@ You have answered one of humanity's greatest questions.
         
         # Check if tech is unlocked
         if not self.ai_advisor_unlocked:
-            self.message = "AI Strategic Advisor not yet unlocked. Research 'AI Strategic Advisor' technology first."
+            self.message = textkeys.text(
+                "message.advisor.locked",
+                "AI Strategic Advisor not yet unlocked. Research 'AI Strategic Advisor' technology first.")
             return
         
         # Check if already consulted this generation
         if self.advisor_consulted_this_gen:
-            self.message = "AI Advisor already consulted this generation. Advice refreshes each generation."
+            self.message = textkeys.text(
+                "message.advisor.consulted",
+                "AI Advisor already consulted this generation. Advice refreshes each generation.")
             return
         
         # Mark as consulted
         self.advisor_consulted_this_gen = True
-        self.log_action("consult_advisor", "Consulted the AI strategic advisor", "free")
+        self.log_action("consult_advisor",
+                        textkeys.text("log.consult_advisor", "Consulted the AI strategic advisor"),
+                        textkeys.text("cost.free", "free"))
         
         # Generate strategic analysis
         logging.info(f"Consulting AI Strategic Advisor - Gen {self.generation}")
@@ -3179,7 +3658,7 @@ You have answered one of humanity's greatest questions.
         """Listen for Swan Song - Attempt to discover final transmission from extinct civilization"""
 
         if system_name not in self.star_systems:
-            self.message = f"System {system_name} not found in database."
+            self.message = self._system_not_found(system_name)
             return
 
         system = self.star_systems[system_name]
@@ -3189,35 +3668,44 @@ You have answered one of humanity's greatest questions.
         # would hand the player free reconnaissance (and, refused for free, at no cost at
         # all). 20 % is the same threshold `describe_civilization` reveals extinction at.
         if system.knowledge < SWAN_SONG_KNOWLEDGE_REQUIRED:
-            self.message = "Study the system first: 20% knowledge is needed before a deep scan."
+            self.message = textkeys.text("message.scan.study_first",
+                                         "Study the system first: 20% knowledge is needed before a deep scan.",
+                                         percent=SWAN_SONG_KNOWLEDGE_REQUIRED)
             return
 
         # Only reachable through the API: `swan_song_targets()` never lists these. `is_extinct`
         # is the observed frame: a civilization that dies during the game becomes a candidate in
         # the generation the light of its death (and of its beacon) reaches Earth.
         if not system.has_civilization or not system.is_extinct:
-            self.message = f"{system_name} is not a candidate for a deep scan."
+            self.message = textkeys.text("message.scan.not_a_candidate",
+                                         f"{system_name} is not a candidate for a deep scan.", system=system_name)
             return
 
         if self.action_points < 1:
-            self.message = "Not enough Action Points!"
+            self.message = self._no_action_points()
             return
 
         # Check if swan song exists
         if not system.has_swan_song:
-            self.message = f"""Deep scan of {system_name} complete.
+            self.message = textkeys.text("message.scan.nothing", f"""Deep scan of {system_name} complete.
 
 No data archives detected. This civilization left no final transmission.
-Their ending remains a mystery."""
+Their ending remains a mystery.""", system=system_name)
             self.action_points -= 1
-            self.note_player_action("listen_swan_song", f"Deep scan of {system_name}", "1 AP")
+            self.note_player_action("listen_swan_song",
+                                    textkeys.text("log.listen_swan_song", f"Deep scan of {system_name}",
+                                                  system=system_name),
+                                    self._log_cost_one())
             self.scanned_for_swan_song.add(system_name)
             logging.info(f"Swan song scan of {system_name}: None found")
             return
 
         # Consume action point
         self.action_points -= 1
-        self.note_player_action("listen_swan_song", f"Deep scan of {system_name}", "1 AP")
+        self.note_player_action("listen_swan_song",
+                                textkeys.text("log.listen_swan_song", f"Deep scan of {system_name}",
+                                              system=system_name),
+                                self._log_cost_one())
         
         # Attempt discovery
         
@@ -3238,36 +3726,49 @@ Their ending remains a mystery."""
         if "knowledge" in rewards:
             self.knowledge_base += rewards["knowledge"]
             self.knowledge_base = min(100, self.knowledge_base)
-            reward_msgs.append(f"+{rewards['knowledge']} Knowledge")
+            reward_msgs.append(textkeys.text("message.scan.reward.knowledge", f"+{rewards['knowledge']} Knowledge",
+                                             n=rewards['knowledge']))
         
         if "research_points" in rewards:
             self.research_points += rewards["research_points"]
-            reward_msgs.append(f"+{rewards['research_points']} RP")
+            reward_msgs.append(textkeys.text("message.scan.reward.rp", f"+{rewards['research_points']} RP",
+                                             n=rewards['research_points']))
         
         if "public_support" in rewards:
             self.public_support += rewards["public_support"]
             self.public_support = min(100, max(0, self.public_support))
             if rewards["public_support"] > 0:
-                reward_msgs.append(f"+{rewards['public_support']}% Support")
+                reward_msgs.append(textkeys.text("message.scan.reward.support_up",
+                                                 f"+{rewards['public_support']}% Support",
+                                                 percent=rewards['public_support']))
             else:
-                reward_msgs.append(f"{rewards['public_support']}% Support")
+                reward_msgs.append(textkeys.text("message.scan.reward.support_down",
+                                                 f"{rewards['public_support']}% Support",
+                                                 percent=rewards['public_support']))
         
         if "tech_hint" in rewards:
-            reward_msgs.append("Tech Hint Unlocked")
+            reward_msgs.append(textkeys.text("message.scan.reward.tech_hint", "Tech Hint Unlocked"))
         
         if "tech_discount" in rewards:
             discount_pct = int(rewards["tech_discount"] * 100)
-            reward_msgs.append(f"{discount_pct}% discount on next tech!")
+            reward_msgs.append(textkeys.text("message.scan.reward.discount", f"{discount_pct}% discount on next tech!",
+                                             percent=discount_pct))
         
         # === PHASE 3A.3: Award Fermi Paradox evidence ===
-        self.add_fermi_evidence("extinction_evidence", 2, f"swan song of {system_name}", announce=False)
-        reward_msgs.append(f"+2 Fermi Evidence (Extinction)")
+        self.add_fermi_evidence("extinction_evidence", 2,
+                                textkeys.text("fermi.reason.swan_song", f"swan song of {system_name}",
+                                              system=system_name),
+                                announce=False)
+        reward_msgs.append(textkeys.text("message.scan.reward.fermi", f"+2 Fermi Evidence (Extinction)", n=2))
         self.stats["swan_songs_found"] += 1
         self.unlock_achievement("Archivist")
         
         # Build final message
         separator = "="*60
-        self.message = f"""
+        # `song` is the bank text's own reference when it has one. The line under the rewards
+        # is the category's one-line verdict; `ancient` says whether the bonus of a very old
+        # civilization is added to it.
+        self.message = textkeys.text("message.scan.found", f"""
 {separator}
 🕊️ SWAN SONG DISCOVERED: {system_name.upper()} 🕊️
 {separator}
@@ -3281,7 +3782,9 @@ Extinct: {system.extinct_years_ago} years ago
 REWARDS: {' | '.join(reward_msgs)}
 {rewards.get('message', '')}
 {separator}
-"""
+""", system=system_name, category=result['category'], years=system.extinct_years_ago, song=result['message'],
+                                     rewards=reward_msgs,
+                                     ancient=bool(rewards.get('message', '').endswith(" (Ancient civilization bonus!)")))
         
         logging.info(f"Rewards applied: {reward_msgs}")
 
@@ -3290,107 +3793,125 @@ REWARDS: {' | '.join(reward_msgs)}
 
         """Emergency Defense Protocol - 50% damage reduction, costs ALL AP"""
         if warning_index < 0 or warning_index >= len(self.pending_attack_warnings):
-            self.message = "Invalid warning index."
+            self.message = textkeys.text("message.defend.no_such_threat", "Invalid warning index.")
             return
         
         warning = self.pending_attack_warnings[warning_index]
         
         # Check if already used
         if "Emergency Defense Protocol" in warning.defensive_actions_taken:
-            self.message = "Emergency Defense Protocol already activated for this threat!"
+            self.message = textkeys.text("message.defend.emergency_done",
+                                         "Emergency Defense Protocol already activated for this threat!")
             return
         
         # Check if attack already arrived
         if warning.get_etas_remaining(self.generation) <= 0:
-            self.message = "Too late! The attack has already arrived."
+            self.message = textkeys.text("message.defend.too_late", "Too late! The attack has already arrived.")
             return
         
         # Requires ALL action points
         if self.action_points < self.max_action_points:
-            self.message = f"Emergency Defense Protocol requires ALL action points ({self.max_action_points} AP)!"
+            self.message = textkeys.text(
+                "message.defend.emergency_needs_all",
+                f"Emergency Defense Protocol requires ALL action points ({self.max_action_points} AP)!",
+                n=self.max_action_points)
             return
         
         # Consume all AP
         self.action_points = 0
-        self.note_player_action("defend", f"Emergency defense against {warning.source.name}", "all AP")
+        self.note_player_action("defend",
+                                textkeys.text("log.defend.emergency", f"Emergency defense against {warning.source.name}",
+                                              system=warning.source.name),
+                                textkeys.text("cost.all_ap", "all AP"))
         
         # Apply defense
         warning.apply_emergency_defense()
         
-        self.message = f"""🛡️ EMERGENCY DEFENSE PROTOCOL ACTIVATED 🛡️
+        self.message = textkeys.text("message.defend.emergency", f"""🛡️ EMERGENCY DEFENSE PROTOCOL ACTIVATED 🛡️
 
 All available resources diverted to planetary defense.
 Expected damage reduction: 50%
 Current total defense: {warning.get_defense_percentage()}%
 
 Fleet from {warning.source.name} ETA: {warning.get_etas_remaining(self.generation)} generations
-"""
+""", system=warning.source.name, reduction=50, defense=warning.get_defense_percentage(),
+                                     eta=warning.get_etas_remaining(self.generation))
         logging.warning(f"Emergency Defense Protocol activated against {warning.source.name}")
     
     def defend_evacuate(self, warning_index: int):
         """Evacuate Critical Infrastructure - 30% damage reduction, costs 1 AP"""
         if warning_index < 0 or warning_index >= len(self.pending_attack_warnings):
-            self.message = "Invalid warning index."
+            self.message = textkeys.text("message.defend.no_such_threat", "Invalid warning index.")
             return
         
         warning = self.pending_attack_warnings[warning_index]
         
         # Check if already used
         if "Evacuation" in warning.defensive_actions_taken:
-            self.message = "Evacuation already completed for this threat!"
+            self.message = textkeys.text("message.defend.evacuation_done",
+                                         "Evacuation already completed for this threat!")
             return
         
         # Check if attack already arrived
         if warning.get_etas_remaining(self.generation) <= 0:
-            self.message = "Too late! The attack has already arrived."
+            self.message = textkeys.text("message.defend.too_late", "Too late! The attack has already arrived.")
             return
         
         if self.action_points < 1:
-            self.message = "Not enough Action Points!"
+            self.message = self._no_action_points()
             return
         
         # Consume 1 AP
         self.action_points -= 1
-        self.note_player_action("defend", f"Evacuated infrastructure against {warning.source.name}", "1 AP")
+        self.note_player_action("defend",
+                                textkeys.text("log.defend.evacuate",
+                                              f"Evacuated infrastructure against {warning.source.name}",
+                                              system=warning.source.name),
+                                self._log_cost_one())
 
         # Apply evacuation
         warning.apply_evacuation()
         
-        self.message = f"""🚀 EVACUATION PROTOCOL INITIATED 🚀
+        self.message = textkeys.text("message.defend.evacuate", f"""🚀 EVACUATION PROTOCOL INITIATED 🚀
 
 Critical infrastructure and population being relocated.
 Expected casualty reduction: 30%
 Current total defense: {warning.get_defense_percentage()}%
 
 Fleet from {warning.source.name} ETA: {warning.get_etas_remaining(self.generation)} generations
-"""
+""", system=warning.source.name, reduction=30, defense=warning.get_defense_percentage(),
+                                     eta=warning.get_etas_remaining(self.generation))
         logging.warning(f"Evacuation Protocol initiated for {warning.source.name} attack")
     
     def defend_diplomacy(self, warning_index: int):
         """Attempt Diplomatic Contact - might work on low-deception LBA, costs 1 AP"""
         if warning_index < 0 or warning_index >= len(self.pending_attack_warnings):
-            self.message = "Invalid warning index."
+            self.message = textkeys.text("message.defend.no_such_threat", "Invalid warning index.")
             return
         
         warning = self.pending_attack_warnings[warning_index]
         
         # Check if already used
         if "Diplomatic Contact" in warning.defensive_actions_taken:
-            self.message = "Diplomatic contact already attempted for this threat!"
+            self.message = textkeys.text("message.defend.diplomacy_done",
+                                         "Diplomatic contact already attempted for this threat!")
             return
         
         # Check if attack already arrived
         if warning.get_etas_remaining(self.generation) <= 0:
-            self.message = "Too late! The attack has already arrived."
+            self.message = textkeys.text("message.defend.too_late", "Too late! The attack has already arrived.")
             return
         
         if self.action_points < 1:
-            self.message = "Not enough Action Points!"
+            self.message = self._no_action_points()
             return
         
         # Consume 1 AP
         self.action_points -= 1
-        self.note_player_action("defend", f"Diplomatic contact with {warning.source.name}", "1 AP")
+        self.note_player_action("defend",
+                                textkeys.text("log.defend.diplomacy", f"Diplomatic contact with {warning.source.name}",
+                                              system=warning.source.name),
+                                self._log_cost_one())
 
         # Apply diplomatic attempt
         warning.apply_diplomatic_attempt()
@@ -3413,7 +3934,7 @@ Fleet from {warning.source.name} ETA: {warning.get_etas_remaining(self.generatio
             if random.random() < success_chance:
                 # Diplomacy worked! Remove the warning
                 self.pending_attack_warnings.remove(warning)
-                self.message = f"""🕊️ DIPLOMATIC BREAKTHROUGH! 🕊️
+                breakthrough = textkeys.text("message.defend.breakthrough", f"""🕊️ DIPLOMATIC BREAKTHROUGH! 🕊️
 
 Our urgent diplomatic transmission reached {warning.source.name}.
 Director {self.current_director.name}'s diplomatic skill ({int(diplomacy_skill*100)}%) was crucial!
@@ -3421,17 +3942,26 @@ After intense negotiations, they have agreed to abort their attack!
 
 This proves that even hostile civilizations can sometimes be reasoned with.
 Public support surges!
-"""
+""", system=warning.source.name, director=self.current_director.name, skill=int(diplomacy_skill*100))
                 self.public_support += 30
                 self.public_support = min(100, self.public_support)
-                self.add_fermi_evidence("cooperation_evidence", 1, f"diplomacy turned back {warning.source.name}", announce=False)
-                self.message += "\n+1 Fermi Evidence (Cooperation)"
+                self.add_fermi_evidence("cooperation_evidence", 1,
+                                        textkeys.text("fermi.reason.diplomacy",
+                                                      f"diplomacy turned back {warning.source.name}",
+                                                      system=warning.source.name),
+                                        announce=False)
+                self.message = textkeys.join(
+                    [breakthrough, textkeys.text("message.defend.breakthrough_evidence",
+                                                 "+1 Fermi Evidence (Cooperation)", n=1)], "\n")
                 self.unlock_achievement("Diplomatic Breakthrough")
                 logging.info(f"DIPLOMATIC SUCCESS: {warning.source.name} attack aborted!")
                 return
         
         # Diplomacy failed or not applicable
-        self.message = f"""📡 DIPLOMATIC TRANSMISSION SENT 📡
+        # The reference carries what the English shows and no more: the printed chance. (That
+        # the chance itself gives the fleet's makers away is an open leak, tests/test_two_worlds.py
+        # `KnownLeaksTest`; closing it changes the English, which this wave does not.)
+        self.message = textkeys.text("message.defend.diplomacy", f"""📡 DIPLOMATIC TRANSMISSION SENT 📡
 
 Desperate peace offer transmitted to {warning.source.name}.
 Success probability: {int(success_chance * 100)}%
@@ -3439,5 +3969,7 @@ Result: {"No response..." if success_chance > 0 else "Unlikely to work against p
 
 Fleet from {warning.source.name} ETA: {warning.get_etas_remaining(self.generation)} generations
 Defense preparations: {warning.get_defense_percentage()}% damage reduction
-"""
+""", system=warning.source.name, chance=int(success_chance * 100), answered=success_chance > 0,
+                                     eta=warning.get_etas_remaining(self.generation),
+                                     defense=warning.get_defense_percentage())
         logging.warning(f"Diplomatic attempt made against {warning.source.name} (failed)")

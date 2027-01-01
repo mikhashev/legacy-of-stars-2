@@ -76,9 +76,15 @@ class TemplateFilesTest(unittest.TestCase):
         # must read as a relay, not a live broadcast.
         with open(TEMPLATES_DIR / "swan_songs.json", encoding="utf-8") as f:
             data = json.load(f)
-        for template in data["plea"]:
+        with open(TEMPLATES_DIR / "swan_songs.en.json", encoding="utf-8") as f:
+            english = json.load(f)
+        # The bank file lists template ids; the words are in the English table.
+        pleas = [english[template_id] for template_id in data["plea"]]
+        warnings = [english[template_id] for template_id in data["warning"]]
+        self.assertEqual(len(pleas), 3)
+        for template in pleas:
             self.assertTrue("RELAY" in template or "repeat" in template, template)
-        eleven_days_warning = next(t for t in data["warning"] if "eleven days" in t)
+        eleven_days_warning = next(t for t in warnings if "eleven days" in t)
         self.assertTrue("RELAY" in eleven_days_warning or "repeat" in eleven_days_warning)
 
     def test_unknown_placeholder_stays_visible_and_missing_bank_falls_back(self):

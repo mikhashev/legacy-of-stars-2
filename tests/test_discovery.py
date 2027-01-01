@@ -15,6 +15,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src.legacy_of_stars_v3 import (  # noqa: E402
     CATALOG_PATH, DETECTION_REACH_BY_TIER, CivilizationStage, ContactProgram, load_star_catalog)
+from src import textkeys  # noqa: E402
 from src.wow_signal_event import WOW_SOURCE_NAME  # noqa: E402
 
 RANDOM = "src.legacy_of_stars_v3.random.random"
@@ -223,7 +224,7 @@ class WowSourceSystemTest(unittest.TestCase):
         self.assertIn("G2V", source.spectral_type)
         self.assertAlmostEqual(source.ra, 293.7)
         self.assertAlmostEqual(source.dec, -27.0)
-        # 1,800 LY out and back is exactly the 144 generations of the event.
+        # 1,800 LY out and back is exactly the 144 generations the event waits.
         self.assertEqual(source.get_round_trip_time(), 144)
         # It is not a catalog star, so discovery and mirror contact can never pick it.
         self.assertNotIn(WOW_SOURCE_NAME, [entry["name"] for entry in p.catalog])
@@ -240,7 +241,7 @@ class WowSourceSystemTest(unittest.TestCase):
         p.send_message(WOW_SOURCE_NAME, "Still here")
         self.assertEqual(source.messages_sent[-1]["text"], "Still here")
 
-    def _resolve_at_144(self, program, strategy):
+    def _resolve_the_response(self, program, strategy):
         source = program.wow_signal.wow_source_system
         if strategy is None:
             source.has_civilization = False
@@ -252,15 +253,15 @@ class WowSourceSystemTest(unittest.TestCase):
             source.true_strategy = strategy
             source.civilization_stage = CivilizationStage.DIGITAL
             source.civilization_type = "biological_pure"
-        program.generation = 144
-        self.assertTrue(program.wow_signal.check_gen144_event())
-        program.wow_signal.trigger_gen144_event()
-        self.assertFalse(program.wow_signal.check_gen144_event())  # resolves once
+        program.generation = program.wow_signal.wow_response_gen
+        self.assertTrue(program.wow_signal.response_is_due())
+        program.wow_signal.resolve_response()
+        self.assertFalse(program.wow_signal.response_is_due())  # resolves once
 
     def test_hostile_source_answers_with_an_information_attack(self):
         p = self._replied_program()
         support, funding, evidence = p.public_support, p.funding, p.fermi_evidence["dark_forest_evidence"]
-        self._resolve_at_144(p, "LA")
+        self._resolve_the_response(p, "LA")
         self.assertEqual(p.wow_signal.outcome, "hostile")
         self.assertEqual(p.pending_attack_warnings, [])  # no fleet can cross 1,800 LY
         self.assertEqual(p.stats["info_attacks"], 1)
@@ -275,7 +276,7 @@ class WowSourceSystemTest(unittest.TestCase):
 
     def test_friendly_source_answers_after_3600_years(self):
         p = self._replied_program()
-        self._resolve_at_144(p, "LB")
+        self._resolve_the_response(p, "LB")
         self.assertEqual(p.wow_signal.outcome, "friendly")
         self.assertEqual(p.public_support, 100)
         self.assertIn("The WOW! Response", p.achievements)
@@ -283,7 +284,7 @@ class WowSourceSystemTest(unittest.TestCase):
 
     def test_natural_source_means_silence(self):
         p = self._replied_program()
-        self._resolve_at_144(p, None)
+        self._resolve_the_response(p, None)
         self.assertEqual(p.wow_signal.outcome, "silence")
         self.assertIn("The Long Wait", p.achievements)
 
@@ -298,6 +299,17 @@ class WowSourceSystemTest(unittest.TestCase):
         self.assertTrue(loaded.is_wow_source)
         self.assertEqual(loaded.has_civilization, source.has_civilization)
         self.assertEqual(loaded.true_strategy, source.true_strategy)
+
+    def test_the_standard_reply_keeps_its_reference_through_a_save(self):
+        """Without it the letter of 1977 turns English in a game loaded in Russian."""
+        for letter, known in (("", True), ("Good evening, neighbours.", False)):
+            p = ContactProgram(seed=71, offline=True)
+            p.wow_signal.reply(letter)
+            restored = ContactProgram.from_dict(json.loads(json.dumps(p.to_dict())), offline=True)
+            before, after = p.wow_signal.wow_reply_message, restored.wow_signal.wow_reply_message
+            self.assertEqual(after, before)
+            self.assertEqual(textkeys.ref(after), textkeys.ref(before))
+            self.assertEqual(textkeys.ref(after) is not None, known)
 
     def test_old_save_without_the_source_recreates_it(self):
         p = self._replied_program()

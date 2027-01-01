@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
+from src import textkeys  # noqa: E402
 from src.genesis_project import GenesisProject, SeededWorld, ark_arrival_generation  # noqa: E402
 from src.legacy_of_stars_v3 import ContactProgram, StarSystem, habitability_weight  # noqa: E402
 
@@ -28,6 +29,15 @@ class GenesisProjectTest(unittest.TestCase):
         self.assertFalse(success)
         self.assertIn("not yet researched", msg)
         self.assertEqual(self.program.genesis.get_summary(), "Genesis Project: Locked")
+
+    def test_a_greeting_in_flight_is_saved_with_its_reference_and_never_shown(self):
+        words = textkeys.text("event.test.greeting", "We remember the ark.")
+        world = SeededWorld("Tau Ceti", 3, 4)
+        world.pending_greeting, world.greeting_arrival_gen = words, 50
+        loaded = SeededWorld.from_dict(world.to_dict())
+        self.assertEqual(loaded.pending_greeting, words)
+        self.assertEqual(textkeys.ref(loaded.pending_greeting), textkeys.ref(words))
+        self.assertEqual([key for key in loaded.public_dict() if "greeting" in key], [])
 
     def test_seeding_an_unstudied_system_is_refused_before_the_civilization_check(self):
         """The refusal order is the point: a sterile-or-not answer for an unstudied system

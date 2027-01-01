@@ -1,0 +1,13 @@
+/*
+ * The typefaces of the look (DEMO_PLAN 4.3): Spectral and IBM Plex Mono, both under the SIL
+ * Open Font License 1.1. The files are in public/fonts/ with the licence text beside them,
+ * unmodified, and cover Latin and Cyrillic. `swap`: text is readable in the fallback face
+ * until the file arrives; `window.__los.ready` waits for the fonts, so a frame never shows it.
+ */
+@font-face { font-family: "Spectral"; font-weight: 300; font-style: normal; font-display: swap; src: url("/fonts/spectral/Spectral-Light.ttf") format("truetype"); }
+@font-face { font-family: "Spectral"; font-weight: 300; font-style: italic; font-display: swap; src: url("/fonts/spectral/Spectral-LightItalic.ttf") format("truetype"); }
+@font-face { font-family: "Spectral"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/spectral/Spectral-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Spectral"; font-weight: 400; font-style: italic; font-display: swap; src: url("/fonts/spectral/Spectral-Italic.ttf") format("truetype"); }
+@font-face { font-family: "Spectral"; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/spectral/Spectral-Medium.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-mono/IBMPlexMono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("/fonts/ibm-plex-mono/IBMPlexMono-Medium.ttf") format("truetype"); }

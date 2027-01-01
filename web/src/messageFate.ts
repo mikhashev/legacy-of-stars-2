@@ -1,55 +1,38 @@
 /**
  * The three classes of silence (docs/plans/civilization_timelines_plan.md §8): what a sent
  * message's `fate` means, spelled out in one line instead of an undifferentiated "no reply".
- * Pure text formatting only - `fate` and `explanation_year` are read straight off `SentMessage`
- * (docs/reference/web_contract.md 6), nothing here decides them.
- *
- * Used everywhere a message is shown: the dossier, the map's selected-system card, the system
- * picker and the map's own in-flight label (`scene/effects.ts`).
+ * Pure: `fate` and `explanation_year` are read straight off `SentMessage`
+ * (docs/reference/web_contract.md 6); nothing here decides them, and nothing here is a
+ * sentence. Each function returns a catalogue key with its parameters, so the same line is
+ * drawn in every language.
  */
-import { formatYear } from "./scene/coords";
-import type { Observation, SentMessage } from "./types";
+import type { Observation, SentMessage, TextRef } from "./types";
 
-/** One line for a sent message's fate, e.g. "no reply by 2027: they chose silence, or they
- * are no longer there - watch the sky. Explained by the light of 2027." */
-export function messageFateText(message: Pick<SentMessage, "fate" | "expected_reply_year" | "explanation_year">): string {
+/** The line for a sent message's fate. Silence is never called emptiness (DEMO_PLAN 5.9). */
+export function messageFateRef(message: Pick<SentMessage, "fate" | "expected_reply_year">): TextRef {
   const expected = message.expected_reply_year;
-  let text: string;
   switch (message.fate) {
     case "replied":
-      text = "answered";
-      break;
+      return { key: "fate.replied" };
     case "nobody":
-      text = "nobody there to answer (known at once)";
-      break;
+      return { key: "fate.nobody" };
     case "unanswered":
-      text =
-        expected === undefined
-          ? "no reply: they chose silence, or they are no longer there - watch the sky"
-          : `no reply by ${formatYear(expected)}: they chose silence, or they are no longer there - watch the sky`;
-      break;
+      return expected === undefined ? { key: "fate.unanswered_undated" } : { key: "fate.unanswered", params: { year: expected } };
     case "in_flight":
     default:
-      text =
-        expected === undefined
-          ? "a reply, if any, is still on its way"
-          : `reply, if any, arrives around ${formatYear(expected)}`;
-      break;
+      return expected === undefined ? { key: "fate.in_flight_undated" } : { key: "fate.in_flight", params: { year: expected } };
   }
-  // "nobody" is already "known at once" and "replied" already speaks for itself; the
-  // explanation only adds information for a silence that might otherwise look unexplained.
-  if (
-    (message.fate === "unanswered" || message.fate === "in_flight") &&
-    message.explanation_year !== undefined &&
-    message.explanation_year !== null
-  ) {
-    text = `${text}. Explained by the light of ${formatYear(message.explanation_year)}.`;
-  }
-  return text;
 }
 
-/** A short map label for a message that just turned up unanswered: `effects.ts`'s star tag. */
-export const NO_REPLY_TAG = "no reply";
+/**
+ * "Explained by the light of {year}": only for a silence that might otherwise look
+ * unexplained. "nobody" is already known at once and "replied" speaks for itself.
+ */
+export function explanationRef(message: Pick<SentMessage, "fate" | "explanation_year">): TextRef | null {
+  if (message.fate !== "unanswered" && message.fate !== "in_flight") return null;
+  if (message.explanation_year === undefined || message.explanation_year === null) return null;
+  return { key: "fate.explained", params: { year: message.explanation_year } };
+}
 
 /** The most recent entry of `observations[]` (oldest first), or null when there is none yet. */
 export function lastObservation(observations: readonly Observation[]): Observation | null {
@@ -74,23 +57,19 @@ export function lastChangeObservation(observations: readonly Observation[]): Obs
 }
 
 /**
- * "our message reaches them in {receipt_year}; they will have {n} more years of history than
- * we have seen" - the dossier line for an in-flight message (docs/plans/civilization_timelines_plan.md
- * §8). `receipt_year` is when our signal lands (`expected_reply_year - distance`, half the
- * round trip already stored); `n = receipt_year - observed_year` is how many years past what we
- * last saw of them they will be when they read it - and answer, if they do: the way back adds
- * nothing to the history a reply speaks from. `null` for anything but an in-flight message - a
- * resolved one has nothing left to count down.
+ * The dossier line for a message still in flight (docs/plans/civilization_timelines_plan.md
+ * §8): the year our signal lands (`expected_reply_year - distance`, half the round trip the
+ * engine already stored) and how many years past what we last saw of them they will be when
+ * they read it. `null` for anything but an in-flight message: a resolved one has nothing
+ * left to count down.
  */
-export function inFlightHint(
+export function inFlightHintRef(
   message: Pick<SentMessage, "fate" | "expected_reply_year">,
   distanceLy: number,
   observedYear: number,
-): string | null {
+): TextRef | null {
   if (message.fate !== "in_flight" || message.expected_reply_year === undefined) return null;
   const receiptYear = message.expected_reply_year - Math.round(distanceLy);
-  const n = Math.max(0, Math.round(receiptYear - observedYear));
-  return `our message reaches them in ${formatYear(receiptYear)}; they will have ${n} more year${
-    n === 1 ? "" : "s"
-  } of history than we have seen`;
+  const years = Math.max(0, Math.round(receiptYear - observedYear));
+  return { key: "fate.in_flight_hint", params: { years } };
 }

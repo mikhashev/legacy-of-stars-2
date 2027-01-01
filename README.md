@@ -81,7 +81,7 @@ director). Research Points accumulate from funding and from the instruments you 
 - **The Great Filter.** Humanity's biology and technology drift apart. Integration technologies
   (bio-engineering, neural interfaces, consciousness upload) decide whether the self-destruct risk
   grows or recedes after the first thirty generations.
-- **Legacy.** Reply to the WOW! signal in 1977 and the answer - if any - arrives in Generation 144.
+- **Legacy.** Reply to the WOW! signal in 1977 and the answer - if any - arrives in Generation 145, 3,600 years later.
 - **Genesis.** Send arks to sterile worlds and, forty generations after landing, meet what grew.
 
 **Winning:** replies from five living civilizations (contact victory) and/or 15 pieces of Fermi
@@ -91,8 +91,9 @@ Paradox evidence (philosophical victory). Both let the game continue.
 ## Optional AI text
 
 The game is complete without any language model: alien replies, swan songs, the strategic
-advisor and the WOW! response all have written versions. If you run Ollama or LM Studio locally,
-or set an Anthropic/OpenAI API key, the same texts are generated instead. See
+advisor and the WOW! response all have written versions, and the game contacts nothing on the
+network. To have the same texts generated in the console version, set `LOS_ONLINE=1` and run
+Ollama or LM Studio locally, or set an Anthropic/OpenAI API key. See
 [docs/plans/ai_content_roadmap.md](docs/plans/ai_content_roadmap.md) and `.env.example`.
 
 ## Development
@@ -115,7 +116,7 @@ legacy-of-stars-2/
 │   ├── content.py               # offline text bank (data/templates/*.json)
 │   ├── ai_manager.py            # optional LLM client (Ollama / OpenAI-compatible / Anthropic)
 │   ├── ai_strategic_advisor.py  # rule-based (or LLM) strategic briefing
-│   ├── wow_signal_event.py      # WOW! signal decision and the Generation 144 outcome
+│   ├── wow_signal_event.py      # WOW! signal decision and the Generation 145 outcome
 │   ├── attack_warning.py        # incoming fleets and defensive actions
 │   ├── passive_leakage.py       # Earth's electromagnetic leakage
 │   ├── swan_song_messages.py    # final transmissions of extinct civilizations

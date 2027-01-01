@@ -1,111 +1,121 @@
 /**
- * W3 acceptance: the 3D star map is the main screen's centre column, it draws exactly the
- * systems the engine knows about, and clicking one selects it.
+ * The star map: it draws the systems the engine knows about and nothing else, clicking a
+ * caption selects that star, the selection is what the next action is aimed at, and the scale
+ * control changes what the canvas draws.
  *
- * Seed 1 again, and again nothing here depends on a random outcome: at Generation 1 the
- * engine's starting sky always contains Proxima Centauri (the nearest star in
- * `data/star_catalog.json`) plus the WOW! source once the 1977 decision is made.
+ * Seed 1, and nothing here depends on a random outcome: the systems, the nearest star and the
+ * WOW source are all read from the engine's state.
  */
-import { expect, type Page, test } from "@playwright/test";
-
-/** Start screen -> seed 1 -> reply to the WOW! signal -> the main screen. */
-async function startGame(page: Page): Promise<void> {
-  await page.goto("/");
-  const app = page.locator("#app");
-  await expect(app).toHaveAttribute("data-ready", "true", { timeout: 120_000 });
-
-  await page.getByPlaceholder("random").fill("1");
-  await page.getByRole("button", { name: "Start" }).click();
-  await expect(app).toHaveAttribute("data-phase", "opening", { timeout: 60_000 });
-
-  await page.getByRole("button", { name: "Reply", exact: true }).click();
-  await page.getByRole("button", { name: "3. Use Standard Format (Default)" }).click();
-  await expect(page.getByRole("heading", { name: "Reply Transmitted" })).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Begin your mission" }).click();
-  await expect(app).toHaveAttribute("data-phase", "main", { timeout: 30_000 });
-}
+import { act, atRest, byId, captioned, closeSheet, newGame, open, state } from "../scripts/e2e/driver";
+import { expect, test } from "../scripts/e2e/fixtures";
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test("the star map renders every known system and selects the one you click", async ({ page }) => {
-  const consoleErrors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") consoleErrors.push(message.text());
-  });
-  page.on("pageerror", (error) => consoleErrors.push(`pageerror: ${error.message}`));
+test("the star map draws every known system and selects the one you click", async ({ page, lang }, testInfo) => {
+  await open(page, "", lang);
+  await newGame(page, 1);
+  await atRest(page);
+  const app = page.locator("#app");
+  const view = await state(page);
 
-  await startGame(page);
-
-  // The WebGL canvas exists and has been sized to the centre column.
-  const canvas = page.locator(".star-map canvas.star-map-canvas");
+  // The WebGL canvas exists and has room to be read.
+  const canvas = byId(page, "scene-canvas");
   await expect(canvas).toBeVisible();
   const box = await canvas.boundingBox();
   expect(box, "the map canvas has no layout box").not.toBeNull();
   expect(box!.width).toBeGreaterThan(200);
   expect(box!.height).toBeGreaterThan(200);
 
-  // Nothing was built that the map could not have started from: one label per system, plus
-  // Earth's own label at the origin.
-  const expectedSystems = Number(await page.locator("#app").getAttribute("data-systems"));
-  expect(expectedSystems).toBeGreaterThan(0);
-  const labels = page.locator(".star-label-system");
-  await expect(labels).toHaveCount(expectedSystems);
-  await expect(page.locator(".star-label-earth")).toHaveCount(1);
+  // Nothing is on the map that the engine did not list: one caption per system and Earth's
+  // own, each naming a different star.
+  expect(view.systems.length).toBeGreaterThan(0);
+  await expect(app).toHaveAttribute("data-systems", String(view.systems.length));
+  const labels = byId(page, "star-label");
+  await expect(labels).toHaveCount(view.systems.length + 1);
+  const named = await labels.evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset["star"] ?? ""));
+  expect([...named].sort()).toEqual([...view.systems.map((s) => s.name), "Earth"].sort());
 
-  // The 1,800 LY WOW! source is on the map, in its own direction, labelled with its distance.
-  const wow = page.locator('.star-label-system[data-star^="Wow! source"]');
-  await expect(wow).toHaveCount(1);
-  await expect(wow.locator(".star-label-distance")).toHaveText("1,800 LY");
+  // The WOW source, 1,800 light-years out, is on the map once the 1977 decision is made.
+  const wow = view.systems.filter((s) => s.distance >= 1000);
+  expect(wow).toHaveLength(1);
+  await expect(page.locator(`[data-testid="star-label"][data-star=${JSON.stringify(wow[0]!.name)}]`)).toHaveCount(1);
 
-  await expect(canvas).toHaveAttribute("data-scale", "compressed");
-  await page.screenshot({ path: "test-results/map.png", fullPage: true });
+  const scale = await canvas.getAttribute("data-scale");
+  expect(scale, "the canvas does not say which scale it drew").toBeTruthy();
+  await page.screenshot({ path: testInfo.outputPath("map.png"), fullPage: true });
 
-  // Click Proxima Centauri: the selection lands in the store and the card opens.
-  await page.locator('.star-label-system[data-star="Proxima Centauri"]').click();
-  const card = page.locator(".map-card");
-  await expect(card).toBeVisible();
-  await expect(card.locator(".map-card-name")).toHaveText("Proxima Centauri");
-  await expect(page.locator(".star-map")).toHaveAttribute("data-selected", "Proxima Centauri");
-  await expect(card.locator(".map-card-meta").first()).toContainText("4.2 LY");
+  // Click a caption: the nearest star whose caption found room on the map (two stars a
+  // fraction of a light-year apart cannot both have one). Its dossier opens, saying when
+  // its light left.
+  const onMap = await captioned(page);
+  expect(onMap, "Earth has no caption").toContain("Earth");
+  const nearest = [...view.systems].sort((a, b) => a.distance - b.distance).find((s) => onMap.includes(s.name));
+  expect(nearest, `no star has a caption on the map; captions: [${onMap.join(", ")}]`).toBeDefined();
+  if (!nearest) return;
+  await page.locator(`[data-testid="star-label"][data-star=${JSON.stringify(nearest.name)}]`).click({ timeout: 15_000 });
+  const dossier = page.locator(`[data-testid="region-dossier"][data-system=${JSON.stringify(nearest.name)}]`);
+  await expect(dossier).toBeVisible();
+  await expect(byId(page, "dossier-title")).not.toBeEmpty();
+  await expect(byId(page, "dossier-observed-year")).toContainText(String(nearest.observed_year));
+  await page.screenshot({ path: testInfo.outputPath("map-selected.png"), fullPage: true });
 
-  await page.screenshot({ path: "test-results/map-selected.png", fullPage: true });
+  // The selection is what the next action is aimed at: observing studies this star.
+  await act(page, "focus_research", { system: nearest.name });
+  const after = await state(page);
+  expect(after.systems.find((s) => s.name === nearest.name)!.knowledge).toBeGreaterThan(nearest.knowledge);
+  for (const other of view.systems.filter((s) => s.name !== nearest.name)) {
+    expect(after.systems.find((s) => s.name === other.name)!.knowledge, other.name).toBe(other.knowledge);
+  }
 
-  // The selection is the default for the next system-needing action, and still changeable.
-  await page.getByRole("button", { name: "Focus Research on Star System" }).click();
-  await expect(page.getByRole("button", { name: /Continue with Proxima Centauri/ })).toBeVisible();
-  await expect(page.locator(".dialog-modal .picker-row")).not.toHaveCount(0);
-  await page.locator(".modal-close").first().click();
+  // Escape closes whatever is on top, one thing at a time: a hint that is showing first, then
+  // the selection, and the star's dossier goes with it. It never opens something instead.
+  const onTop = async (): Promise<string> =>
+    `${await byId(page, "hint").count()} hint(s), ${await dossier.count()} dossier(s) of ${nearest.name}`;
+  for (let presses = 0; presses < 3 && (await dossier.count()) > 0; presses += 1) {
+    const before = await onTop();
+    await page.keyboard.press("Escape");
+    await expect.poll(onTop, { message: "Escape changed nothing", timeout: 10_000 }).not.toBe(before);
+  }
+  await expect(dossier).toHaveCount(0);
+  await expect(byId(page, "sheet-saves")).toHaveCount(0);
 
-  // Escape clears the selection; the card goes with it.
-  await page.keyboard.press("Escape");
-  await expect(card).toHaveCount(0);
+  // The list of stars holds every system the engine lists, and selects the way the map does:
+  // it is how a star whose caption found no room is reached.
+  await byId(page, "map-list").click();
+  const list = byId(page, "sheet-stars");
+  await expect(list).toBeVisible();
+  const rows = list.locator("[data-system]");
+  await expect(rows).toHaveCount(view.systems.length);
+  const farthest = [...view.systems].sort((a, b) => b.distance - a.distance)[0]!;
+  await list.locator(`[data-system=${JSON.stringify(farthest.name)}]`).click();
+  await closeSheet(page);
+  await expect(list).toBeHidden();
+  await expect(page.locator(`[data-testid="region-dossier"][data-system=${JSON.stringify(farthest.name)}]`)).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("map-selected-from-list.png"), fullPage: true });
 
-  // The "true scale" toggle, and back.
-  await page.getByRole("button", { name: "Scale: compressed" }).click();
-  await expect(page.locator(".star-map")).toHaveAttribute("data-scale", "true");
-  // The canvas stamps the scale it last drew, so the screenshot cannot beat the frame.
-  await expect(canvas).toHaveAttribute("data-scale", "true");
-  await page.screenshot({ path: "test-results/map-true-scale.png", fullPage: true });
-  await page.getByRole("button", { name: "Scale: true" }).click();
-  await expect(page.locator(".star-map")).toHaveAttribute("data-scale", "compressed");
-  await expect(canvas).toHaveAttribute("data-scale", "compressed");
+  // The scale control: every press draws a different scale, and the presses come round again.
+  const toggle = byId(page, "map-scale");
+  const drawn = [scale];
+  for (let presses = 0; presses < 4; presses += 1) {
+    const before = drawn[drawn.length - 1]!;
+    await toggle.click();
+    // The canvas stamps the scale it last drew, so a screenshot cannot beat the frame.
+    await expect(canvas).not.toHaveAttribute("data-scale", before);
+    const now = await canvas.getAttribute("data-scale");
+    await expect(toggle).toHaveAttribute("data-value", now!);
+    await page.screenshot({ path: testInfo.outputPath(`map-scale-${now}.png`), fullPage: true });
+    drawn.push(now);
+    if (now === scale) break;
+  }
+  expect(drawn.length, "the scale control never changed the scale").toBeGreaterThan(2);
+  expect(drawn[drawn.length - 1], `the scale control never came back to ${scale}: ${drawn.join(" -> ")}`).toBe(scale);
 
-  // The list is still there, as an overlay, and selects the same way the map does.
-  await page.getByRole("button", { name: "List" }).click();
-  const rows = page.locator(".star-map-list .system-row");
-  await expect(rows).toHaveCount(expectedSystems);
-  await rows.first().click();
-  await expect(rows.first()).toHaveClass(/is-selected/);
-  await page.locator(".systems-close").click();
-  await expect(page.locator(".map-card-name")).toHaveText("Proxima Centauri");
-
-  // The plan's smaller target size: three columns, and the map still has room to read.
+  // The smaller target size: the map still has room to read.
   await page.setViewportSize({ width: 1024, height: 700 });
   await expect(canvas).toBeVisible();
+  await atRest(page);
   const small = await canvas.boundingBox();
   expect(small!.width).toBeGreaterThan(380);
   expect(small!.height).toBeGreaterThan(380);
-  await page.screenshot({ path: "test-results/map-1024x700.png", fullPage: true });
-
-  expect(consoleErrors, `console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("map-1024x700.png"), fullPage: true });
 });

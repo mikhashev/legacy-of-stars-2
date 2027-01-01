@@ -10,17 +10,23 @@ already in those situations, and writes them to `web/tests/fixtures/` for
 
 Nothing here is a new rule: every fixture only sets fields the engine itself would set (a
 system's rolled civilization profile, `true_strategy`, `pending_responses`) or calls existing
-methods (`send_message`, `genesis.seed_world`, `advance_generation`). The three fixtures:
+methods (`send_message`, `genesis.seed_world`, `advance_generation`). The fixtures:
 
     threat.json   a hostile fleet is inbound, ETA >= 3 generations
     reply.json    a system has a reply in flight (`pending_responses` populated)
     genesis.json  a Genesis ark has landed (`evolution_stage` >= 1)
     gameover.json the run has ended (`game_over`), so loading it opens the final report
+    skychange.json a studied civilization whose death is one generation of light away
+    look.json     the demo scenario at rest in generation 11 of its reference line of play: a
+                  transmission in flight to a star beyond 25 light-years and a fleet whose
+                  launch light arrived in the last generation (DEMO_PLAN 8.3)
 
-Usage: python scripts/make_web_fixtures.py
+Usage: python scripts/make_web_fixtures.py            # all of them
+       python scripts/make_web_fixtures.py look       # only the ones named
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -31,6 +37,7 @@ if str(ROOT) not in sys.path:
 from src import save_manager
 from src.civ_timeline import CivEvent, CivState, CivTimeline
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram, habitability_weight
+from src.web_api import GameSession
 
 FIXTURES_DIR = ROOT / "web" / "tests" / "fixtures"
 MAX_SEED_ATTEMPTS = 200
@@ -83,8 +90,17 @@ def make_threat() -> None:
         program.action_points = max(program.action_points, program.max_action_points, 1)
         program.send_message(system.name, "hello")
         program.drain_events()
+        # The fleet is unknown until the light of its launch is back (the round trip, three
+        # generations at 30 light-years): play up to the generation that shows it.
+        for _ in range(system.get_round_trip_time()):
+            if program.pending_attack_warnings or program.game_over:
+                break
+            if program.pending_philosophical_event is not None:
+                program.handle_philosophical_event_choice(0)
+            program.advance_generation()
+            program.drain_events()
 
-        if program.pending_attack_warnings:
+        if program.pending_attack_warnings and not program.game_over:
             warning = program.pending_attack_warnings[0]
             eta = warning.get_etas_remaining(program.generation)
             if eta >= 3:
@@ -260,12 +276,54 @@ def make_skychange() -> None:
     _write(program, "skychange.json")
 
 
-def main() -> None:
-    make_threat()
-    make_reply()
-    make_genesis()
-    make_gameover()
-    make_skychange()
+# --------------------------------------------------------------------------- look.json
+LOOK_GENERATION = 11
+LOOK_TARGET = "Arcturus"
+
+
+def make_look() -> None:
+    """The look frame's moment, taken from the demo itself rather than built by hand.
+
+    `demo_replay` runs the scenario's recorded reference line of play (DEMO_PLAN 5.3) to the
+    start of generation 11 (2227): the letter sent to Arcturus a generation ago is 25
+    light-years out of 36.7, and the light of a launch at Luyten 726-8 has just arrived, its
+    fleet due after the demo ends. Nothing is set here; the three things the frame needs are
+    checked, so a change to the scenario that loses one of them fails this script instead of
+    quietly changing the picture. (Generation 4 of the same line is the other such moment:
+    a letter to Pollux and a launch at Proxima Centauri.)
+    """
+    session = GameSession(data_dir=ROOT / "data")
+    result = json.loads(session.perform("demo_replay", json.dumps({"generation": LOOK_GENERATION})))
+    if not result["ok"]:
+        raise SystemExit(f"make_look: the reference line did not replay: {result['message']}")
+    view = result["state"]
+    target = next((s for s in view["systems"] if s["name"] == LOOK_TARGET), None)
+    in_flight = target is not None and target["distance"] > 25 and any(
+        sent["arrival_gen"] > view["generation"] and sent["fate"] == "in_flight"
+        for sent in target["messages_sent"])
+    fresh = [t for t in view["threats"] if view["year"] - 25 < t["launch_seen_year"] <= view["year"]]
+    if view["generation"] != LOOK_GENERATION or not in_flight or len(view["threats"]) != 1 or len(fresh) != 1:
+        raise SystemExit(f"make_look: generation {LOOK_GENERATION} of the reference line no longer holds a "
+                         f"transmission in flight to {LOOK_TARGET} and one threat whose launch light is a "
+                         "generation old")
+    _write(session.program, "look.json")
+    threat = fresh[0]
+    print(f"  select={LOOK_TARGET}; threat from {threat['source']}: launched {threat['launch_year']}, "
+          f"seen {threat['launch_seen_year']}, now {threat['inferred_distance_ly']} ly out, "
+          f"lands {threat['arrival_year']}")
+
+
+FIXTURES = {"threat": make_threat, "reply": make_reply, "genesis": make_genesis,
+            "gameover": make_gameover, "skychange": make_skychange, "look": make_look}
+
+
+def main(argv=None) -> None:
+    names = list(sys.argv[1:] if argv is None else argv) or list(FIXTURES)
+    unknown = [name for name in names if name not in FIXTURES]
+    if unknown:
+        raise SystemExit(f"unknown fixture(s): {', '.join(unknown)}; known: {', '.join(FIXTURES)}")
+    for name in names:
+        FIXTURES[name]()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,20 @@
+{
+  "fields": [
+    {
+      "path": "result:help.message",
+      "reason": "replaced",
+      "why": "the help sheet is interface text; the console's help is not shown"
+    },
+    {
+      "path": "result:help.data.ai",
+      "reason": "replaced",
+      "why": "the console's provider line; the web build runs offline and shows none"
+    },
+    {
+      "path": "result:summary.message",
+      "reason": "replaced",
+      "why": "the journal and the end card are built from view_state; the console's summary is not shown"
+    }
+  ],
+  "events_from_data": []
+}

@@ -37,3 +37,4 @@ web/public/engine.zip
 web/public/pyodide/
 web/test-results/
 web/playwright-report/
+web/store-frames/

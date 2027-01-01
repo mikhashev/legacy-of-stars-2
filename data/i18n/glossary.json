@@ -1,0 +1,644 @@
+[
+  {
+    "id": "light_year",
+    "forms": {
+      "en": [
+        "light-year",
+        "light-years",
+        "ly"
+      ],
+      "ru": [
+        "световой год",
+        "светового года",
+        "световых года",
+        "световых лет",
+        "св. г.",
+        "св. год",
+        "св. года",
+        "св. лет",
+        "св. годе",
+        "св. годах"
+      ]
+    },
+    "title": "glossary.light_year.title",
+    "text": "glossary.light_year.text"
+  },
+  {
+    "id": "speed_of_light",
+    "forms": {
+      "en": [
+        "speed of light",
+        "c"
+      ],
+      "ru": [
+        "скорость света",
+        "скорости света",
+        "c"
+      ]
+    },
+    "title": "glossary.speed_of_light.title",
+    "text": "glossary.speed_of_light.text"
+  },
+  {
+    "id": "generation",
+    "forms": {
+      "en": [
+        "generation",
+        "generations"
+      ],
+      "ru": [
+        "поколение",
+        "поколения",
+        "поколений"
+      ]
+    },
+    "title": "glossary.generation.title",
+    "text": "glossary.generation.text"
+  },
+  {
+    "id": "handover",
+    "forms": {
+      "en": [
+        "handover",
+        "hand over"
+      ],
+      "ru": [
+        "передача поста",
+        "передать пост"
+      ]
+    },
+    "title": "glossary.handover.title",
+    "text": "glossary.handover.text"
+  },
+  {
+    "id": "director",
+    "forms": {
+      "en": [
+        "director"
+      ],
+      "ru": [
+        "директор",
+        "директора"
+      ]
+    },
+    "title": "glossary.director.title",
+    "text": "glossary.director.text"
+  },
+  {
+    "id": "action_points",
+    "forms": {
+      "en": [
+        "action points",
+        "action point",
+        "AP"
+      ],
+      "ru": [
+        "очки действий",
+        "очко действий",
+        "очков действий",
+        "ОД"
+      ]
+    },
+    "title": "glossary.action_points.title",
+    "text": "glossary.action_points.text"
+  },
+  {
+    "id": "research_points",
+    "forms": {
+      "en": [
+        "research points",
+        "research point",
+        "RP"
+      ],
+      "ru": [
+        "очки исследований",
+        "очков исследований",
+        "ОИ"
+      ]
+    },
+    "title": "glossary.research_points.title",
+    "text": "glossary.research_points.text"
+  },
+  {
+    "id": "funding",
+    "forms": {
+      "en": [
+        "funding"
+      ],
+      "ru": [
+        "финансирование",
+        "финансирования"
+      ]
+    },
+    "title": "glossary.funding.title",
+    "text": "glossary.funding.text"
+  },
+  {
+    "id": "public_support",
+    "forms": {
+      "en": [
+        "public support",
+        "support"
+      ],
+      "ru": [
+        "поддержка общества",
+        "поддержки общества",
+        "поддержка"
+      ]
+    },
+    "title": "glossary.public_support.title",
+    "text": "glossary.public_support.text"
+  },
+  {
+    "id": "knowledge",
+    "forms": {
+      "en": [
+        "knowledge"
+      ],
+      "ru": [
+        "изученность",
+        "изученности"
+      ]
+    },
+    "title": "glossary.knowledge.title",
+    "text": "glossary.knowledge.text"
+  },
+  {
+    "id": "reach",
+    "forms": {
+      "en": [
+        "reach"
+      ],
+      "ru": [
+        "дальность",
+        "дальности"
+      ]
+    },
+    "title": "glossary.reach.title",
+    "text": "glossary.reach.text"
+  },
+  {
+    "id": "spectral_type",
+    "forms": {
+      "en": [
+        "spectral type"
+      ],
+      "ru": [
+        "спектральный класс",
+        "спектрального класса"
+      ]
+    },
+    "title": "glossary.spectral_type.title",
+    "text": "glossary.spectral_type.text"
+  },
+  {
+    "id": "observed_as_of",
+    "forms": {
+      "en": [
+        "seen as it was",
+        "observed as of"
+      ],
+      "ru": [
+        "какой она была",
+        "какой она была в",
+        "по состоянию на"
+      ]
+    },
+    "title": "glossary.observed_as_of.title",
+    "text": "glossary.observed_as_of.text"
+  },
+  {
+    "id": "light_front",
+    "forms": {
+      "en": [
+        "light front",
+        "front"
+      ],
+      "ru": [
+        "фронт света",
+        "фронта света",
+        "фронт"
+      ]
+    },
+    "title": "glossary.light_front.title",
+    "text": "glossary.light_front.text"
+  },
+  {
+    "id": "reply_window",
+    "forms": {
+      "en": [
+        "reply window"
+      ],
+      "ru": [
+        "окно ответа",
+        "окна ответа"
+      ]
+    },
+    "title": "glossary.reply_window.title",
+    "text": "glossary.reply_window.text"
+  },
+  {
+    "id": "all_clear",
+    "forms": {
+      "en": [
+        "all-clear",
+        "all clear"
+      ],
+      "ru": [
+        "отбой",
+        "отбоя"
+      ]
+    },
+    "title": "glossary.all_clear.title",
+    "text": "glossary.all_clear.text"
+  },
+  {
+    "id": "inferred",
+    "forms": {
+      "en": [
+        "inferred",
+        "inferred, not seen"
+      ],
+      "ru": [
+        "расчёт",
+        "расчёт, не наблюдение",
+        "по расчёту"
+      ]
+    },
+    "title": "glossary.inferred.title",
+    "text": "glossary.inferred.text"
+  },
+  {
+    "id": "launch_light",
+    "forms": {
+      "en": [
+        "launch light"
+      ],
+      "ru": [
+        "свет старта",
+        "света старта"
+      ]
+    },
+    "title": "glossary.launch_light.title",
+    "text": "glossary.launch_light.text"
+  },
+  {
+    "id": "fleet",
+    "forms": {
+      "en": [
+        "fleet",
+        "fleets"
+      ],
+      "ru": [
+        "флот",
+        "флота",
+        "флоты"
+      ]
+    },
+    "title": "glossary.fleet.title",
+    "text": "glossary.fleet.text"
+  },
+  {
+    "id": "ark",
+    "forms": {
+      "en": [
+        "ark",
+        "arks"
+      ],
+      "ru": [
+        "ковчег",
+        "ковчеги",
+        "ковчега"
+      ]
+    },
+    "title": "glossary.ark.title",
+    "text": "glossary.ark.text"
+  },
+  {
+    "id": "doctrine",
+    "forms": {
+      "en": [
+        "doctrine",
+        "doctrines"
+      ],
+      "ru": [
+        "доктрина",
+        "доктрины",
+        "доктрину"
+      ]
+    },
+    "title": "glossary.doctrine.title",
+    "text": "glossary.doctrine.text"
+  },
+  {
+    "id": "integration",
+    "forms": {
+      "en": [
+        "integration"
+      ],
+      "ru": [
+        "интеграция",
+        "интеграции"
+      ]
+    },
+    "title": "glossary.integration.title",
+    "text": "glossary.integration.text"
+  },
+  {
+    "id": "self_destruct_risk",
+    "forms": {
+      "en": [
+        "self-destruction risk"
+      ],
+      "ru": [
+        "риск самоуничтожения",
+        "риска самоуничтожения"
+      ]
+    },
+    "title": "glossary.self_destruct_risk.title",
+    "text": "glossary.self_destruct_risk.text"
+  },
+  {
+    "id": "ecological_risk",
+    "forms": {
+      "en": [
+        "ecological risk"
+      ],
+      "ru": [
+        "экологический риск",
+        "экологического риска"
+      ]
+    },
+    "title": "glossary.ecological_risk.title",
+    "text": "glossary.ecological_risk.text"
+  },
+  {
+    "id": "fermi_evidence",
+    "forms": {
+      "en": [
+        "Fermi evidence",
+        "Fermi question"
+      ],
+      "ru": [
+        "свидетельства Ферми",
+        "вопрос Ферми"
+      ]
+    },
+    "title": "glossary.fermi_evidence.title",
+    "text": "glossary.fermi_evidence.text"
+  },
+  {
+    "id": "great_filter",
+    "forms": {
+      "en": [
+        "Great Filter"
+      ],
+      "ru": [
+        "Великий фильтр",
+        "Великим фильтром",
+        "Великого фильтра"
+      ]
+    },
+    "title": "glossary.great_filter.title",
+    "text": "glossary.great_filter.text"
+  },
+  {
+    "id": "dark_forest",
+    "forms": {
+      "en": [
+        "dark forest"
+      ],
+      "ru": [
+        "тёмный лес",
+        "тёмного леса",
+        "«тёмного леса»"
+      ]
+    },
+    "title": "glossary.dark_forest.title",
+    "text": "glossary.dark_forest.text"
+  },
+  {
+    "id": "leakage",
+    "forms": {
+      "en": [
+        "radio leakage",
+        "electromagnetic leakage",
+        "leakage"
+      ],
+      "ru": [
+        "радиоутечка",
+        "радиоутечку",
+        "радиоутечки",
+        "утечка"
+      ]
+    },
+    "title": "glossary.leakage.title",
+    "text": "glossary.leakage.text"
+  },
+  {
+    "id": "technosignature",
+    "forms": {
+      "en": [
+        "technosignature",
+        "technosignatures"
+      ],
+      "ru": [
+        "техносигнатура",
+        "техносигнатуры",
+        "техносигнатур"
+      ]
+    },
+    "title": "glossary.technosignature.title",
+    "text": "glossary.technosignature.text"
+  },
+  {
+    "id": "seti",
+    "forms": {
+      "en": [
+        "SETI"
+      ],
+      "ru": [
+        "SETI"
+      ]
+    },
+    "title": "glossary.seti.title",
+    "text": "glossary.seti.text"
+  },
+  {
+    "id": "wow_signal",
+    "forms": {
+      "en": [
+        "Wow! signal",
+        "Wow!"
+      ],
+      "ru": [
+        "сигнал Wow!",
+        "сигнала Wow!",
+        "Wow!"
+      ]
+    },
+    "title": "glossary.wow_signal.title",
+    "text": "glossary.wow_signal.text"
+  },
+  {
+    "id": "hydrogen_line",
+    "forms": {
+      "en": [
+        "hydrogen line"
+      ],
+      "ru": [
+        "линия водорода",
+        "линии водорода"
+      ]
+    },
+    "title": "glossary.hydrogen_line.title",
+    "text": "glossary.hydrogen_line.text"
+  },
+  {
+    "id": "hertz",
+    "forms": {
+      "en": [
+        "megahertz",
+        "gigahertz",
+        "MHz",
+        "GHz"
+      ],
+      "ru": [
+        "мегагерц",
+        "гигагерц",
+        "МГц",
+        "ГГц"
+      ]
+    },
+    "title": "glossary.hertz.title",
+    "text": "glossary.hertz.text"
+  },
+  {
+    "id": "astronomical_unit",
+    "forms": {
+      "en": [
+        "astronomical unit",
+        "astronomical units",
+        "AU"
+      ],
+      "ru": [
+        "астрономическая единица",
+        "астрономической единицы",
+        "астрономических единиц",
+        "а. е."
+      ]
+    },
+    "title": "glossary.astronomical_unit.title",
+    "text": "glossary.astronomical_unit.text"
+  },
+  {
+    "id": "light_time",
+    "forms": {
+      "en": [
+        "light time",
+        "light delay"
+      ],
+      "ru": [
+        "время хода света",
+        "задержка света"
+      ]
+    },
+    "title": "glossary.light_time.title",
+    "text": "glossary.light_time.text"
+  },
+  {
+    "id": "swan_song",
+    "forms": {
+      "en": [
+        "swan song",
+        "swan songs"
+      ],
+      "ru": [
+        "лебединая песня",
+        "лебединую песню",
+        "лебединой песни"
+      ]
+    },
+    "title": "glossary.swan_song.title",
+    "text": "glossary.swan_song.text"
+  },
+  {
+    "id": "civilization_stage",
+    "forms": {
+      "en": [
+        "stage"
+      ],
+      "ru": [
+        "стадия",
+        "стадии",
+        "стадию"
+      ]
+    },
+    "title": "glossary.civilization_stage.title",
+    "text": "glossary.civilization_stage.text"
+  },
+  {
+    "id": "tech_tier",
+    "forms": {
+      "en": [
+        "technology tier",
+        "tier"
+      ],
+      "ru": [
+        "уровень технологий",
+        "уровня технологий",
+        "уровень"
+      ]
+    },
+    "title": "glossary.tech_tier.title",
+    "text": "glossary.tech_tier.text"
+  },
+  {
+    "id": "kardashev_scale",
+    "forms": {
+      "en": [
+        "Kardashev scale",
+        "Kardashev type II",
+        "II",
+        "III"
+      ],
+      "ru": [
+        "шкала Кардашёва",
+        "II типа по Кардашёву",
+        "II",
+        "III"
+      ]
+    },
+    "title": "glossary.kardashev_scale.title",
+    "text": "glossary.kardashev_scale.text"
+  },
+  {
+    "id": "assumption",
+    "forms": {
+      "en": [
+        "assumption",
+        "assumptions"
+      ],
+      "ru": [
+        "допущение",
+        "допущении",
+        "допущения"
+      ]
+    },
+    "title": "glossary.assumption.title",
+    "text": "glossary.assumption.text"
+  },
+  {
+    "id": "bc",
+    "forms": {
+      "en": [
+        "BC"
+      ],
+      "ru": [
+        "до н. э."
+      ]
+    },
+    "title": "glossary.bc.title",
+    "text": "glossary.bc.text"
+  }
+]

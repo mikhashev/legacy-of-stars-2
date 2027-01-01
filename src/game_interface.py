@@ -18,6 +18,7 @@ from .genesis_project import ark_arrival_generation
 from .legacy_of_stars_v3 import ContactProgram, format_year
 from .summary import build_summary
 from .ui_text import HELP_TEXT
+from .wow_signal_event import WOW_ARRIVAL_GENERATION, WOW_RESPONSE_GENERATION
 
 # Fixed hotkeys for the core actions; everything else is numbered dynamically from 7.
 CORE_ACTION_KEYS = {
@@ -118,15 +119,16 @@ class GameInterface:
         print("=" * 70)
         print("\nDo you authorize a reply transmission?")
         print("\n1. YES - Send Reply")
-        print("   • Message travels 72 generations (1,800 LY)")
-        print(f"   • Response/attack arrives Gen 144 (Year {self._year(144)})")
+        print(f"   • Message travels {WOW_ARRIVAL_GENERATION - 1} generations (1,800 LY)")
+        print(f"   • Response/attack arrives Gen {WOW_RESPONSE_GENERATION} "
+              f"(Year {self._year(WOW_RESPONSE_GENERATION)})")
         print("   • Immediate: +100 RP, +10% Support")
         print("   • Warning: Unknown consequences")
         print("\n2. NO - Stay Silent")
         print("   • Earth remains hidden")
         print("   • Immediate: -15% attack damage (permanent)")
         print("   • WOW! mystery unsolved")
-        print("\nNote: Most players won't reach Gen 144")
+        print(f"\nNote: Most players won't reach Gen {WOW_RESPONSE_GENERATION}")
         print("This is your legacy decision.")
         print("=" * 70)
 
@@ -145,8 +147,9 @@ class GameInterface:
             print("=" * 70)
             print(f"\nMessage: \"{sent[:100]}{'...' if len(sent) > 100 else ''}\"")
             print("\nTarget: Chi Sagittarii region (~1,800 LY)")
-            print(f"ETA: Generation 72 (Year {self._year(72)})")
-            print(f"Response ETA: Generation 144 (Year {self._year(144)})")
+            print(f"ETA: Generation {WOW_ARRIVAL_GENERATION} (Year {self._year(WOW_ARRIVAL_GENERATION)})")
+            print(f"Response ETA: Generation {WOW_RESPONSE_GENERATION} "
+                  f"(Year {self._year(WOW_RESPONSE_GENERATION)})")
             print("\nThe die is cast. Future generations will learn the truth.")
             print("\n+100 Research Points")
             print("+10% Public Support")

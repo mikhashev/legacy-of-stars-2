@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -178,7 +179,9 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(request);
+      // A server may answer with Vary: Origin; the page asks for its bundle with an Origin and the
+      // cache was filled without one. The files are the same either way.
+      const cached = await cache.match(request, { ignoreVary: true });
       if (cached) return cached;
       const response = await fetch(request);
       if (response.ok) cache.put(request, response.clone());
@@ -199,14 +202,33 @@ self.addEventListener("fetch", (event) => {
 // `import.meta.env.BASE_URL` (bridge.ts / worker.ts), so this one setting is enough.
 const base = process.env["VITE_BASE"] || "/";
 
+/** What `window.__los.info().build` reports: the package version and the commit it was built from. */
+function buildId(): string {
+  const version = (JSON.parse(readFileSync(join(import.meta.dirname, "package.json"), "utf8")) as { version: string })
+    .version;
+  try {
+    const commit = execSync("git rev-parse --short HEAD", { cwd: import.meta.dirname, stdio: ["ignore", "pipe", "ignore"] });
+    return `${version}+${commit.toString().trim()}`;
+  } catch {
+    // Built from an archive with no repository around it: the version alone.
+    return version;
+  }
+}
+
 export default defineConfig({
   base,
   plugins: [pyodideAssets(), serviceWorker()],
+  define: { __LOS_BUILD__: JSON.stringify(buildId()) },
   build: {
     target: "es2022",
     // engine.zip and the Pyodide runtime are served as-is from public/, never inlined.
     assetsInlineLimit: 0,
   },
   worker: { format: "es" },
-  server: { headers: { "Cache-Control": "no-store" } },
+  server: {
+    headers: { "Cache-Control": "no-store" },
+    // The language catalogues are shared with the engine and live in ../data (i18n/index.ts);
+    // the dev server serves nothing outside these two folders.
+    fs: { allow: [".", "../data"] },
+  },
 });

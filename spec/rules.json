@@ -28,6 +28,20 @@
     "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
   },
   {
+    "rule": "The light of a launch is never dated before light could bring it, nor after the generation that shows the fleet",
+    "engine": "src.legacy_of_stars_v3:StarSystem.launch_seen_years",
+    "column": "launch_seen",
+    "theorems": ["launch_light_not_before_light", "launch_seen_by_its_generation", "reply_launch_seen_by_its_generation"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
+    "rule": "The all-clear for a message is never before a fleet sent in answer could land, and the light of such a launch is seen before it",
+    "engine": "src.legacy_of_stars_v3:ContactProgram.all_clear_years",
+    "column": "all_clear",
+    "theorems": ["all_clear_not_before_fleet", "launch_seen_before_all_clear"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
     "rule": "What the player sees after a message does not depend on who is there until a reply could arrive",
     "engine": "src.legacy_of_stars_v3:ContactProgram.send_message",
     "column": null,

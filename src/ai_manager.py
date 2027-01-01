@@ -6,7 +6,8 @@ generate_text() has a written fallback.  This module only adds flavour when
 a provider is reachable.
 
 Provider selection: AI_PROVIDER env var, else "default_provider" in
-data/llm_providers.json.  LOS_OFFLINE=1 disables the LLM entirely.
+data/llm_providers.json.  The game asks for one only with LOS_ONLINE=1;
+LOS_OFFLINE=1 disables the LLM entirely.
 A .env file in the project root is read at start-up (KEY=VALUE lines).
 """
 import json

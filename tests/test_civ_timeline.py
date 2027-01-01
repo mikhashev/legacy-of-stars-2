@@ -286,7 +286,7 @@ class EngineWiringTest(unittest.TestCase):
             if not source.has_civilization:
                 continue
             self.assertIsNotNone(source.timeline)
-            # Generation 144 reads the source as it is in 3777; the horizon must cover it.
+            # The response window reads the source as it is in 3777; the horizon must cover it.
             self.assertGreaterEqual(START_YEAR + TIMELINE_HORIZON_YEARS, 3777)
             self.assertIsInstance(source.timeline_state(3777), CivState)
 

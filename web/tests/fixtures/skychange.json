@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "saved_at": "2026-09-04T03:57:42",
+  "saved_at": "2027-01-01T06:25:06",
   "label": "",
   "generation": 2,
   "year": 2002,
@@ -9,6 +9,7 @@
   "program": {
     "seed": 1,
     "civ_seed_base": 1,
+    "scenario": null,
     "state": {
       "generation": 2,
       "start_year": 1977,
@@ -192,7 +193,9 @@
           }
         ],
         "pending_responses": [],
-        "received_messages": []
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
       },
       {
         "name": "Barnard's Star",
@@ -218,7 +221,9 @@
         "observations": [],
         "messages_sent": [],
         "pending_responses": [],
-        "received_messages": []
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
       },
       {
         "name": "Lalande 21185",
@@ -244,7 +249,9 @@
         "observations": [],
         "messages_sent": [],
         "pending_responses": [],
-        "received_messages": []
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
       },
       {
         "name": "Sirius",
@@ -270,7 +277,9 @@
         "observations": [],
         "messages_sent": [],
         "pending_responses": [],
-        "received_messages": []
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
       },
       {
         "name": "Ross 154",
@@ -296,7 +305,9 @@
         "observations": [],
         "messages_sent": [],
         "pending_responses": [],
-        "received_messages": []
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
       },
       {
         "name": "Wow! source (Chi Sagittarii)",
@@ -322,7 +333,9 @@
         "observations": [],
         "messages_sent": [],
         "pending_responses": [],
-        "received_messages": []
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
       }
     ],
     "directors": [
@@ -382,6 +395,7 @@
     "active_doctrines": [],
     "pending_attack_warnings": [],
     "pending_info_attacks": [],
+    "pending_launches": [],
     "wow_signal": {
       "decided": true,
       "wow_replied": true,
@@ -454,6 +468,7 @@
       "messages_silent": 0
     },
     "achievements": [],
-    "generation_log": []
+    "generation_log": [],
+    "game_over_reason_ref": null
   }
 }

@@ -15,6 +15,7 @@ import math
 import random
 from typing import Dict, Optional, Tuple
 
+from . import textkeys
 from .passive_leakage import FUSION_SPEED_C  # Project Daedalus fusion drive: what carries an ark
 
 STAGE_NAMES = ["In transit", "Colony founded", "Self-sustaining", "Industrial", "Spaceflight"]
@@ -71,6 +72,7 @@ class SeededWorld:
         }
         if self.pending_greeting is not None:
             data["pending_greeting"] = self.pending_greeting
+            data["pending_greeting_ref"] = textkeys.ref(self.pending_greeting)
             data["greeting_arrival_gen"] = self.greeting_arrival_gen
         return data
 
@@ -78,7 +80,7 @@ class SeededWorld:
         """The world as the player may see it: a greeting still in flight has not been heard."""
         data = self.to_dict()
         if data.pop("pending_greeting", None) is not None:
-            del data["greeting_arrival_gen"]
+            del data["pending_greeting_ref"], data["greeting_arrival_gen"]
             data["resolved"], data["outcome"] = False, None
         return data
 
@@ -96,7 +98,9 @@ class SeededWorld:
         world.resolved = data.get("resolved", False)
         world.outcome = data.get("outcome")
         # Saves written before the greeting had a travel time have already delivered theirs.
-        world.pending_greeting = data.get("pending_greeting")
+        greeting = data.get("pending_greeting")
+        world.pending_greeting = (None if greeting is None
+                                  else textkeys.restore(greeting, data.get("pending_greeting_ref")))
         world.greeting_arrival_gen = data.get("greeting_arrival_gen")
         return world
 
@@ -118,31 +122,38 @@ class GenesisProject:
         """Attempt to seed a star system. Returns (success, player message)."""
         from .legacy_of_stars_v3 import habitability_weight  # local import avoids a circular dependency
 
+        text = textkeys.text
         if not self.unlocked:
-            return False, "Genesis Project technology not yet researched."
+            return False, text("message.genesis.locked", "Genesis Project technology not yet researched.")
         if system.name not in game.star_systems:
-            return False, "System not found in this galaxy."
+            return False, text("message.genesis.not_found", "System not found in this galaxy.")
         if self.seeds_this_gen >= 1:
-            return False, "Can only seed one world per generation."
+            return False, text("message.genesis.one_per_generation", "Can only seed one world per generation.")
         if getattr(system, "is_wow_source", False):
-            return False, "Target is 1,800 light-years away: beyond any ark's range."
+            return False, text("message.genesis.out_of_range",
+                               "Target is 1,800 light-years away: beyond any ark's range.")
         if habitability_weight(system.spectral_type) <= 0:
-            return False, f"No habitable planet: {system.spectral_type} star."
+            return False, text("message.genesis.no_planet",
+                               f"No habitable planet: {system.spectral_type} star.", spectral_type=system.spectral_type)
         # Before the civilization check, deliberately: "already has a civilization" is a fact
         # about the system, and answering it for an unstudied one would hand the player free
         # reconnaissance. 20 % is the same threshold `describe_civilization` reveals it at.
         if system.knowledge < GENESIS_KNOWLEDGE_REQUIRED:
-            return False, "Study the system first: 20% knowledge is needed before launching an ark."
+            return False, text("message.genesis.study_first",
+                               "Study the system first: 20% knowledge is needed before launching an ark.", percent=GENESIS_KNOWLEDGE_REQUIRED)
         if system.has_civilization:
-            return False, "Cannot seed a system that already has a civilization."
+            return False, text("message.genesis.inhabited", "Cannot seed a system that already has a civilization.")
         if system.name in self.seeded_worlds or getattr(system, "is_seeded", False):
-            return False, "System is already seeded."
+            return False, text("message.genesis.already_seeded", "System is already seeded.")
         if game.research_points < self.seed_cost_rp:
-            return False, f"Insufficient Research Points ({self.seed_cost_rp} required)."
+            return False, text("message.genesis.needs_rp",
+                               f"Insufficient Research Points ({self.seed_cost_rp} required).", n=self.seed_cost_rp)
         if game.funding < self.seed_cost_funding:
-            return False, f"Insufficient Funding ({self.seed_cost_funding}% required)."
+            return False, text("message.genesis.needs_funding",
+                               f"Insufficient Funding ({self.seed_cost_funding}% required).", percent=self.seed_cost_funding)
         if game.action_points < self.seed_cost_ap:
-            return False, f"Not enough Action Points ({self.seed_cost_ap} required)."
+            return False, text("message.genesis.needs_ap",
+                               f"Not enough Action Points ({self.seed_cost_ap} required).", n=self.seed_cost_ap)
 
         game.research_points -= self.seed_cost_rp
         game.funding -= self.seed_cost_funding
@@ -155,19 +166,26 @@ class GenesisProject:
         self.seeds_this_gen += 1
         note = getattr(game, "note_player_action", None)
         if callable(note):  # anti-stagnation bookkeeping and the generation log on the program
-            note("genesis_seed", f"Launched a Genesis ark toward {system.name}",
-                 f"{self.seed_cost_ap} AP + {self.seed_cost_rp} RP")
+            note("genesis_seed",
+                 text("log.genesis_seed", f"Launched a Genesis ark toward {system.name}", system=system.name),
+                 text("cost.ap_and_rp", f"{self.seed_cost_ap} AP + {self.seed_cost_rp} RP",
+                      ap=self.seed_cost_ap, rp=self.seed_cost_rp))
         stats = getattr(game, "stats", None)
         if stats is not None:
             stats["worlds_seeded"] = stats.get("worlds_seeded", 0) + 1
 
         logging.info(f"GENESIS: Ark launched toward {system.name} (Gen {game.generation}, "
                      f"arrival Gen {arrival_gen})")
-        return True, (f"🚀 Genesis ark launched toward {system.name} ({system.distance:.1f} LY). "
-                      f"At 0.12c it lands in Generation {arrival_gen}; the colony is self-sustaining "
-                      f"~{SELF_SUSTAINING_AGE} generations after that, industrial at ~{INDUSTRIAL_AGE}, "
-                      f"spacefaring at ~{SPACEFLIGHT_AGE} (Generation {arrival_gen + SPACEFLIGHT_AGE}). "
-                      "What they think of their makers is up to them.")
+        return True, text(
+            "message.genesis.launched",
+            f"🚀 Genesis ark launched toward {system.name} ({system.distance:.1f} LY). "
+            f"At 0.12c it lands in Generation {arrival_gen}; the colony is self-sustaining "
+            f"~{SELF_SUSTAINING_AGE} generations after that, industrial at ~{INDUSTRIAL_AGE}, "
+            f"spacefaring at ~{SPACEFLIGHT_AGE} (Generation {arrival_gen + SPACEFLIGHT_AGE}). "
+            "What they think of their makers is up to them.",
+            system=system.name, distance=float(f"{system.distance:.1f}"), speed=FUSION_SPEED_C,
+            generation=arrival_gen, self_sustaining=SELF_SUSTAINING_AGE, industrial=INDUSTRIAL_AGE,
+            spaceflight=SPACEFLIGHT_AGE, spaceflight_generation=arrival_gen + SPACEFLIGHT_AGE)
 
     # ------------------------------------------------------------------ per generation
     def advance_generation(self, game) -> None:
@@ -183,20 +201,26 @@ class GenesisProject:
             if world.evolution_stage == 0 and age >= 0:  # the ark has landed
                 world.evolution_stage = 1
                 logging.info(f"GENESIS: ark landed on {world.system_name}; colony founded")
-                game.emit("genesis", f"🚀 GENESIS UPDATE: The ark has reached {world.system_name}. "
-                                     "The guardians report a landing, a shelter and the first thawed embryos.",
+                game.emit("genesis", textkeys.text("event.genesis.landed",
+                                                     f"🚀 GENESIS UPDATE: The ark has reached {world.system_name}. "
+                                                     "The guardians report a landing, a shelter and the first thawed embryos.",
+                                                     system=world.system_name),
                           system=world.system_name, stage=world.stage_name)
             elif world.evolution_stage == 1 and age >= SELF_SUSTAINING_AGE:
                 world.evolution_stage = 2
                 logging.info(f"GENESIS: {world.system_name} is self-sustaining")
-                game.emit("genesis", f"🌱 GENESIS UPDATE: The colony on {world.system_name} feeds itself. "
-                                     "The archive is no longer the only thing keeping them alive.",
+                game.emit("genesis", textkeys.text("event.genesis.self_sustaining",
+                                                     f"🌱 GENESIS UPDATE: The colony on {world.system_name} feeds itself. "
+                                                     "The archive is no longer the only thing keeping them alive.",
+                                                     system=world.system_name),
                           system=world.system_name, stage=world.stage_name)
             elif world.evolution_stage == 2 and age >= INDUSTRIAL_AGE:
                 world.evolution_stage = 3
                 logging.info(f"GENESIS: {world.system_name} reached Industrial stage")
-                game.emit("genesis", f"🏭 GENESIS UPDATE: {world.system_name} has an industrial civilization. "
-                                     "Their first radio signals are our own genome, sung back to us.",
+                game.emit("genesis", textkeys.text("event.genesis.industrial",
+                                                     f"🏭 GENESIS UPDATE: {world.system_name} has an industrial civilization. "
+                                                     "Their first radio signals are our own genome, sung back to us.",
+                                                     system=world.system_name),
                           system=world.system_name, stage=world.stage_name)
             elif world.evolution_stage == 3 and age >= SPACEFLIGHT_AGE:
                 world.evolution_stage = 4
@@ -232,10 +256,13 @@ class GenesisProject:
             system.civilization_attitude = 0.1
             travel = max(1, int(system.distance / FLEET_SPEED_C / 25))
             text = game.content.special("genesis_hostile", ctx)
-            game.emit("genesis", f"⚠️ GENESIS CRISIS: {text}", system=system.name, outcome="hostile")
+            game.emit("genesis", textkeys.text("event.genesis.hostile", f"⚠️ GENESIS CRISIS: {text}", news=text),
+                      system=system.name, outcome="hostile")
             game._schedule_attack(system, game.generation + travel, "genesis_fleet",
                                   note=" Our own creation has turned against us.")
-            game.add_fermi_evidence("dark_forest_evidence", 2, f"our creation on {system.name} turned hostile")
+            game.add_fermi_evidence("dark_forest_evidence", 2,
+                                    textkeys.text("fermi.reason.creation_hostile",
+                                                  f"our creation on {system.name} turned hostile", system=system.name))
         else:
             system.true_strategy = "LB"
             system.civilization_attitude = 0.9
@@ -263,27 +290,33 @@ class GenesisProject:
         game.public_support = min(100, game.public_support + 20)
         game.knowledge_base = min(100, game.knowledge_base + 10)
         game.emit("genesis",
-                  f"🤝 GENESIS SUCCESS: {system.name} greets us as Parents of the Stars.\n\"{greeting}\"\n\n"
-                  "A permanent alliance is formed. Public support +20%, knowledge +10%.",
+                  textkeys.text("event.genesis.ally",
+                                f"🤝 GENESIS SUCCESS: {system.name} greets us as Parents of the Stars.\n\"{greeting}\"\n\n"
+                                "A permanent alliance is formed. Public support +20%, knowledge +10%.",
+                                system=system.name, greeting=greeting, support=20, knowledge=10),
                   system=system.name, outcome="ally")
-        game.add_fermi_evidence("cooperation_evidence", 2, f"our creation on {system.name} became an ally")
+        game.add_fermi_evidence("cooperation_evidence", 2,
+                                textkeys.text("fermi.reason.creation_ally",
+                                              f"our creation on {system.name} became an ally", system=system.name))
         game.unlock_achievement("Parents of the Stars")
 
     # ------------------------------------------------------------------ display / persistence
     def get_summary(self) -> str:
         """Get summary string for UI"""
         if not self.unlocked:
-            return "Genesis Project: Locked"
+            return textkeys.text("genesis.summary.locked", "Genesis Project: Locked")
         if not self.seeded_worlds:
-            return "Genesis Project: Active (0 worlds seeded)"
-        lines = [f"Genesis Project: {len(self.seeded_worlds)} world(s) seeded"]
+            return textkeys.text("genesis.summary.no_worlds", "Genesis Project: Active (0 worlds seeded)")
+        count = len(self.seeded_worlds)
+        lines = [textkeys.text("genesis.summary.worlds", f"Genesis Project: {count} world(s) seeded", count=count)]
         for name, world in self.seeded_worlds.items():
             if world.resolved and world.pending_greeting is None:
                 status = "HOSTILE" if world.is_hostile else "Allied"
             else:
                 status = "Developing"
-            lines.append(f"  - {name}: {world.stage_name} ({status})")
-        return "\n".join(lines)
+            lines.append(textkeys.text("genesis.summary.world", f"  - {name}: {world.stage_name} ({status})",
+                                       system=name, stage=world.evolution_stage, status=status.lower()))
+        return textkeys.join(lines, "\n")
 
     def to_dict(self) -> Dict:
         return {

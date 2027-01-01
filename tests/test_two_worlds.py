@@ -25,6 +25,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
+from src import textkeys  # noqa: E402
 from src.civ_timeline import CivEvent, CivilizationStage, CivState, CivTimeline  # noqa: E402
 from src.legacy_of_stars_v3 import ContactProgram, StarSystem  # noqa: E402
 from src.summary import build_summary  # noqa: E402
@@ -38,9 +39,15 @@ RANDOM = "src.legacy_of_stars_v3.random.random"
 class World:
     """One game with a single hand-written neighbour."""
 
+    #: Set by `DemoTwoWorldsTest`: the worlds are then games of the demo scenario, so its block
+    #: (`demo.still_in_flight`, the end card's list) is compared like every other field.
+    scenario = None
+
     def __init__(self, distance, strategy, *, deception=0.0, roll=0.0, events=(), knowledge=30):
         self.roll = roll                # what the neighbour rolls when it decides to answer
         program = self.program = ContactProgram(seed=99, offline=True)
+        if self.scenario is not None:
+            program.scenario, program.scenario_last_generation = self.scenario, 12
         system = self.system = StarSystem(NAME, distance)
         system._clear_civilization()
         system.knowledge = knowledge
@@ -99,15 +106,26 @@ class World:
         system.calculate_detection_probability = lambda *a: 0.0
 
     def public(self):
-        """Everything a front-end can put in front of the player right now."""
+        """Everything a front-end can put in front of the player right now.
+
+        A text is its words and its reference (DEMO_PLAN 5.7): the key and the parameters reach
+        the screen too, so a key that named a hidden fact, or a parameter that carried one,
+        would tell the worlds apart exactly as a sentence would. The references inside
+        `view_state()` are plain fields of the view; the ones on the message, on the events and
+        on the briefing travel on the text itself and are read out here.
+        """
         program = self.program
         random.setstate(self.stream)
+        briefing = program.ai_advisor._rule_based_briefing(program)
         return {
             "view": json.loads(json.dumps(program.view_state())),
             "message": program.message,
-            "events": [[e.kind, e.text, dict(e.data)] for e in program.drain_events()],
+            "message_ref": textkeys.ref(program.message),
+            "events": [[e.kind, e.text, textkeys.ref(e.text), json.loads(json.dumps(e.data))]
+                       for e in program.drain_events()],
             "report": build_summary(program).splitlines(),
-            "briefing": program.ai_advisor._rule_based_briefing(program),
+            "briefing": briefing,
+            "briefing_ref": textkeys.ref(briefing),
         }
 
 
@@ -196,6 +214,52 @@ class TwoWorldsTest(unittest.TestCase):
                         first.advance()
                         second.advance()
                         self.assert_same(first, second, f"year {first.program.current_year}")
+
+
+class ReferencesAreComparedTest(unittest.TestCase):
+    """The comparison above is only as good as what `World.public()` puts into it."""
+
+    def test_the_references_of_what_the_player_reads_are_in_the_comparison(self):
+        world = World(20.0, "LB")
+        world.send()
+        public = world.public()
+        self.assertEqual(public["message_ref"]["key"], "message.send.sent")
+        self.assertEqual(public["message_ref"]["params"]["system"], NAME)
+        self.assertEqual(public["briefing_ref"]["key"], textkeys.JOIN_KEY)
+        self.assertEqual(public["view"]["systems"][0]["description_key"], "dossier.stage")
+        self.assertEqual(public["view"]["generation_log"][0]["summary_key"], "log.send_message")
+        world.advance()
+        kinds = {kind: reference for kind, _text, reference, _data in world.public()["events"]}
+        self.assertEqual(kinds["generation_start"]["key"], "event.generation_start")
+
+    def test_a_reference_that_differs_is_a_difference(self):
+        first, second = World(20.0, "L"), World(20.0, "LA")
+        first.send()
+        second.send()
+        one, other = first.public(), second.public()
+        self.assertEqual(differences(one, other), [])
+        other["message_ref"]["params"]["generation"] += 1
+        other["view"]["systems"][0]["description_params"]["stage"] = "INTERSTELLAR"
+        found = differences(one, other)
+        self.assertEqual(len(found), 2)
+        self.assertTrue(any(line.startswith("message_ref.params.generation") for line in found), found)
+        self.assertTrue(any("description_params.stage" in line for line in found), found)
+
+
+class DemoTwoWorldsTest(TwoWorldsTest):
+    """The same four comparisons inside the demo scenario, where `view_state()["demo"]` exists."""
+
+    def setUp(self):
+        World.scenario = "first_300_years"
+        self.addCleanup(setattr, World, "scenario", None)
+
+    def test_the_demo_block_is_there_to_be_compared(self):
+        world = World(20.0, "LA")
+        world.send()
+        block = world.public()["view"]["demo"]
+        self.assertEqual(block["scenario"], "first_300_years")
+        self.assertEqual({item["kind"] for item in block["still_in_flight"]},
+                         {"message", "reply_window", "all_clear"})
 
 
 class LightDoesArriveTest(unittest.TestCase):

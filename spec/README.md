@@ -15,4 +15,8 @@ After changing a rule: edit `TimeSpec.lean`, regenerate, run the tests.
     python -m unittest tests.test_time_spec
 
 The proofs are about the rules as written in Lean. That the engine follows them is shown by the
-comparison, not by a proof, and only for the four functions in the table.
+comparison, not by a proof, and only for the six functions in the table.
+
+Four columns are in generations (`round_trip`, `one_way`, `fleet`, `ark`) and two in whole years
+(`launch_seen`, `all_clear`): the dates the screen shows for a launch and for a message's
+all-clear are these, added to a year the engine already holds.

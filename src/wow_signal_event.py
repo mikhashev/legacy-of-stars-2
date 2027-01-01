@@ -1,6 +1,6 @@
 """
 WOW! Signal Event System for Legacy of Stars
-Implements the ultra-long-term legacy mechanic (Gen 1 -> Gen 144).
+Implements the ultra-long-term legacy mechanic (Gen 1 -> Gen 145).
 
 This module holds only game state and rules.  The opening scenario text and
 the player's prompt live in the UI layer (game_interface.py), which calls
@@ -8,11 +8,16 @@ reply() or stay_silent().
 """
 
 import logging
+import math
 import random
 
+from . import textkeys
 from .civ_timeline import TIMELINE_HORIZON_YEARS, CivilizationStage, generate_timeline
 
-DEFAULT_REPLY_MESSAGE = (
+# Earth's standard reply. It is a written text like the bank's, so it has a `template_id`
+# (`wow.standard_reply`) and the other languages have their own wording of it.
+DEFAULT_REPLY_MESSAGE = textkeys.text(
+    "wow.standard_reply",
     "Greetings from Earth. We are humanity, a civilization of 4 billion individuals on the "
     "third planet of a yellow star. We seek knowledge and friendship among the stars. This "
     "message was sent in response to your signal of August 15, 1977. We await your reply with hope."
@@ -20,9 +25,14 @@ DEFAULT_REPLY_MESSAGE = (
 
 # The source of the 1977 burst, as best anyone can place it: the Chi Sagittarii region, with
 # 2MASS 19281982-2640123 as the most-cited Sun-like candidate. The distance is the disputed
-# 1,800 LY estimate, which makes the round trip exactly 144 generations.
+# 1,800 LY estimate: 72 generations each way, 144 for the round trip.
 WOW_SOURCE_NAME = "Wow! source (Chi Sagittarii)"
 WOW_SOURCE_DISTANCE = 1800.0
+#: The reply leaves in Generation 1 (1977), so a journey of n generations ends in Generation
+#: 1 + n: it lands in 3777, and nothing can be back before 5577. tests/test_time_spec.py holds
+#: both to the proved table.
+WOW_ARRIVAL_GENERATION = 1 + math.ceil(WOW_SOURCE_DISTANCE / 25)
+WOW_RESPONSE_GENERATION = 1 + math.ceil(2 * WOW_SOURCE_DISTANCE / 25)
 WOW_SOURCE_SPECTRAL_TYPE = "G2V? (candidate 2MASS 19281982-2640123)"
 WOW_SOURCE_RA = 293.7    # J2000, degrees
 WOW_SOURCE_DEC = -27.0   # J2000, degrees
@@ -102,19 +112,17 @@ def create_wow_source_system(program):
 
 
 class WOWSignalEvent:
-    """Manages the WOW! Signal decision and the Gen 144 response"""
-
-    RESPONSE_GENERATION = 144
+    """Manages the WOW! Signal decision and the response of Generation 145"""
 
     def __init__(self, contact_program):
         self.program = contact_program
         self.decided = False
         self.wow_replied = False
-        self.wow_response_gen = self.RESPONSE_GENERATION
+        self.wow_response_gen = WOW_RESPONSE_GENERATION
         self.wow_source_system = None
         self.wow_reply_message = ""
         self.attack_damage_reduction = 0.0  # For the silent choice
-        self.outcome = None  # "silence" | "friendly" | "hostile" once Gen 144 has resolved
+        self.outcome = None  # "silence" | "friendly" | "hostile" once the response window has resolved
 
     # ------------------------------------------------------------ decisions
     def reply(self, message: str = "") -> None:
@@ -124,7 +132,7 @@ class WOWSignalEvent:
         self.wow_reply_message = (message or "").strip() or DEFAULT_REPLY_MESSAGE
 
         # Replying puts the source itself on the target list: a real star 1,800 LY away, whose
-        # round trip is the 144 generations of this event.
+        # round trip is the 144 generations this event waits.
         self.wow_source_system = create_wow_source_system(self.program)
 
         # Immediate bonuses
@@ -164,7 +172,10 @@ class WOWSignalEvent:
         wow = cls(contact_program)
         wow.decided = bool(data.get("decided", False))
         wow.wow_replied = bool(data.get("wow_replied", False))
-        wow.wow_reply_message = data.get("wow_reply_message", "")
+        # A save holds the words alone. Earth's standard reply is a written text with a
+        # reference; anything else is the player's own and stays as written.
+        sent = data.get("wow_reply_message", "")
+        wow.wow_reply_message = DEFAULT_REPLY_MESSAGE if sent == DEFAULT_REPLY_MESSAGE else sent
         wow.attack_damage_reduction = float(data.get("attack_damage_reduction", 0.0))
         wow.outcome = data.get("outcome")
         source_name = data.get("wow_source_name") or WOW_SOURCE_NAME
@@ -174,9 +185,9 @@ class WOWSignalEvent:
             wow.wow_source_system = create_wow_source_system(contact_program)
         return wow
 
-    # ------------------------------------------------------------ Gen 144
-    def check_gen144_event(self) -> bool:
-        """Check if the Gen 144 event should trigger"""
+    # ------------------------------------------------------------ the response window
+    def response_is_due(self) -> bool:
+        """Whether this is the generation the answer to 1977 could first be here."""
         if not self.wow_replied or self.outcome is not None:
             return False
         return self.program.generation == self.wow_response_gen
@@ -185,13 +196,13 @@ class WOWSignalEvent:
         """The year our 1977 reply lands on the source: 1977 + 1,800 = 3777.
 
         Seventy-two generations of *their* history separate the burst from the moment anyone
-        there reads what we sent back. The plan (§5) fixes this as the year Generation 144
+        there reads what we sent back. The plan (§5) fixes this as the year the response window
         evaluates, and the timeline horizon (1977 + 5,000) is rolled far enough to cover it.
         """
         return int(self.program.start_year + round(wow_system.distance))
 
-    def trigger_gen144_event(self) -> None:
-        """Handle the Gen 144 WOW response event.
+    def resolve_response(self) -> None:
+        """What comes back when the response window opens.
 
         The answer comes from the civilization *as it is when our reply arrives* (T3), read off
         its timeline at year 3777 - not from the profile rolled in 1977. Thirty-six centuries is
@@ -210,7 +221,7 @@ class WOWSignalEvent:
         them = wow_system.timeline_state(year)
 
         logging.info("=" * 70)
-        logging.info("GENERATION 144 - WOW! SIGNAL RESPONSE")
+        logging.info(f"GENERATION {self.wow_response_gen} - WOW! SIGNAL RESPONSE")
         logging.info("=" * 70)
         logging.info(f"Source: {wow_system.name}")
         logging.info(f"State in {year}: alive={them.alive}, strategy={them.strategy}")
@@ -231,9 +242,9 @@ class WOWSignalEvent:
 
     def _wow_outcome_silence(self):
         """L civilization (or no source) - eternal silence"""
-        self.program.emit("wow", f"""
+        self.program.emit("wow", textkeys.text("event.wow.silence", f"""
 {'=' * 70}
-⭐ GENERATION 144 - THE WOW! SIGNAL ⭐
+⭐ GENERATION {self.wow_response_gen} - THE WOW! SIGNAL ⭐
 {'=' * 70}
 
 It has been 3,600 years since humanity sent the reply.
@@ -256,7 +267,7 @@ The galaxy keeps its secrets.
 
 Achievement Unlocked: "The Long Wait"
 {'=' * 70}
-""")
+"""))
         logging.info("Achievement: The Long Wait")
         self.program.unlock_achievement("The Long Wait")
 
@@ -269,9 +280,9 @@ Achievement Unlocked: "The Long Wait"
         self.program.knowledge_base = min(100, self.program.knowledge_base + 50)
 
         excerpt = original_message[:100] + ("..." if len(original_message) > 100 else "")
-        self.program.emit("wow", f"""
+        self.program.emit("wow", textkeys.text("event.wow.friendly", f"""
 {'=' * 70}
-⭐⭐⭐ GENERATION 144 - FIRST CONTACT ⭐⭐⭐
+⭐⭐⭐ GENERATION {self.wow_response_gen} - FIRST CONTACT ⭐⭐⭐
 {'=' * 70}
 
 3,600 years after we replied to the WOW! Signal...
@@ -291,15 +302,16 @@ Knowledge: +50%
 
 Achievement Unlocked: "The WOW! Response" (ULTRA RARE)
 {'=' * 70}
-""")
+""", excerpt=excerpt, standard=textkeys.ref(original_message) is not None,
+            system=wow_system.name, reply=response_text))
         logging.info("Achievement: The WOW! Response (ULTRA RARE)")
         self.program.unlock_achievement("The WOW! Response")
 
     def _wow_outcome_hostile(self, wow_system):
         """The answer is a weapon made of information - the only thing that can cross 1,800 LY."""
-        self.program.emit("wow", f"""
+        self.program.emit("wow", textkeys.text("event.wow.hostile", f"""
 {'=' * 70}
-⚠️⚠️⚠️ GENERATION 144 - THE ANSWER FROM THE WOW! SOURCE ⚠️⚠️⚠️
+⚠️⚠️⚠️ GENERATION {self.wow_response_gen} - THE ANSWER FROM THE WOW! SOURCE ⚠️⚠️⚠️
 {'=' * 70}
 
 August 15, 1977: We replied to the WOW! Signal.
@@ -323,7 +335,7 @@ This is the lesson of the Dark Forest.
 
 Achievement Unlocked: "The WOW! Reckoning"
 {'=' * 70}
-""")
+""", system=wow_system.name))
         logging.warning(f"WOW! INFORMATION ATTACK from {wow_system.name}")
         logging.info("Achievement: The WOW! Reckoning")
         self.program.unlock_achievement("The WOW! Reckoning")
@@ -336,5 +348,7 @@ Achievement Unlocked: "The WOW! Reckoning"
             return
         self.program.public_support = max(0, self.program.public_support - 20)
         self.program.funding = max(0, self.program.funding - 10)
-        self.program.add_fermi_evidence("dark_forest_evidence", 2,
-                                        f"the WOW! source answered with a weapon ({wow_system.name})")
+        self.program.add_fermi_evidence(
+            "dark_forest_evidence", 2,
+            textkeys.text("fermi.reason.wow_weapon", f"the WOW! source answered with a weapon ({wow_system.name})",
+                          system=wow_system.name))

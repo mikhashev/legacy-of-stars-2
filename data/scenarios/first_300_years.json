@@ -1,0 +1,443 @@
+{
+ "scenario": "first_300_years",
+ "seed": 3833,
+ "last_generation": 12,
+ "starting_stars": [
+  "Vega",
+  "Fomalhaut",
+  "Pollux",
+  "Arcturus"
+ ],
+ "seed_search": {
+  "script": "scripts/find_demo_seed.py",
+  "seeds_searched": "1-5000",
+  "passing_seeds": [
+   124,
+   3833
+  ],
+  "note": "Six games per seed: the observer, balanced and talker profiles, each with the silent and with the reply opening. Two seeds of 1-5000 pass S0-S4 in all six: 124 and 3833. 3833 is the one committed: it is the only seed that also has a message still in flight at generation 13 for balanced and talker in both openings, it keeps S1-S3 on the guided line of play (scripts/record_demo_play.py), and 11 of 50 games of random legal actions on it meet S1, S2 and S3.",
+  "s4_history": "S4 was first worded 'at least one message is still in_flight at generation 13'. No seed of 1-5000 met that in all six games: the observer profile met it on 12 seeds with the silent opening and on 51 with the reply opening (on both on one seed, 3496, which fails S1 and S2); balanced on 2587 and 4499, talker on 4141 and 4943. Ten seeds passed S0-S3 in all six games (124, 331, 445, 1990, 2639, 3833, 3915, 4481, 4601, 4917) and six of them failed nothing but that S4 for the observer (331, 2639, 3833, 3915, 4601, 4917). The orchestrator restated S4 on 2027-01-01 as the aim it stood for: at generation 13 demo.still_in_flight holds at least one item that is not the 1977 reply."
+ },
+ "reference_play": {
+  "opening": [
+   {
+    "action": "wow_reply",
+    "params": {
+     "text": ""
+    }
+   }
+  ],
+  "generations": [
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "global_education"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Alpha Centauri"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Alpha Centauri",
+      "text": ""
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "optical_seti"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Proxima Centauri"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Proxima Centauri"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Proxima Centauri"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "deep_space_network"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Pollux",
+      "text": ""
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Alpha Centauri",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Alpha Centauri"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "kepler_database"
+     }
+    },
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "seti_at_home"
+     }
+    },
+    {
+     "action": "defend",
+     "params": {
+      "threat": 0,
+      "defense": "evacuate"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Proxima Centauri",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Barnard's Star"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Barnard's Star"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "ai_pattern_recognition"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Alpha Centauri",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Barnard's Star"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Wolf 359"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Wolf 359"
+     }
+    }
+   ],
+   [
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Wolf 359"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Wolf 359"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Lalande 21185"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Lalande 21185"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Lalande 21185"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "breakthrough_listen"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Alpha Centauri",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Sirius"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Sirius"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Sirius"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Luyten 726-8"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "solar_sail_technology"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Luyten 726-8"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Luyten 726-8"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 154"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 154"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 154"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "ai_strategic_advisor"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Alpha Centauri",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 248"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 248"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 248"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "ska_telescope"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Arcturus",
+      "text": ""
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Luyten 726-8",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Epsilon Eridani"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Epsilon Eridani"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Lacaille 9352"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "directional_transmission"
+     }
+    },
+    {
+     "action": "defend",
+     "params": {
+      "threat": 0,
+      "defense": "evacuate"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Vega",
+      "text": ""
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Alpha Centauri",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Lacaille 9352"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Lacaille 9352"
+     }
+    }
+   ],
+   [
+    {
+     "action": "research_tech",
+     "params": {
+      "tech": "planetary_remediation"
+     }
+    },
+    {
+     "action": "send_message",
+     "params": {
+      "system": "Pollux",
+      "text": ""
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 128"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 128"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "Ross 128"
+     }
+    },
+    {
+     "action": "focus_research",
+     "params": {
+      "system": "EZ Aquarii"
+     }
+    }
+   ]
+  ]
+ }
+}

@@ -1,118 +1,118 @@
-import { useEffect, useRef, useState } from "preact/hooks";
-import type { Store } from "../store";
-import { importSaveFile, listSaves, loadSaveText, type SaveMeta } from "../saves";
+/**
+ * The title: the game's name, the demo slice as the one obvious way in, a full game for
+ * anyone who wants another sky, the saves of this browser, and the assumption this universe
+ * is built on, said as an assumption (DEMO_PLAN 5.9).
+ */
+import { useEffect, useState } from "preact/hooks";
+import { DEMO_SCENARIO } from "../debug";
+import { LANGUAGES, type Lang, getLang, setLang, t } from "../i18n/index";
+import { listSaves, type SaveMeta } from "../saves";
 import { resolveSeed, seedPreview } from "../seed";
+import type { Store } from "../store";
+import { ImportButton, LANGUAGE_NAMES, SaveList, Sheets } from "./Sheets";
+import { Rich } from "./text";
+import { Toast } from "./Toast";
 
-function formatDate(iso: string): string {
-  if (!iso) return "unknown date";
-  return iso.replace("T", " ").slice(0, 16);
-}
+/** The six characters of the 1977 printout, set down the page as they were printed. */
+export const PRINTOUT = ["6", "E", "Q", "U", "J", "5"] as const;
 
 export function StartScreen({ store }: { store: Store }) {
-  // The map's Three.js chunk is loaded lazily by MapPanel (see its comment). The player is
-  // idle here for as long as it takes to pick a seed, so warm it now and the main screen has
-  // it in cache when it mounts. A failure is nothing: MapPanel awaits its own import().
+  // The sky's three.js chunk is fetched lazily by the main screen. The player is idle here
+  // for as long as it takes to choose, so warm it now; a failure is nothing, the main
+  // screen awaits its own import().
   useEffect(() => {
     void import("../scene/StarMap").catch(() => {});
   }, []);
 
+  // Escape closes the one sheet the title can open.
+  useEffect(() => {
+    const handler = (event: KeyboardEvent): void => {
+      if (event.code === "Escape" && store.state.sheet) store.closeSheet();
+      if (event.code === "F1") {
+        event.preventDefault();
+        store.toggleSheet("help");
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [store]);
+
   const [seed, setSeed] = useState("");
   const [saves, setSaves] = useState<SaveMeta[]>(() => listSaves());
-  const fileInput = useRef<HTMLInputElement>(null);
+  const busy = store.state.busy;
+  const preview = seedPreview(seed);
+  const lang = getLang();
+  const current: Lang = lang === "xx" ? "en" : lang;
+  const next = LANGUAGES[(LANGUAGES.indexOf(current) + 1) % LANGUAGES.length] ?? current;
 
-  const refresh = () => setSaves(listSaves());
-
-  const startNew = () => {
+  const startFull = (): void => {
     const trimmed = seed.trim();
     void store.newGame(trimmed === "" ? undefined : resolveSeed(trimmed));
   };
 
-  const load = (meta: SaveMeta) => {
-    const text = loadSaveText(meta.key);
-    if (!text) {
-      store.showToast("That save could not be read.");
-      refresh();
-      return;
-    }
-    void store.loadFromText(text);
-  };
-
-  const importFile = async (file: File) => {
-    try {
-      const text = await importSaveFile(file);
-      await store.loadFromText(text);
-    } catch (error) {
-      store.showToast(`Could not read file: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  };
-
   return (
-    <main class="start-screen">
-      <h1>Legacy of Stars</h1>
-      <p class="start-tagline">
-        Oversee Earth's multi-generational interstellar contact program - from the WOW! Signal
-        of 1977 onward.
-      </p>
+    <main class="title-screen" data-sheet={store.state.sheet ?? ""}>
+      <div class="title-printout" aria-hidden="true" data-verbatim>
+        {PRINTOUT.map((character) => (
+          <span key={character}>{character}</span>
+        ))}
+      </div>
+      <div class="title-block">
+        <p class="eyebrow">{t("title.demo")}</p>
+        <h1 class="title-name">{t("title.name")}</h1>
+        <p class="title-text">{t("pitch.text")}</p>
 
-      <section class="start-block">
-        <h2>New Game</h2>
-        <label class="start-seed">
-          Seed (optional)
-          <input
-            type="text"
-            value={seed}
-            placeholder="random, or any text"
-            onInput={(e) => setSeed((e.target as HTMLInputElement).value)}
-          />
-        </label>
-        {seedPreview(seed) && <p class="start-seed-preview">{seedPreview(seed)}</p>}
-        <button class="primary" onClick={startNew} disabled={store.state.busy}>
-          Start
+        <button type="button" class="act is-recommended title-begin" data-testid="start-demo" disabled={busy} onClick={() => void store.newGame(undefined, DEMO_SCENARIO)}>
+          <span class="act-label">{t("title.begin")}</span>
+          <span class="act-cost">{t("title.begin_note")}</span>
         </button>
-      </section>
 
-      <section class="start-block">
-        <h2>Load Game</h2>
-        {saves.length === 0 ? (
-          <p class="empty">No saves in this browser yet.</p>
-        ) : (
-          <ul class="save-list">
-            {saves.map((meta) => (
-              <li key={meta.key} class="save-row">
-                <button class="save-row-button" onClick={() => load(meta)} disabled={store.state.busy}>
-                  <span class="save-label">{meta.label}</span>
-                  <span class="save-meta">
-                    Generation {meta.generation} &middot; Year {meta.year} &middot; {meta.director || "no director"}
-                    {meta.gameOver ? " · finished" : ""}
-                  </span>
-                  <span class="save-date">{formatDate(meta.savedAt)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          onClick={() => fileInput.current?.click()}
-          disabled={store.state.busy}
-        >
-          Import JSON file
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(e) => {
-            const file = (e.target as HTMLInputElement).files?.[0];
-            (e.target as HTMLInputElement).value = "";
-            if (file) void importFile(file);
-          }}
-        />
-      </section>
+        <section class="title-part">
+          <h2 class="section-label">{t("title.full_game")}</h2>
+          <div class="field-row">
+            <input
+              type="text"
+              class="field"
+              data-testid="start-seed"
+              aria-label={t("title.seed")}
+              placeholder={t("title.seed_placeholder")}
+              value={seed}
+              onInput={(event) => setSeed((event.target as HTMLInputElement).value)}
+            />
+            <button type="button" class="plain-button" data-testid="start-new" disabled={busy} onClick={startFull}>
+              {t("title.start")}
+            </button>
+          </div>
+          <p class="title-note">{preview ? t(preview.key, preview.params) : t("title.seed_note")}</p>
+        </section>
 
-      <button class="start-help-link" onClick={() => store.toggleHelp(true)}>
-        Help
-      </button>
+        <section class="title-part">
+          <h2 class="section-label">{t("title.continue")}</h2>
+          <SaveList store={store} saves={saves} onMissing={() => setSaves(listSaves())} />
+          <ImportButton store={store} testid="start-import" />
+        </section>
+
+        <nav class="title-nav" aria-label={t("nav.label")}>
+          <button type="button" class="quiet-link" data-testid="sheet-open-help" onClick={() => store.toggleSheet("help")}>
+            {t("nav.help")}
+          </button>
+          <button type="button" class="quiet-link" data-testid="sheet-open-settings" onClick={() => store.toggleSheet("settings")}>
+            {t("nav.settings")}
+          </button>
+          <button type="button" class="quiet-link" data-testid="sheet-open-glossary" onClick={() => store.toggleSheet("glossary")}>
+            {t("nav.glossary")}
+          </button>
+          <button type="button" class="quiet-link" data-testid="start-language" data-value={current} lang={next} onClick={() => setLang(next)}>
+            <span data-verbatim>{LANGUAGE_NAMES[next]}</span>
+          </button>
+        </nav>
+        <p class="title-assumption" data-testid="assumption">
+          <Rich k="assumption.line" />
+        </p>
+      </div>
+
+      <Sheets view={null} store={store} />
+      {store.state.toast && <Toast notice={store.state.toast} store={store} />}
     </main>
   );
 }

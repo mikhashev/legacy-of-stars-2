@@ -15,6 +15,10 @@ def oneWay (c : Nat) : Nat := max 1 (ceilDiv c lightGen)
 def fleet (c : Nat) : Nat := max 2 (ceilDiv (11 * c) lightGen)
 /-- Generations an ark needs at 0.12c: three light-years each. -/
 def ark (c : Nat) : Nat := ceilDiv c 300
+/-- Whole years from a launch at a star to Earth seeing its light: the light-time, rounded up. -/
+def launchSeenYears (c : Nat) : Nat := ceilDiv c 100
+/-- Whole years from our transmission to the landing of a fleet launched on reading it. -/
+def allClearYears (c : Nat) : Nat := 25 * fleet c
 
 theorem reply_not_before_light (c : Nat) : 2 * c ≤ lightGen * roundTrip c := by
   simp only [roundTrip, ceilDiv, lightGen]; omega
@@ -25,15 +29,33 @@ theorem fleet_not_before_launch_light (c : Nat) : roundTrip c ≤ fleet c := by
   simp only [roundTrip, fleet, ceilDiv, lightGen]; omega
 theorem ark_not_before_light (c : Nat) : c ≤ lightGen * ark c := by
   simp only [ark, ceilDiv, lightGen]; omega
+theorem launch_light_not_before_light (c : Nat) : c ≤ 100 * launchSeenYears c := by
+  simp only [launchSeenYears, ceilDiv]; omega
+/-- The all-clear is never earlier than light out plus a fleet at a tenth of light speed back. -/
+theorem all_clear_not_before_fleet (c : Nat) : 11 * c ≤ 100 * allClearYears c := by
+  simp only [allClearYears, fleet, ceilDiv, lightGen]; omega
+/-- The launch light of a fleet answering a message is seen before the all-clear, even when the
+    way out and the way back are each rounded up to a whole year. -/
+theorem launch_seen_before_all_clear (c : Nat) : 2 * launchSeenYears c ≤ allClearYears c := by
+  simp only [launchSeenYears, allClearYears, fleet, ceilDiv, lightGen]; omega
+/-- A launch provoked by our leakage: its light, dated in whole years, is here by the generation
+    in which the engine shows the fleet (one light-time in generations after the launch). -/
+theorem launch_seen_by_its_generation (c : Nat) : launchSeenYears c ≤ 25 * oneWay c := by
+  simp only [launchSeenYears, oneWay, ceilDiv, lightGen]; omega
+/-- A launch answering a message: its light is back two light-times after we transmit, and that
+    year, rounded up once, is no later than the generation in which a reply could arrive. -/
+theorem reply_launch_seen_by_its_generation (c : Nat) : ceilDiv (2 * c) 100 ≤ 25 * roundTrip c := by
+  simp only [roundTrip, ceilDiv, lightGen]; omega
 
-def row (c : Nat) : List Nat := [roundTrip c, oneWay c, fleet c, ark c]
+def row (c : Nat) : List Nat :=
+  [roundTrip c, oneWay c, fleet c, ark c, launchSeenYears c, allClearYears c]
 
 end TimeSpec
 
 open TimeSpec in
 /-- One line per distance at which any answer changes; it holds until the next line. -/
 def main : IO Unit := do
-  IO.println "from_centi_ly,round_trip,one_way,fleet,ark"
+  IO.println "from_centi_ly,round_trip,one_way,fleet,ark,launch_seen,all_clear"
   let mut last : List Nat := []
   for c in (List.range 180001).drop 100 do
     if row c != last then

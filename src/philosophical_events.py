@@ -10,19 +10,33 @@ import random
 import logging
 from typing import Dict, List, Tuple, Optional, Callable
 
+from . import textkeys
+
 
 class PhilosophicalEvent:
     """Represents a single philosophical crisis event"""
     
     def __init__(self, event_id: str, data: dict):
+        # Every text carries its reference (DEMO_PLAN 5.7): the key is the event's id, and a
+        # choice's place in the list.
         self.id = event_id
-        self.name = data["name"]
-        self.description = data["description"]
+        self.name = textkeys.text(f"crisis.{event_id}.name", data["name"])
+        self.description = textkeys.text(f"crisis.{event_id}.description", data["description"])
         self.trigger_gen_range = data["trigger_gen_range"]  # (min, max)
         self.trigger_condition = data.get("trigger_condition", None)  # Optional lambda
-        self.choices = data["choices"]  # List of choice dictionaries
+        self.choices = [self._keyed_choice(event_id, n, choice) for n, choice in enumerate(data["choices"])]
         self.has_triggered = False
         self.chosen_option = None
+
+    @staticmethod
+    def _keyed_choice(event_id: str, n: int, choice: dict) -> dict:
+        effects = choice["effects"]
+        return {
+            "name": textkeys.text(f"crisis.{event_id}.choice.{n}.name", choice["name"]),
+            "description": textkeys.text(f"crisis.{event_id}.choice.{n}.description", choice["description"]),
+            "effects": {**effects, "message": textkeys.text(f"crisis.{event_id}.choice.{n}.result",
+                                                            effects["message"])},
+        }
 
 
 class PhilosophicalEvents:
@@ -359,11 +373,11 @@ This is the ultimate test of Dark Forest paranoia versus cooperative optimism.""
             game.max_action_points = max(1, game.max_action_points + effects["action_points"])
             game.action_points = max(0, min(game.action_points, game.max_action_points))
 
-        message = effects.get("message") or choice.get("message") or "Choice applied."
+        message = effects["message"]
 
         # Special effects
         if effects.get("special") == "mirror_contact_attempt" and hasattr(game, "resolve_mirror_contact"):
-            message += "\n\n" + game.resolve_mirror_contact()
+            message = textkeys.join([message, game.resolve_mirror_contact()], "\n\n")
 
         logging.info(f"PHILOSOPHICAL CHOICE: {event.name} -> {choice['name']}")
         return message

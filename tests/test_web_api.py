@@ -82,7 +82,8 @@ class ContractShapeTest(unittest.TestCase):
     def test_perform_result_shape(self):
         session = new_session()
         result = call(session, "public_outreach")
-        self.assertEqual(set(result) - {"data"}, {"ok", "message", "events", "state", "needs", "undo"})
+        self.assertEqual(set(result) - {"data"}, {"ok", "message", "message_key", "message_params",
+                                                  "events", "state", "needs", "undo"})
         self.assertIsInstance(result["ok"], bool)
         self.assertIsInstance(result["message"], str)
         self.assertIsInstance(result["events"], list)
@@ -102,7 +103,7 @@ class ContractShapeTest(unittest.TestCase):
             "send_message", "focus_research", "public_outreach", "research_tech", "choose_doctrine",
             "advance_generation", "defend", "consult_advisor", "listen_swan_song", "genesis_seed",
             "respond_event", "wow_reply", "wow_silent", "compose_director_message", "summary", "help",
-            "undo",
+            "undo", "demo_replay",
         })
 
 
@@ -112,7 +113,8 @@ class OpeningScenarioTest(unittest.TestCase):
         result = call(session, "wow_reply", text="We are here.")
         self.assertTrue(result["ok"])
         self.assertEqual(result["data"]["message"], "We are here.")
-        self.assertEqual(result["data"]["response_gen"], 144)
+        self.assertEqual(result["data"]["arrival_gen"], 73)
+        self.assertEqual(result["data"]["response_gen"], 145)
         self.assertTrue(result["state"]["wow"]["decided"])
         self.assertTrue(result["state"]["wow"]["replied"])
         self.assertEqual(session.program.research_points, 100)
@@ -576,8 +578,10 @@ class PlainJsonTest(unittest.TestCase):
         for _ in range(40):
             result = call(session, "advance_generation")
             for event in result["events"]:
-                self.assertEqual(set(event), {"kind", "text", "data", "generation"})
-                assert_plain(self, event["data"])
+                # The text reference comes as a pair or not at all (DEMO_PLAN 5.7).
+                self.assertIn(set(event), ({"kind", "text", "data", "generation"},
+                                           {"kind", "text", "text_key", "text_params", "data", "generation"}))
+                assert_plain(self, event)
                 seen += 1
             if result["state"]["game_over"]:
                 break

@@ -97,9 +97,13 @@ export class EngineBridge {
 
   /* ------------------------------------------------------------ engine methods */
 
-  /** Start a fresh program (optionally with a fixed seed) and return its view state. */
-  async newGame(seed?: number): Promise<ViewState> {
-    return this.json<ViewState>(await this.send("new_game", seed === undefined ? "" : String(seed)));
+  /**
+   * Start a fresh program and return its view state. `scenario` names a curated scenario
+   * (`"first_300_years"`), which brings its own seed; without one, `seed` fixes the game.
+   */
+  async newGame(seed?: number, scenario?: string): Promise<ViewState> {
+    const seedText = seed === undefined ? "" : String(seed);
+    return this.json<ViewState>(await this.send("new_game", seedText, scenario ?? ""));
   }
 
   /** Restore a save produced by `save()` (or by the console build). */

@@ -1,204 +1,285 @@
-import { useState } from "preact/hooks";
+/**
+ * The first minute (DEMO_PLAN 3.1, GDD 10): 15 August 1977, the Big Ear printout, and one
+ * decision whose answer nobody alive will see. Shown while `wow.decided` is false, then the
+ * page that says what was done. The cost in time is stated in the engine's own generations.
+ */
+import { useEffect, useRef, useState } from "preact/hooks";
+import { formatNumber, hasKey, t } from "../i18n/index";
 import type { Store } from "../store";
-import type { ViewState } from "../types";
+import type { PerformData, ViewState } from "../types";
+import { YEARS_PER_GENERATION, yearOfGeneration } from "./ribbonModel";
+import { PRINTOUT } from "./StartScreen";
+import { EngineText, Rich } from "./text";
+import { Toast } from "./Toast";
 
 type ComposerStep = "choices" | "custom" | "draft";
 
 /** The engine truncates a custom reply here (`web_api.WOW_MESSAGE_LIMIT`). */
 const MESSAGE_LIMIT = 500;
-
+/** What the engine grants at once for each choice (`_do_wow_reply`, `_do_wow_silent`). */
+const REPLY_RESEARCH_POINTS = 100;
+const REPLY_SUPPORT_POINTS = 10;
+const SILENT_DAMAGE_REDUCTION = 15;
+const SOURCE_DISTANCE_LY = 1800;
 /**
- * The 1977 WOW! decision (`GameInterface.run_opening_scenario` / `_compose_wow_reply`),
- * shown while `state.wow.decided` is false, then the transmitted/silent result panel.
+ * The generations our reply lands in and an answer can first be back in, as the engine has
+ * them (`src/wow_signal_event.py`): it leaves in generation 1, so n generations of travel end
+ * in generation 1 + n.
  */
-export function OpeningScene({ view, store }: { view: ViewState; store: Store }) {
-  const year = (gen: number) => view.start_year + (gen - 1) * 25;
-  const [composerStep, setComposerStep] = useState<ComposerStep>("choices");
-  const [customText, setCustomText] = useState("");
-  const [draft, setDraft] = useState("");
-  const [draftLoading, setDraftLoading] = useState(false);
+const REPLY_LANDS_GENERATION = 1 + Math.ceil(SOURCE_DISTANCE_LY / YEARS_PER_GENERATION);
+const ANSWER_BACK_GENERATION = 1 + Math.ceil((2 * SOURCE_DISTANCE_LY) / YEARS_PER_GENERATION);
 
-  if (view.wow.decided && store.state.wowResult) {
-    const result = store.state.wowResult;
-    const replied = view.wow.replied;
-    // The console prints a 100-character excerpt; a player who wrote 500 characters and never
-    // saw them again cannot check what Earth actually said, so the whole stored reply is shown
-    // (`data.message_full`) in its own scrolling block. Older results without it fall back to
-    // the console text alone.
-    const sent = typeof result.data?.message_full === "string" ? result.data.message_full : "";
-    return (
-      <main class="opening-scene">
-        <div class="opening-panel">
-          <h1>{replied ? "November 1977 - Reply Transmitted" : "November 1977 - Silence Maintained"}</h1>
-          <pre class="opening-result-text">{result.message}</pre>
-          {replied && sent && (
-            <>
-              <h2>Message transmitted, in full</h2>
-              <pre class="opening-full-message">{sent}</pre>
-            </>
-          )}
-          <button class="primary" onClick={() => store.enterMain()}>
-            Begin your mission
+function Printout() {
+  return (
+    <figure class="printout">
+      <div class="printout-strip" aria-hidden="true" data-verbatim>
+        {PRINTOUT.map((character) => (
+          <span key={character}>{character}</span>
+        ))}
+      </div>
+      <figcaption>
+        <span class="printout-wow">{t("opening.wow")}</span>
+        <span class="printout-caption">
+          <Rich k="opening.printout" />
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Result({ view, store }: { view: ViewState; store: Store }) {
+  const result = store.state.wowResult;
+  const begin = useRef<HTMLButtonElement>(null);
+  // The button that was pressed is gone with the decision: the keyboard moves on to the next one.
+  useEffect(() => {
+    begin.current?.focus();
+  }, []);
+  if (!result) return null;
+  const replied = view.wow.replied;
+  const data = (result.data ?? {}) as Partial<PerformData["wow_reply"]>;
+  // The whole stored reply, so a player who wrote 500 characters can check what Earth said.
+  const sent = typeof data.message_full === "string" ? data.message_full : "";
+  const standard = data.template_id !== undefined && hasKey(data.template_id);
+  return (
+    <main class="opening" data-step="result">
+      <div class="opening-column">
+        <p class="eyebrow">{t("opening.result_date")}</p>
+        <h1 class="opening-title">{t(replied ? "opening.replied" : "opening.silent")}</h1>
+        {replied && data.arrival_gen !== undefined && data.response_gen !== undefined ? (
+          <p class="asof">
+            {t("opening.replied_when", {
+              lands: data.arrival_gen,
+              lands_year: yearOfGeneration(view, data.arrival_gen),
+              back: data.response_gen,
+              back_year: yearOfGeneration(view, data.response_gen),
+            })}
+          </p>
+        ) : (
+          <p class="asof">{t("opening.silent_when")}</p>
+        )}
+        <EngineText class="scene-text scene-pre" english={result.message} textKey={result.message_key} params={result.message_params} />
+        {replied && sent && (
+          <>
+            <h2 class="section-label">{t("opening.sent_in_full")}</h2>
+            {standard ? (
+              <blockquote class="scene-quote">{t(data.template_id ?? "", data.params)}</blockquote>
+            ) : (
+              <blockquote class="scene-quote" data-verbatim>
+                {sent}
+              </blockquote>
+            )}
+          </>
+        )}
+        <div class="scene-actions">
+          <button type="button" class="act is-recommended" data-testid="opening-begin" ref={begin} onClick={() => store.enterMain()}>
+            <span class="act-label">{t("opening.begin")}</span>
+            <span class="act-cost">{t("status.generation", { generation: view.generation })}</span>
           </button>
         </div>
-      </main>
-    );
-  }
+      </div>
+    </main>
+  );
+}
 
-  const closeComposer = () => {
+export function OpeningScene({ view, store }: { view: ViewState; store: Store }) {
+  const [step, setStep] = useState<ComposerStep>("choices");
+  const [customText, setCustomText] = useState("");
+  const [draft, setDraft] = useState("");
+  const [draftKnown, setDraftKnown] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  const composing = store.state.wowComposerOpen;
+  const busy = store.state.busy;
+
+  const closeComposer = (): void => {
     store.closeWowComposer();
-    setComposerStep("choices");
+    setStep("choices");
     setCustomText("");
     setDraft("");
   };
 
-  const useDraft = async () => {
-    setDraftLoading(true);
+  useEffect(() => {
+    const handler = (event: KeyboardEvent): void => {
+      if (event.code === "Escape" && store.state.wowComposerOpen) closeComposer();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [store]);
+
+  if (view.wow.decided && store.state.wowResult) {
+    return (
+      <>
+        <Result view={view} store={store} />
+        {store.state.toast && <Toast notice={store.state.toast} store={store} />}
+      </>
+    );
+  }
+
+  const askDirector = async (): Promise<void> => {
+    setDrafting(true);
     try {
-      const text = await store.composeDirectorDraft();
-      setDraft(text);
-      setComposerStep("draft");
-    } catch (error) {
-      // `perform` already toasts the reason and then rethrows; without this catch the rethrow
-      // is an unhandled rejection and the composer silently stays on the choices step.
-      store.showToast(`Could not draft a message: ${error instanceof Error ? error.message : String(error)}`);
+      const result = await store.perform("compose_director_message", {});
+      const known = result.data.template_id !== undefined && hasKey(result.data.template_id);
+      // The draft is sent as text, so the player's language is what Earth transmits.
+      setDraft(known ? t(result.data.template_id ?? "", result.data.params) : result.data.draft);
+      setDraftKnown(known);
+      setStep("draft");
+    } catch {
+      // `perform` has already told the player why; the composer stays on its choices.
     } finally {
-      setDraftLoading(false);
+      setDrafting(false);
     }
   };
 
-  return (
-    <main class="opening-scene">
-      <div class="opening-panel">
-        <h1>LEGACY OF STARS</h1>
-        <p class="opening-date">August 15, 1977 - 23:16 EDT</p>
-        <p>Big Ear Radio Telescope, Ohio State University</p>
-        <p>The automated receiver records a 72-second burst at 1420 MHz.</p>
-        <p>
-          Signal intensity: 6EQUJ5 (30x background noise)
-          <br />
-          Direction: Sagittarius (Chi Sagittarii region)
-          <br />
-          Distance: ~1,800 light-years (disputed estimate)
-        </p>
-        <p>
-          Three days later, reviewing the printout, Dr. Jerry Ehman circles six characters and
-          writes: "Wow!"
-        </p>
-        <p>
-          This signal will never repeat.
-          <br />
-          You must decide Earth's response.
-        </p>
+  const send = (text: string): void => {
+    store.closeWowComposer();
+    void store.wowReply(text);
+  };
 
-        <h2>Critical Decision</h2>
-        <p>Do you authorize a reply transmission?</p>
+  const landsYear = yearOfGeneration(view, REPLY_LANDS_GENERATION);
+  const backYear = yearOfGeneration(view, ANSWER_BACK_GENERATION);
+
+  return (
+    <main class="opening" data-step="decision">
+      <div class="opening-column">
+        <p class="eyebrow">{t("opening.date")}</p>
+        <h1 class="opening-title">{t("opening.title")}</h1>
+        <Printout />
+        <p class="scene-text">
+          <Rich k="opening.story" params={{ distance: formatNumber(SOURCE_DISTANCE_LY, { grouping: true }) }} />
+        </p>
+        <p class="asof">{t("opening.question")}</p>
 
         <div class="opening-options">
           <div class="opening-option">
-            <h3>1. YES - Send Reply</h3>
-            <ul>
-              <li>Message travels 72 generations (1,800 LY)</li>
-              <li>
-                Response/attack arrives Gen 144 (Year {year(144)})
-              </li>
-              <li>Immediate: +100 RP, +10% Support</li>
-              <li>Warning: Unknown consequences</li>
-            </ul>
-            <button class="primary" disabled={store.state.busy} onClick={() => store.openWowComposer()}>
-              Reply
+            <button
+              type="button"
+              class="act is-recommended"
+              data-testid="action-wow_reply"
+              data-disabled={busy ? "true" : "false"}
+              disabled={busy}
+              onClick={() => store.openWowComposer()}
+            >
+              <span class="act-label">{t("opening.reply")}</span>
             </button>
+            <p class="opening-cost">
+              <Rich
+                k="opening.reply_cost"
+                params={{ lands: REPLY_LANDS_GENERATION, lands_year: landsYear, back: ANSWER_BACK_GENERATION, back_year: backYear }}
+              />
+            </p>
+            <p class="opening-gain">
+              <Rich k="opening.reply_gain" params={{ points: REPLY_RESEARCH_POINTS, support: REPLY_SUPPORT_POINTS }} />
+            </p>
           </div>
           <div class="opening-option">
-            <h3>2. NO - Stay Silent</h3>
-            <ul>
-              <li>Earth remains hidden</li>
-              <li>Immediate: -15% attack damage (permanent)</li>
-              <li>WOW! mystery unsolved</li>
-            </ul>
-            <button disabled={store.state.busy} onClick={() => void store.wowSilent()}>
-              Stay silent
+            <button
+              type="button"
+              class="act"
+              data-testid="action-wow_silent"
+              data-disabled={busy ? "true" : "false"}
+              disabled={busy}
+              onClick={() => void store.wowSilent()}
+            >
+              <span class="act-label">{t("opening.stay_silent")}</span>
             </button>
+            <p class="opening-cost">{t("opening.silent_cost")}</p>
+            <p class="opening-gain">{t("opening.silent_gain", { percent: SILENT_DAMAGE_REDUCTION })}</p>
           </div>
         </div>
-        <p class="opening-note">
-          Note: Most players won't reach Gen 144. This is your legacy decision.
+        <p class="title-assumption">
+          <Rich k="opening.note" />
         </p>
       </div>
 
-      {store.state.wowComposerOpen && (
-        <div class="modal-backdrop" onClick={closeComposer}>
-          <div class="modal composer-modal" onClick={(e) => e.stopPropagation()}>
-            <h2>Compose Earth's First Interstellar Message</h2>
-            <p>
-              You are composing humanity's reply to the WOW! Signal. This message will travel
-              1,800 light-years to Chi Sagittarii.
+      {composing && (
+        <div class="scene-backdrop" onClick={closeComposer}>
+          <div class="scene" role="dialog" aria-modal="true" data-testid="opening-composer" onClick={(event) => event.stopPropagation()}>
+            <p class="eyebrow">{t("opening.reply")}</p>
+            <h2 class="scene-title">{t("opening.compose")}</h2>
+            <p class="scene-text">
+              <Rich k="opening.compose_lead" params={{ distance: formatNumber(SOURCE_DISTANCE_LY, { grouping: true }) }} />
             </p>
-            {composerStep === "choices" && (
-              <div class="composer-choices">
-                <button onClick={() => setComposerStep("custom")}>1. Compose custom message</button>
-                <button disabled={draftLoading} onClick={() => void useDraft()}>
-                  2. Let the Director draft the message
-                </button>
-                <button
-                  class="primary"
-                  onClick={() => {
-                    store.closeWowComposer();
-                    void store.wowReply("");
-                  }}
-                >
-                  3. Use Standard Format (Default)
-                </button>
-                <button onClick={closeComposer}>Cancel</button>
-              </div>
+            {step === "choices" && (
+              <ul class="choice-list">
+                <li>
+                  <button type="button" class="choice" data-testid="opening-option" data-option="standard" onClick={() => send("")}>
+                    <span class="choice-head">
+                      <span class="choice-name">{t("opening.standard")}</span>
+                    </span>
+                    <span class="choice-note">{t("opening.standard_note")}</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="choice" data-testid="opening-option" data-option="custom" onClick={() => setStep("custom")}>
+                    <span class="choice-head">
+                      <span class="choice-name">{t("opening.custom")}</span>
+                    </span>
+                    <span class="choice-note">{t("opening.custom_note", { limit: MESSAGE_LIMIT })}</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="choice" data-testid="opening-option" data-option="draft" disabled={drafting} onClick={() => void askDirector()}>
+                    <span class="choice-head">
+                      <span class="choice-name">{t("opening.draft")}</span>
+                    </span>
+                    <span class="choice-note">{t("opening.draft_note")}</span>
+                  </button>
+                </li>
+              </ul>
             )}
-            {composerStep === "custom" && (
-              <div class="composer-custom">
+            {step === "custom" && (
+              <>
                 <textarea
+                  class="field field-area"
                   rows={5}
                   maxLength={MESSAGE_LIMIT}
-                  placeholder={`Earth's message (max ${MESSAGE_LIMIT} characters)`}
+                  aria-label={t("opening.custom")}
+                  placeholder={t("opening.custom_placeholder")}
                   value={customText}
-                  onInput={(e) => setCustomText((e.target as HTMLTextAreaElement).value)}
+                  onInput={(event) => setCustomText((event.target as HTMLTextAreaElement).value)}
                 />
-                <p class="composer-counter">
-                  {customText.length} / {MESSAGE_LIMIT}
-                </p>
-                <div class="modal-actions">
-                  <button onClick={() => setComposerStep("choices")}>Back</button>
-                  <button
-                    class="primary"
-                    onClick={() => {
-                      store.closeWowComposer();
-                      void store.wowReply(customText);
-                    }}
-                  >
-                    Send
-                  </button>
-                </div>
-              </div>
+                <p class="scene-facts">{t("opening.counter", { used: customText.length, limit: MESSAGE_LIMIT })}</p>
+              </>
             )}
-            {composerStep === "draft" && (
-              <div class="composer-draft">
-                <p class="opening-draft-text">Draft: "{draft}"</p>
-                <p>Use this message?</p>
-                <div class="modal-actions">
-                  <button onClick={() => setComposerStep("choices")}>No, go back</button>
-                  <button
-                    class="primary"
-                    onClick={() => {
-                      store.closeWowComposer();
-                      void store.wowReply(draft);
-                    }}
-                  >
-                    Yes, send it
-                  </button>
-                </div>
-              </div>
+            {step === "draft" && (
+              <blockquote class="scene-quote" {...(draftKnown ? {} : { "data-i18n-fallback": true })}>
+                {draft}
+              </blockquote>
             )}
+            <div class="scene-actions">
+              <button type="button" class="act" onClick={step === "choices" ? closeComposer : () => setStep("choices")}>
+                <span class="act-label">{t(step === "choices" ? "dialog.cancel" : "handover.back")}</span>
+              </button>
+              {step !== "choices" && (
+                <button type="button" class="act is-recommended" data-testid="opening-send" onClick={() => send(step === "custom" ? customText : draft)}>
+                  <span class="act-label">{t("dialog.send")}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
+      {store.state.toast && <Toast notice={store.state.toast} store={store} />}
     </main>
   );
 }

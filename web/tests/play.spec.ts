@@ -1,220 +1,142 @@
 /**
- * W2 acceptance: a full playable slice, mirroring the plan's manual test script -
- * new game, WOW! decision, a couple of actions, advancing a generation (answering
- * whatever event/doctrine dialog the engine happens to raise), save, reload, load.
+ * A full playable slice through the interface: a seeded game from the start screen, the 1977
+ * decision, two actions, the hand-over confirmation and its way back, a hand-over with
+ * whatever dialogs the engine raises, then the save that hand-over wrote, a reload, and the
+ * same game loaded again through the start screen.
  *
- * Seed 1 is used throughout, but nothing here asserts a specific random outcome -
- * philosophical events and doctrines are answered generically ("pick the first
- * option") so the test does not become flaky if the content bank changes.
+ * Seed 1 is used, but nothing here asserts a random outcome: every expected value is read
+ * from the engine's own state (`window.__los.state()`), and the screen is checked against it.
  */
-import { expect, type Page, test } from "@playwright/test";
+import { writeFileSync } from "node:fs";
+import {
+  act,
+  byId,
+  decideWow,
+  directorShown,
+  handOver,
+  importSave,
+  open,
+  reload,
+  startWithSeed,
+  state,
+} from "../scripts/e2e/driver";
+import { expect, test } from "../scripts/e2e/fixtures";
 
-/**
- * Resolves one currently-blocking dialog/modal if one is up right now: a doctrine choice, a
- * philosophical-event dialog (offered now or deferred), or a plain "big event" modal. Returns
- * whether it did anything, so a caller can loop until the way forward is clear.
- */
-async function resolveBlockingDialog(page: Page): Promise<boolean> {
-  const doctrine = page.locator(".doctrine-modal .picker-row").first();
-  if (await doctrine.isVisible().catch(() => false)) {
-    await doctrine.click();
-    await page.waitForTimeout(200);
-    return true;
-  }
-  const respondNow = page.getByRole("button", { name: "Respond now" });
-  if (await respondNow.isVisible().catch(() => false)) {
-    await respondNow.click();
-    await page.waitForTimeout(200);
-    return true;
-  }
-  const eventDialogRow = page.locator(".dialog-modal .picker-row").first();
-  if (await eventDialogRow.isVisible().catch(() => false)) {
-    await eventDialogRow.click();
-    await page.waitForTimeout(200);
-    return true;
-  }
-  const modalContinue = page.locator(".event-modal .primary");
-  if (await modalContinue.isVisible().catch(() => false)) {
-    await modalContinue.click();
-    await page.waitForTimeout(200);
-    return true;
-  }
-  return false;
-}
+/** Where `saves.ts` keeps the save it writes at every hand-over. */
+const AUTOSAVE_KEY = "los.save.autosave";
 
-/**
- * Clicks Advance to Next Generation, answering any event/doctrine dialog that appears
- * along the way. Every iteration first resolves whatever is currently blocking
- * (`resolveBlockingDialog`) before checking whether the generation already moved on.
- */
-async function advanceOneGeneration(page: Page): Promise<void> {
-  const header = page.locator(".header-gen");
-  const before = await header.innerText();
-
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    if (await resolveBlockingDialog(page)) continue;
-
-    // Since W5 the Advance button opens the end-of-generation confirmation first.
-    const advanceConfirm = page.locator(".dialog-modal").getByRole("button", { name: "Advance", exact: true });
-    if (await advanceConfirm.isVisible().catch(() => false)) {
-      await advanceConfirm.click();
-      await page.waitForTimeout(300);
-      continue;
-    }
-    const after = await header.innerText();
-    if (after !== before) return;
-
-    // Scoped to the actions panel: the generation panel (W6) has its own same-named button.
-    await page.locator(".actions-panel").getByRole("button", { name: "Advance to Next Generation" }).click();
-    await page.waitForTimeout(300);
-  }
-  throw new Error("generation did not advance after answering the dialogs the engine raised");
-}
-
-test("a full slice: new game, WOW! decision, actions, advance, save, reload, load", async ({ page }) => {
-  const consoleErrors: string[] = [];
-  page.on("console", (message) => {
-    if (message.type() === "error") consoleErrors.push(message.text());
-  });
-  page.on("pageerror", (error) => consoleErrors.push(`pageerror: ${error.message}`));
-
-  await page.goto("/");
+test("a full slice: new game, the 1977 decision, actions, hand-over, save, reload, load", async ({
+  page,
+  lang,
+}, testInfo) => {
+  await open(page, "", lang);
   const app = page.locator("#app");
-  await expect(app).toHaveAttribute("data-ready", "true", { timeout: 120_000 });
 
-  // Start screen: new game with a fixed seed.
-  await page.getByPlaceholder("random").fill("1");
-  await page.getByRole("button", { name: "Start" }).click();
-  await expect(app).toHaveAttribute("data-phase", "opening", { timeout: 60_000 });
-  await page.screenshot({ path: "test-results/opening.png", fullPage: true });
+  await startWithSeed(page, 1);
+  await page.screenshot({ path: testInfo.outputPath("opening.png"), fullPage: true });
+  await decideWow(page, "reply");
 
-  // Reply to the WOW! signal with the standard message.
-  await page.getByRole("button", { name: "Reply", exact: true }).click();
-  await expect(page.getByText("Compose Earth's First Interstellar Message")).toBeVisible();
-  await page.getByRole("button", { name: "3. Use Standard Format (Default)" }).click();
-  await expect(page.getByRole("heading", { name: "Reply Transmitted" })).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: "Begin your mission" }).click();
+  // Main screen: generation 1, 1977, and the status region says what the engine says.
+  await expect(app).toHaveAttribute("data-generation", "1");
+  const start = await state(page);
+  expect(start.year).toBe(1977);
+  expect(start.wow).toMatchObject({ decided: true, replied: true });
+  await expect(byId(page, "status-year")).toContainText("1977");
+  await expect(byId(page, "status-generation")).toContainText("1");
+  await expect.poll(() => directorShown(page)).toContain(start.director.name);
+  await expect(byId(page, "status-director")).not.toBeEmpty();
+  await expect(byId(page, "gauge-ap")).toHaveAttribute("data-value", String(start.status.action_points));
+  await expect(byId(page, "gauge-funding")).toHaveAttribute("data-value", String(start.status.funding));
+  await expect(byId(page, "gauge-support")).toHaveAttribute("data-value", String(start.status.public_support));
+  // The generation starts with a clean sheet.
+  expect(start.generation_log).toEqual([]);
+  await page.screenshot({ path: testInfo.outputPath("main.png"), fullPage: true });
 
-  // Main screen: Generation 1, Year 1977.
-  await expect(app).toHaveAttribute("data-phase", "main", { timeout: 30_000 });
-  await expect(page.locator(".header-gen")).toContainText("Generation 1");
-  await expect(page.locator(".header-gen")).toContainText("1977");
-  await page.screenshot({ path: "test-results/main.png", fullPage: true });
+  // Observe the nearest star: the engine logs it and takes an action point for it.
+  const nearest = [...start.systems].sort((a, b) => a.distance - b.distance)[0]!;
+  await act(page, "focus_research", { system: nearest.name });
+  const observed = await state(page);
+  expect(observed.generation_log.map((entry) => entry.action)).toEqual(["focus_research"]);
+  expect(observed.status.action_points).toBeLessThan(start.status.action_points);
+  await expect(byId(page, "gauge-ap")).toHaveAttribute("data-value", String(observed.status.action_points));
+  expect(observed.systems.find((s) => s.name === nearest.name)!.knowledge).toBeGreaterThan(nearest.knowledge);
 
-  // The generation starts with a clean sheet and nothing to undo.
-  const generationPanel = page.locator(".generation-panel");
-  await expect(generationPanel.locator(".generation-empty")).toBeVisible();
-  await expect(generationPanel.getByRole("button", { name: "Undo last" })).toBeDisabled();
-  const apBefore = await page.locator(".generation-ap").innerText();
+  // Undo (Ctrl+Z) is a change of mind, not a way out of spending the point: the action leaves
+  // the log and the point comes back; doing it again spends it again.
+  await page.keyboard.press("Control+z");
+  await expect
+    .poll(async () => (await state(page)).generation_log.length, { message: "Ctrl+Z undid nothing", timeout: 15_000 })
+    .toBe(0);
+  const undone = await state(page);
+  expect(undone.status.action_points).toBe(start.status.action_points);
+  expect(undone.systems.find((s) => s.name === nearest.name)!.knowledge).toBe(nearest.knowledge);
+  await expect(byId(page, "gauge-ap")).toHaveAttribute("data-value", String(start.status.action_points));
+  await act(page, "focus_research", { system: nearest.name });
+  expect((await state(page)).status.action_points).toBe(observed.status.action_points);
 
-  // focus_research on the first system: opens the system-picker dialog.
-  await page.getByRole("button", { name: "Focus Research on Star System" }).click();
-  await expect(page.getByText("choose a system")).toBeVisible();
-  await page.screenshot({ path: "test-results/dialog-system-picker.png", fullPage: true });
-  await page.locator(".picker-list .picker-row").first().click();
-  await expect(page.locator(".dialog-modal")).toHaveCount(0);
+  // Speak to Earth: no parameters, it runs at once.
+  await act(page, "public_outreach");
+  const spoken = await state(page);
+  expect(spoken.generation_log.map((entry) => entry.action)).toEqual(["focus_research", "public_outreach"]);
 
-  // ... and "This generation" now lists it, with what it cost.
-  const logRows = generationPanel.locator(".generation-log-row");
-  await expect(logRows).toHaveCount(1);
-  await expect(logRows.first()).toHaveAttribute("data-action", "focus_research");
-  await expect(logRows.first()).toContainText("Focused research on");
-  await expect(logRows.first()).toContainText("1 AP");
-  await expect(page.locator(".generation-ap")).not.toHaveText(apBefore);
-  await page.screenshot({ path: "test-results/generation-panel.png", fullPage: true });
+  // Hand over asks first, and closing the question leaves the generation exactly where it was.
+  await byId(page, "action-advance_generation").first().click();
+  await expect(byId(page, "dialog")).toBeVisible();
+  await expect(byId(page, "dialog-confirm")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("hand-over-question.png"), fullPage: true });
+  await byId(page, "dialog-close").click();
+  await expect(byId(page, "dialog")).toHaveCount(0);
+  await expect(app).toHaveAttribute("data-generation", "1");
+  expect((await state(page)).generation_log).toHaveLength(2);
 
-  // Undo: the action point comes back and the sheet is clean again.
-  await generationPanel.getByRole("button", { name: "Undo last" }).click();
-  await expect(generationPanel.locator(".generation-empty")).toBeVisible({ timeout: 15_000 });
-  await expect(logRows).toHaveCount(0);
-  await expect(page.locator(".generation-ap")).toHaveText(apBefore);
-  await expect(generationPanel.getByRole("button", { name: "Undo last" })).toBeDisabled();
+  // Hand over, answering whatever dialog the engine raises.
+  const handed = await handOver(page);
+  expect(handed.to).toBe(2);
+  await expect(app).toHaveAttribute("data-generation", "2");
+  const second = await state(page);
+  expect(second.year).toBe(2002);
+  await expect(byId(page, "status-year")).toContainText("2002");
+  // A new generation is a clean sheet: last generation's actions are gone from the log.
+  // (Answering a crisis raised by the hand-over can already have written a row of its own.)
+  const carried = second.generation_log.filter((e) => e.action === "focus_research" || e.action === "public_outreach");
+  expect(carried).toEqual([]);
 
-  // Do it again (undo is a change of mind, not a way out of spending the point) and add one
-  // more action, so the confirmation below has something to list.
-  await page.getByRole("button", { name: "Focus Research on Star System" }).click();
-  await page.locator(".picker-list .picker-row").first().click();
-  await expect(page.locator(".dialog-modal")).toHaveCount(0);
+  // The hand-over wrote a save of generation 2 into the browser's storage.
+  // (The save is written after the screen has moved on, so it is waited for, not just read.)
+  await expect
+    .poll(
+      () =>
+        page.evaluate((key) => {
+          const text = localStorage.getItem(key);
+          return text === null ? null : (JSON.parse(text) as { generation: number }).generation;
+        }, AUTOSAVE_KEY),
+      { message: "no autosave of generation 2 after the hand-over", timeout: 15_000 },
+    )
+    .toBe(2);
+  const saved = await page.evaluate((key) => localStorage.getItem(key), AUTOSAVE_KEY);
 
-  // public_outreach: no parameters, runs immediately.
-  await page.getByRole("button", { name: "Conduct Public Outreach Campaign" }).click();
-  await expect(logRows).toHaveCount(2);
+  // The saves sheet opens over the game and closes again.
+  await byId(page, "sheet-open-saves").first().click();
+  await expect(byId(page, "sheet-saves")).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("saves.png"), fullPage: true });
+  await page.keyboard.press("Escape");
+  await expect(byId(page, "sheet-saves")).toHaveCount(0);
 
-  // The Advance button asks first, listing exactly what the generation was spent on.
-  await page.locator(".actions-panel").getByRole("button", { name: "Advance to Next Generation" }).click();
-  const advanceDialog = page.locator(".dialog-modal");
-  await expect(advanceDialog.getByRole("heading", { name: "End of Generation 1" })).toBeVisible();
-  await expect(advanceDialog.locator(".advance-log li")).toHaveCount(2);
-  await expect(advanceDialog.locator(".advance-log li").first()).toHaveAttribute("data-action", "focus_research");
-  await expect(advanceDialog.locator(".advance-log li").nth(1)).toHaveAttribute("data-action", "public_outreach");
-  await expect(advanceDialog.locator(".advance-unspent")).toBeVisible();
-  await page.screenshot({ path: "test-results/advance-confirm.png", fullPage: true });
-
-  // "Back" leaves the generation exactly where it was; the log is still there.
-  await advanceDialog.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(page.locator(".dialog-modal")).toHaveCount(0);
-  await expect(page.locator(".header-gen")).toContainText("Generation 1");
-  await expect(logRows).toHaveCount(2);
-
-  // Advance one generation, answering whatever dialog the engine raises.
-  await advanceOneGeneration(page);
-  // A new generation is a clean sheet: last generation's actions are gone from the panel.
-  // (Answering a philosophical crisis raised *by* the advance can already have written a row
-  // of its own, so this checks the old rows are gone rather than that the list is empty.)
-  await expect(generationPanel.locator('.generation-log-row[data-action="focus_research"]')).toHaveCount(0);
-  await expect(generationPanel.locator('.generation-log-row[data-action="public_outreach"]')).toHaveCount(0);
-
-  // W6 plan editor: two more actions, then the first row's ✕ undoes both - the engine's undo
-  // is strictly a stack, so "undo this row" means undoing it and everything logged after it.
-  const apBeforeGen2 = await page.locator(".generation-ap").innerText();
-  await page.getByRole("button", { name: "Focus Research on Star System" }).click();
-  await page.locator(".picker-list .picker-row").first().click();
-  await expect(page.locator(".dialog-modal")).toHaveCount(0);
-  await page.getByRole("button", { name: "Conduct Public Outreach Campaign" }).click();
-  await expect(logRows).toHaveCount(2);
-
-  const firstRowUndo = logRows.first().locator(".generation-row-undo");
-  await expect(firstRowUndo).toHaveAttribute("title", "Undo this and later actions");
-  await firstRowUndo.click();
-  await expect(generationPanel.locator(".generation-empty")).toBeVisible({ timeout: 15_000 });
-  await expect(logRows).toHaveCount(0);
-  await expect(page.locator(".generation-ap")).toHaveText(apBeforeGen2);
-  await expect(page.locator(".toast")).toContainText("Undid 2 action(s)", { timeout: 10_000 });
-
-  // One action, then advance through the generation panel's own "Advance to next generation"
-  // button (not the numbered action) - it opens the same End-of-Generation confirmation.
-  await page.getByRole("button", { name: "Conduct Public Outreach Campaign" }).click();
-  await expect(logRows).toHaveCount(1);
-  const genBeforePanelAdvance = await page.locator(".header-gen").innerText();
-  await generationPanel.getByRole("button", { name: "Advance to next generation" }).click();
-  await expect(page.locator(".dialog-modal").getByRole("heading", { name: /^End of Generation/ })).toBeVisible();
-  await page.locator(".dialog-modal").getByRole("button", { name: "Advance", exact: true }).click();
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    if ((await page.locator(".header-gen").innerText()) !== genBeforePanelAdvance) break;
-    if (await resolveBlockingDialog(page)) continue;
-    await page.waitForTimeout(200);
-  }
-  await expect(page.locator(".header-gen")).not.toHaveText(genBeforePanelAdvance);
-  const generationAfterAdvance = await page.locator(".header-gen").innerText();
-
-  // Manual save via the menu.
-  await page.getByRole("button", { name: "Menu" }).click();
-  await expect(page.getByRole("heading", { name: "Menu" })).toBeVisible();
-  await page.locator(".menu-save-row input[type=text]").fill("e2e");
-  await page.locator(".menu-save-row").getByRole("button", { name: "Save" }).click();
-  await expect(page.locator(".toast")).toContainText("Saved as", { timeout: 10_000 });
-  await page.locator(".modal-close").first().click();
-
-  // Reload the page: the engine restarts, the start screen must list the save.
-  await page.reload();
-  await expect(app).toHaveAttribute("data-ready", "true", { timeout: 120_000 });
+  // Reload: the engine restarts on the start screen and the save is still in storage.
+  await reload(page);
   await expect(app).toHaveAttribute("data-phase", "start");
-  const saveRow = page.locator(".save-row-button", { hasText: "e2e" });
-  await expect(saveRow).toBeVisible({ timeout: 10_000 });
-  await saveRow.click();
+  const kept = await page.evaluate((key) => localStorage.getItem(key), AUTOSAVE_KEY);
+  expect(kept).toBe(saved);
 
-  await expect(app).toHaveAttribute("data-phase", "main", { timeout: 30_000 });
-  await expect(page.locator(".header-gen")).toContainText(generationAfterAdvance.trim());
-
-  expect(consoleErrors, `console errors: ${consoleErrors.join(" | ")}`).toEqual([]);
+  // Loaded through the start screen's own import, it is the same game at the same moment.
+  const file = testInfo.outputPath("autosave.json");
+  writeFileSync(file, kept!);
+  await importSave(page, file);
+  await expect(app).toHaveAttribute("data-generation", "2");
+  const loaded = await state(page);
+  expect(loaded.year).toBe(second.year);
+  expect(loaded.director.name).toBe(second.director.name);
+  expect(loaded.status.funding).toBe(second.status.funding);
+  expect(loaded.systems.map((s) => s.name)).toEqual(second.systems.map((s) => s.name));
+  await expect.poll(() => directorShown(page)).toContain(second.director.name);
 });

@@ -17,6 +17,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src import ai_manager as ai_module  # noqa: E402
 from src.ai_manager import AIManager, load_dotenv  # noqa: E402
+from src.legacy_of_stars_v3 import ContactProgram  # noqa: E402
 
 URLOPEN = "src.ai_manager.urllib.request.urlopen"
 
@@ -34,6 +35,27 @@ class OfflineTest(unittest.TestCase):
             manager = AIManager(offline=False)
         self.assertTrue(manager.offline)
         self.assertIn("offline", manager.describe())
+
+
+class OptInTest(unittest.TestCase):
+    """The game contacts a language model only when the player asked for one."""
+
+    def _offline(self, offline=None, **env):
+        clean = {k: v for k, v in os.environ.items() if k not in ("LOS_OFFLINE", "LOS_ONLINE")}
+        with mock.patch.dict(os.environ, {**clean, **env}, clear=True), mock.patch(URLOPEN) as urlopen:
+            program = ContactProgram(seed=71, offline=offline)
+            if program.offline:
+                urlopen.assert_not_called()
+        return program.offline
+
+    def test_offline_unless_asked(self):
+        self.assertTrue(self._offline())
+        self.assertFalse(self._offline(LOS_ONLINE="1"))
+        self.assertFalse(self._offline(offline=False))
+
+    def test_the_offline_switch_wins(self):
+        self.assertTrue(self._offline(LOS_ONLINE="1", LOS_OFFLINE="1"))
+        self.assertTrue(self._offline(offline=False, LOS_OFFLINE="1"))
 
 
 class ProbeAndFailureTest(unittest.TestCase):

@@ -1,0 +1,32 @@
+{
+  "note": "Every pair of text colour and ground the interface uses (web/src/styles/ui.css). A ground is the sky colour, or the sky colour at an alpha (a scrim) over the brightest hundredth of the backdrop in the reference frame, #444647 (DEMO_PLAN 4.2). tests/unit/ui/contrast.test.ts computes each ratio with the WCAG formula from tokens.css and requires 4.5:1.",
+  "backdrop": "#444647",
+  "pairs": [
+    { "text": "--ink", "scrim": 1, "use": "names, values, titles on the plain sky colour (title, opening, sheets)" },
+    { "text": "--ink-body", "scrim": 1, "use": "body text on a sheet" },
+    { "text": "--ink-dim", "scrim": 1, "use": "labels, notes and quiet links on a sheet" },
+    { "text": "--ours", "scrim": 1, "use": "our signals, an open reply window" },
+    { "text": "--threat", "scrim": 1, "use": "launches, fleets, a low gauge" },
+    { "text": "--warm", "scrim": 1, "use": "their words, the seen-as-it-was line" },
+    { "text": "--ink", "scrim": 0.86, "use": "dossier text column: the dossier scrim is 0.86 at the left edge of the text and denser to the right" },
+    { "text": "--ink-body", "scrim": 0.86, "use": "dossier body text" },
+    { "text": "--ink-dim", "scrim": 0.86, "use": "dossier labels, costs, the year column" },
+    { "text": "--ours", "scrim": 0.86, "use": "an open reply window in the correspondence" },
+    { "text": "--threat", "scrim": 0.86, "use": "the launch section of a dossier" },
+    { "text": "--warm", "scrim": 0.86, "use": "the seen-as-it-was line, a reply" },
+    { "text": "--ink", "scrim": 0.45, "use": "the year and the gauges: the status block carries a plate of 0.45 under the radial scrim" },
+    { "text": "--ink-dim", "scrim": 0.45, "use": "status labels and the links under the gauges" },
+    { "text": "--threat", "scrim": 0.45, "use": "the word beside a low gauge" },
+    { "text": "--ink", "scrim": 0.49, "use": "ribbon years and title: the bottom scrim is 0.49 at the top of the ribbon and denser below" },
+    { "text": "--ink-dim", "scrim": 0.49, "use": "ribbon captions and tick years" },
+    { "text": "--ours", "scrim": 0.49, "use": "the year of our signal on the ribbon" },
+    { "text": "--threat", "scrim": 0.49, "use": "the year of a fleet on the ribbon" },
+    { "text": "--ink", "scrim": 0.86, "use": "a hint or a passing line, on its plate" },
+    { "text": "--ink-dim", "scrim": 0.86, "use": "the link under a hint" },
+    { "text": "--ink", "scrim": 0.74, "use": "a scene that stops the game, at the thinnest part of its scrim" },
+    { "text": "--ink-body", "scrim": 0.74, "use": "the text of a scene" },
+    { "text": "--ink-dim", "scrim": 0.74, "use": "the facts line of a scene" },
+    { "text": "--warm", "scrim": 0.74, "use": "their words in the first reply" },
+    { "text": "--threat", "scrim": 0.74, "use": "the year above a launch scene" }
+  ]
+}

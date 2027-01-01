@@ -6,6 +6,8 @@ Provides realistic light-speed based defense against hostile fleets
 import logging
 from typing import Any, Dict, Optional
 
+from .passive_leakage import FUSION_SPEED_C, LASER_SAIL_SPEED_C
+
 # Player-facing names for the kinds of attack the engine can schedule.
 ATTACK_TYPE_LABELS = {
     "fleet": "hostile fleet",
@@ -17,11 +19,24 @@ ATTACK_TYPE_LABELS = {
 }
 
 
+# How fast each kind crosses, as a fraction of light speed: the same figures the launch rules
+# use to set the arrival generation, so where a fleet "must be now" follows from its launch year.
+FLEET_SPEED_C = 0.10
+ATTACK_SPEED_C = {
+    "fleet": FLEET_SPEED_C,
+    "laser_sail_probe": LASER_SAIL_SPEED_C,
+    "fusion_strike": FUSION_SPEED_C,
+    "wow_fleet": FLEET_SPEED_C,
+    "genesis_fleet": FLEET_SPEED_C,
+    "mirror_fleet": FLEET_SPEED_C,
+}
+
+
 class AttackWarning:
     """Tracks an incoming hostile fleet attack"""
 
     def __init__(self, source_system, arrival_generation, current_generation, attack_type: str = "fleet",
-                 source_stage_name: Optional[str] = None):
+                 source_stage_name: Optional[str] = None, launch_year: Optional[int] = None):
         self.source = source_system
         self.arrival_gen = arrival_generation
         self.detected_gen = current_generation
@@ -30,12 +45,21 @@ class AttackWarning:
         # that built it, and it crosses centuries: by the time it arrives its builders may be
         # further along, or gone. `None` means "read the source's current stage" (old saves).
         self.source_stage_name = source_stage_name
+        # The year the fleet left its star, recorded when the launch was scheduled. `None` for a
+        # warning from a save written before the year was kept: `ContactProgram.launch_year_of`
+        # derives it then.
+        self.launch_year = launch_year
         self.defensive_actions_taken = []
         self.defense_multiplier = 1.0  # 1.0 = no reduction, 0.5 = 50% reduction
 
     @property
     def type_label(self) -> str:
         return ATTACK_TYPE_LABELS.get(self.attack_type, self.attack_type.replace("_", " "))
+
+    @property
+    def speed_c(self) -> float:
+        """This fleet's speed as a fraction of light speed."""
+        return ATTACK_SPEED_C.get(self.attack_type, FLEET_SPEED_C)
 
     def get_etas_remaining(self, current_gen):
         """Get generations until arrival"""
@@ -68,6 +92,7 @@ class AttackWarning:
             "detected_gen": self.detected_gen,
             "attack_type": self.attack_type,
             "source_stage_name": self.source_stage_name,
+            "launch_year": self.launch_year,
             "defensive_actions_taken": list(self.defensive_actions_taken),
             "defense_multiplier": self.defense_multiplier,
         }
@@ -82,7 +107,8 @@ class AttackWarning:
                       data.get("attack_type", "fleet"),
                       # A save written before T2 did not record it: fall back to the source's
                       # current stage, which is exactly what the engine used to do.
-                      source_stage_name=data.get("source_stage_name"))
+                      source_stage_name=data.get("source_stage_name"),
+                      launch_year=data.get("launch_year"))
         warning.defensive_actions_taken = list(data.get("defensive_actions_taken", []))
         warning.defense_multiplier = data.get("defense_multiplier", 1.0)
         return warning

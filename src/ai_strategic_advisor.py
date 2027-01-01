@@ -9,6 +9,8 @@ from the same game state.  Both paths read only what the player can see.
 import logging
 from typing import List
 
+from . import textkeys
+
 
 class AIStrategicAdvisor:
     """Analyzes game state and provides strategic recommendations"""
@@ -132,116 +134,148 @@ Keep each section brief (2-3 sentences max). Be direct and actionable."""
         support = program.public_support
         funding = program.funding
         contacted = self._contacted(program)
-        lines = [f"\n{'=' * 60}", f"🤖 AI STRATEGIC BRIEFING - Generation {gen}", f"{'=' * 60}", ""]
+        # Every line keeps its text reference (DEMO_PLAN 5.7); the rulers and the blank lines
+        # between sections are layout and travel as written.
+        text = textkeys.text
+        lines = [f"\n{'=' * 60}",
+                 text("brief.title", f"🤖 AI STRATEGIC BRIEFING - Generation {gen}", generation=gen),
+                 f"{'=' * 60}", ""]
 
         # Threats
-        lines.append("THREAT ASSESSMENT:")
+        lines.append(text("brief.threats.heading", "THREAT ASSESSMENT:"))
         if threats:
             for warning in threats:
                 etas = warning.get_etas_remaining(gen)
                 defended = warning.get_defense_percentage()
                 urgency = "IMMINENT" if etas <= 1 else ("HIGH" if etas <= 3 else "TRACKED")
-                lines.append(f"  ⚠️ {urgency}: {warning.type_label} from {warning.source.name} - "
-                             f"ETA {etas} gen(s), {defended}% defended")
+                lines.append(text("brief.threats.fleet",
+                                  f"  ⚠️ {urgency}: {warning.type_label} from {warning.source.name} - "
+                                  f"ETA {etas} gen(s), {defended}% defended",
+                                  urgency=urgency, attack_type=warning.attack_type, system=warning.source.name,
+                                  eta=etas, defended=defended))
             if any(w.get_defense_percentage() == 0 for w in threats):
-                lines.append("  → Deploy Evacuation or the Emergency Defense Protocol before arrival.")
+                lines.append(text("brief.threats.deploy",
+                                  "  → Deploy Evacuation or the Emergency Defense Protocol before arrival."))
         else:
             front = program.leakage_system.leakage_front(
                 program.start_year + (program.generation - 1) * 25)
-            lines.append("  ✓ No hostile fleets detected. Our leakage front has already passed "
-                         f"{front:.0f} LY.")
+            lines.append(text("brief.threats.none",
+                              "  ✓ No hostile fleets detected. Our leakage front has already passed "
+                              f"{front:.0f} LY.", front=float(f"{front:.0f}")))
         lines.append("")
 
         # Resources
-        lines.append("RESOURCE STATUS:")
+        lines.append(text("brief.resources.heading", "RESOURCE STATUS:"))
         if support < 30:
-            lines.append("  ❌ CRITICAL: Public support dangerously low. Conduct outreach NOW.")
+            lines.append(text("brief.resources.support_critical",
+                              "  ❌ CRITICAL: Public support dangerously low. Conduct outreach NOW."))
         elif support < 50:
-            lines.append("  ⚠️ Public support declining. Schedule an outreach campaign.")
+            lines.append(text("brief.resources.support_declining",
+                              "  ⚠️ Public support declining. Schedule an outreach campaign."))
         else:
-            lines.append("  ✓ Public support adequate.")
+            lines.append(text("brief.resources.support_adequate", "  ✓ Public support adequate."))
         if funding < 30:
-            lines.append("  ❌ CRITICAL: Funding crisis. Support drives funding; restore it first.")
+            lines.append(text("brief.resources.funding_critical",
+                              "  ❌ CRITICAL: Funding crisis. Support drives funding; restore it first."))
         elif funding < 50:
-            lines.append("  ⚠️ Funding below optimal.")
+            lines.append(text("brief.resources.funding_low", "  ⚠️ Funding below optimal."))
         else:
-            lines.append("  ✓ Funding stable.")
+            lines.append(text("brief.resources.funding_stable", "  ✓ Funding stable."))
         affordable = [t for t in program.available_technologies() if program.research_points >= t.cost]
         if affordable:
             names = ", ".join(t.name for t in affordable[:3])
-            lines.append(f"  💡 Research available now: {names}")
+            lines.append(text("brief.resources.research", f"  💡 Research available now: {names}",
+                              techs=[t.id for t in affordable[:3]]))
         lines.append("")
 
         # Systems
-        lines.append("SYSTEM NOTES:")
+        lines.append(text("brief.systems.heading", "SYSTEM NOTES:"))
         noted = 0
         for name, system in program.star_systems.items():
             if system.messages_sent or system.knowledge > 0:
-                lines.append(f"  - {self.get_system_risk_assessment(program, name)}")
+                note = self.get_system_risk_assessment(program, name)
+                lines.append(text("brief.item", f"  - {note}", text=note))
                 noted += 1
             if noted >= 6:
                 break
         if not noted:
-            lines.append("  - No systems studied yet. Focus Research reveals who is out there.")
+            lines.append(text("brief.systems.none_studied",
+                              "  - No systems studied yet. Focus Research reveals who is out there."))
         in_reach = program.undiscovered_within_reach()   # prunes stale names, so count it first
         beyond_reach = len(program.undiscovered) - in_reach
         if beyond_reach > 0:
             # Said once, not per star: the deep sky is a technology problem, and the answers it
             # holds come back to the director's descendants, not to the one who sends.
-            lines.append(f"  - Detection reach {program.detection_reach_ly():.0f} LY; {beyond_reach} "
-                         "catalogued stars lie beyond it - Detection technologies extend it.")
+            reach = f"{program.detection_reach_ly():.0f}"
+            lines.append(text("brief.systems.reach",
+                              f"  - Detection reach {reach} LY; {beyond_reach} "
+                              "catalogued stars lie beyond it - Detection technologies extend it.",
+                              reach=float(reach), beyond=beyond_reach))
         overdue = self._unanswered_message_lines(program)
         for line in overdue[:self.MAX_OVERDUE_LINES]:
-            lines.append(f"  - {line}")
+            lines.append(text("brief.item", f"  - {line}", text=line))
         if len(overdue) > self.MAX_OVERDUE_LINES:
-            lines.append(f"  - ...and {len(overdue) - self.MAX_OVERDUE_LINES} further message(s) "
-                         "whose answer is overdue.")
+            lines.append(text("brief.systems.overdue_more",
+                              f"  - ...and {len(overdue) - self.MAX_OVERDUE_LINES} further message(s) "
+                              "whose answer is overdue.", count=len(overdue) - self.MAX_OVERDUE_LINES))
         lines.append("")
 
         # Integration
         level = program.integration.integration_level
+        percent = int(f"{level:.0%}"[:-1])
         if gen <= 30:
-            lines.append(f"INTEGRATION: {level:.0%} - grace period until Generation 30, "
-                         "then low integration will cost support and raise self-destruct risk.")
+            lines.append(text("brief.integration.grace",
+                              f"INTEGRATION: {level:.0%} - grace period until Generation 30, "
+                              "then low integration will cost support and raise self-destruct risk.",
+                              percent=percent, generation=30))
         elif level < 0.3:
-            lines.append(f"INTEGRATION: {level:.0%} - CRISIS. Research Transcendence technologies "
-                         "(Bio-Engineering → Synthetic Biology / Neural Interface).")
+            lines.append(text("brief.integration.crisis",
+                              f"INTEGRATION: {level:.0%} - CRISIS. Research Transcendence technologies "
+                              "(Bio-Engineering → Synthetic Biology / Neural Interface).", percent=percent))
         else:
-            lines.append(f"INTEGRATION: {level:.0%} - transition under way.")
+            lines.append(text("brief.integration.transition",
+                              f"INTEGRATION: {level:.0%} - transition under way.", percent=percent))
         lines.append("")
 
         # Recommendations
-        lines.append("RECOMMENDED ACTIONS:")
+        lines.append(text("brief.actions.heading", "RECOMMENDED ACTIONS:"))
         recs = []
         if threats and any(w.get_defense_percentage() < 50 for w in threats):
-            recs.append("Defend against incoming fleets (Defensive Actions).")
+            recs.append(text("brief.actions.defend", "Defend against incoming fleets (Defensive Actions)."))
         if support < 50:
-            recs.append("Public Outreach to restore support.")
+            recs.append(text("brief.actions.outreach", "Public Outreach to restore support."))
         if program.swan_song_targets():
             # The threshold is the engine's, not a round number: a scan needs
             # SWAN_SONG_KNOWLEDGE_REQUIRED % knowledge, and the briefing must not name a higher one.
             from .legacy_of_stars_v3 import SWAN_SONG_KNOWLEDGE_REQUIRED  # local: avoids a circular import
-            recs.append(f"Study extinct systems to {SWAN_SONG_KNOWLEDGE_REQUIRED}%+ knowledge, "
-                        "then listen for their swan songs.")
+            recs.append(text("brief.actions.swan_songs",
+                             f"Study extinct systems to {SWAN_SONG_KNOWLEDGE_REQUIRED}%+ knowledge, "
+                             "then listen for their swan songs.", percent=SWAN_SONG_KNOWLEDGE_REQUIRED))
         unknown = [n for n, s in program.star_systems.items() if s.knowledge < 20]
         if unknown:
-            recs.append(f"Focus Research on unstudied systems ({unknown[0]} first).")
+            recs.append(text("brief.actions.study", f"Focus Research on unstudied systems ({unknown[0]} first).",
+                             system=unknown[0]))
         from .legacy_of_stars_v3 import CONTACT_VICTORY_GOAL  # local: avoids a circular import
         if len(contacted) < CONTACT_VICTORY_GOAL:
-            recs.append("Message civilizations that already responded; each reply is safe evidence of cooperation.")
+            recs.append(text("brief.actions.write_to_friends",
+                             "Message civilizations that already responded; each reply is safe evidence of cooperation."))
         if not recs:
-            recs.append("Position is stable. Invest research points in detection and defense technologies.")
+            recs.append(text("brief.actions.stable",
+                             "Position is stable. Invest research points in detection and defense technologies."))
         for i, rec in enumerate(recs, 1):
-            lines.append(f"  {i}. {rec}")
+            lines.append(text("brief.numbered", f"  {i}. {rec}", n=i, text=rec))
         lines.append("")
 
         total_evidence = sum(program.fermi_evidence.values())
-        lines.append(f"VICTORY PROGRESS: {len(contacted)}/{CONTACT_VICTORY_GOAL} contacts | "
-                     f"Fermi evidence {total_evidence}/15")
+        lines.append(text("brief.progress",
+                          f"VICTORY PROGRESS: {len(contacted)}/{CONTACT_VICTORY_GOAL} contacts | "
+                          f"Fermi evidence {total_evidence}/15",
+                          contacts=len(contacted), contacts_goal=CONTACT_VICTORY_GOAL,
+                          evidence=total_evidence, evidence_goal=15))
         lines.append(f"{'=' * 60}")
-        lines.append("AI Advisor analysis complete.")
+        lines.append(text("brief.complete", "AI Advisor analysis complete."))
         lines.append(f"{'=' * 60}")
-        return "\n".join(lines)
+        return textkeys.join(lines, "\n")
 
     @staticmethod
     def _unanswered_message_lines(program) -> List[str]:
@@ -266,8 +300,11 @@ Keep each section brief (2-3 sentences max). Be direct and actionable."""
                     continue
                 send_year = program.start_year + (int(entry.get("generation", 1)) - 1) * 25
                 receipt_year = send_year + int(round(system.distance))
-                line = (f"Our message to {name} reached its target in {receipt_year}; silence may mean "
-                        "they chose not to answer, or that they are no longer there.")
+                line = textkeys.text(
+                    "brief.overdue",
+                    f"Our message to {name} reached its target in {receipt_year}; silence may mean "
+                    "they chose not to answer, or that they are no longer there.",
+                    system=name, year=receipt_year)
                 if line not in lines:
                     lines.append(line)
         return lines
@@ -279,23 +316,37 @@ Keep each section brief (2-3 sentences max). Be direct and actionable."""
         refreshes every generation, so the advisor can only ever call a civilization dead once
         the light of its death has reached Earth.
         """
+        text = textkeys.text
         if system_name not in program.star_systems:
-            return "System not found."
+            return text("brief.system.not_found", "System not found.")
         system = program.star_systems[system_name]
 
         if system.knowledge >= 20 and not system.has_civilization:
-            return f"{system_name}: No civilization detected. Low risk; candidate for the Genesis Project."
+            return text("brief.system.nobody",
+                        f"{system_name}: No civilization detected. Low risk; candidate for the Genesis Project.",
+                        system=system_name)
         if system.knowledge >= 20 and system.is_extinct:
             hint = " Archives likely - listen for a swan song." if system.has_swan_song and system.knowledge >= 60 else ""
-            return f"{system_name}: Extinct civilization. No threat.{hint}"
+            english = f"{system_name}: Extinct civilization. No threat.{hint}"
+            if hint:
+                return text("brief.system.extinct_archives", english, system=system_name)
+            return text("brief.system.extinct", english, system=system_name)
 
         sent = len(system.messages_sent)
         received = len(system.received_messages)
         if received > 0:
-            return f"{system_name}: Responded to {received} message(s). Contact established; verify intentions before sharing more."
+            return text("brief.system.responded",
+                        f"{system_name}: Responded to {received} message(s). Contact established; verify intentions before sharing more.",
+                        system=system_name, count=received)
         if sent > 0:
-            return (f"{system_name}: ⚠️ SUSPICIOUS - {sent} message(s) sent, none answered. "
-                    "Silence may mean a listener-only civilization... or a hostile one. Avoid further contact.")
+            return text("brief.system.unanswered",
+                        f"{system_name}: ⚠️ SUSPICIOUS - {sent} message(s) sent, none answered. "
+                        "Silence may mean a listener-only civilization... or a hostile one. Avoid further contact.",
+                        system=system_name, count=sent)
         if system.knowledge >= 20:
-            return f"{system_name}: Civilization detected, not yet contacted. Study before speaking."
-        return f"{system_name}: Unknown. Knowledge {int(system.knowledge)}%. Risk level unclear."
+            return text("brief.system.detected",
+                        f"{system_name}: Civilization detected, not yet contacted. Study before speaking.",
+                        system=system_name)
+        return text("brief.system.unknown",
+                    f"{system_name}: Unknown. Knowledge {int(system.knowledge)}%. Risk level unclear.",
+                    system=system_name, knowledge=int(system.knowledge))

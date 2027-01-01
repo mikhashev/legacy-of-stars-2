@@ -214,7 +214,8 @@ class ObservationHistoryTest(unittest.TestCase):
         state = program.view_state()["systems"][0]
         self.assertEqual(state["observed_year"], 2032)
         self.assertEqual(len(state["observations"]), 1)
-        self.assertEqual(set(state["observations"][0]), {"year", "observed_year", "summary", "changed"})
+        self.assertEqual(set(state["observations"][0]),
+                         {"year", "observed_year", "summary", "summary_key", "summary_params", "changed"})
         blob = json.dumps(program.view_state())
         self.assertNotIn("true_strategy", blob)
         self.assertNotIn("LBA", blob)

@@ -450,7 +450,7 @@ class MessageSerializationTest(unittest.TestCase):
 
 
 class WowReceiptFrameTest(unittest.TestCase):
-    """Generation 144 asks the source what it is in 3777, not what it was in 1977."""
+    """The response window asks the source what it is in 3777, not what it was in 1977."""
 
     EVALUATION_YEAR = 3777
 
@@ -460,9 +460,9 @@ class WowReceiptFrameTest(unittest.TestCase):
         return program, program.wow_signal.wow_source_system
 
     def _resolve(self, program):
-        program.generation = 144
-        self.assertTrue(program.wow_signal.check_gen144_event())
-        program.wow_signal.trigger_gen144_event()
+        program.generation = program.wow_signal.wow_response_gen
+        self.assertTrue(program.wow_signal.response_is_due())
+        program.wow_signal.resolve_response()
 
     def _write_timeline(self, source, strategy="LB", died_year=None):
         source.has_civilization = True

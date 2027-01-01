@@ -1,30 +1,47 @@
 /**
- * The background sky: a shell of sparse twinkling points plus a very faint nebula, both on
- * custom shaders (`shaders.ts`). W3 drew a plain `PointsMaterial`; W4 keeps the same geometry
- * and swaps the material, so nothing else about the scene graph changed.
+ * The backdrop of look A (DEMO_PLAN 4.6): the diffuse Milky Way where it lies, and 26,000
+ * faint field stars thickening toward the galactic plane.
  *
- * "Dark forest" fog: an undiscovered direction is simply black. The engine only lists systems
- * it has resolved (`ViewState.systems[]`), so an unexplored quarter of the sky shows nothing
- * but these background points - there is no sprite to lift, and adding a grey haze around the
- * discovered ones was tried and dropped: it washed out the dim `knowledge = 0` stars, which
- * are exactly the ones the player needs to be able to pick out.
+ * Both are generated. No point here is a catalogue star and no caption ever points at one;
+ * the credits say "backdrop generated" until a real bright-star catalogue with a verified
+ * licence replaces the field. Everything is seeded, so the sky is the same on every run.
  */
-import { BufferAttribute, BufferGeometry, Mesh, Points, ShaderMaterial, SphereGeometry } from "three";
-import { createNebulaMaterial, createStarfieldMaterial } from "./shaders";
+import {
+  BufferAttribute,
+  BufferGeometry,
+  CubeCamera,
+  LinearFilter,
+  Mesh,
+  Points,
+  RGBAFormat,
+  Scene,
+  type ShaderMaterial,
+  SphereGeometry,
+  UnsignedByteType,
+  WebGLCubeRenderTarget,
+  type WebGLRenderer,
+} from "three";
+import { createSkyBakeMaterial, createSkyMaterial } from "./shaders";
 
-/** A starfield always owns exactly one geometry and one material, so `dispose()` is unambiguous. */
 export type Starfield = Points<BufferGeometry, ShaderMaterial>;
 
-/** The nebula shell: one geometry, one material, same disposal contract. */
-export type Nebula = Mesh<SphereGeometry, ShaderMaterial>;
+/** The backdrop shell and the cube map it shows; `dispose()` frees both. */
+export interface Sky {
+  mesh: Mesh<SphereGeometry, ShaderMaterial>;
+  dispose(): void;
+}
 
-/** Radius of the background shell; far enough that it never crosses a star or a ring. */
-export const STARFIELD_RADIUS = 900;
+/** Radius the field stars sit at: far beyond the catalogue, inside the camera's far plane. */
+export const FIELD_RADIUS = 8000;
+/** The shell behind them. */
+export const SKY_RADIUS = 9000;
+export const FIELD_STAR_COUNT = 26000;
+/** Share of the field concentrated to the galactic plane. */
+const BAND_SHARE = 0.62;
+/** Edge of one cube face in texels: about a tenth of a degree, finer than the dust lanes. */
+const SKY_FACE = 1024;
 
-/** The nebula sits just outside the points, still well inside the camera's far plane. */
-export const NEBULA_RADIUS = 960;
-
-/** Mulberry32: a tiny deterministic PRNG, so the backdrop is identical on every run. */
+/** Mulberry32: a tiny deterministic generator, so the backdrop is identical on every run. */
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -36,62 +53,85 @@ function mulberry32(seed: number): () => number {
 }
 
 /**
- * One `Points` object holding `count` background stars on a sphere of `STARFIELD_RADIUS`,
- * each with its own size and twinkle phase. Advance `material.uniforms.uTime` to animate.
- * Call `.geometry.dispose()` and `.material.dispose()` on unmount (StarMap.dispose does).
+ * One `Points` object of generated field stars in galactic coordinates (the plane is z = 0,
+ * the centre is +x). Sizes are reference pixels; `material` is the shared star material.
  */
-export function createStarfield(pixelRatio: number, count = 1400, seed = 1977): Starfield {
+export function createStarfield(material: ShaderMaterial, count = FIELD_STAR_COUNT, seed = 1977): Starfield {
   const random = mulberry32(seed);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
-  const phases = new Float32Array(count);
+  const gains = new Float32Array(count);
 
   for (let i = 0; i < count; i += 1) {
-    // Uniform over the sphere: z uniform in [-1, 1], azimuth uniform in [0, 2pi).
-    const y = random() * 2 - 1;
-    const azimuth = random() * Math.PI * 2;
-    const ring = Math.sqrt(Math.max(0, 1 - y * y));
-    positions[i * 3] = Math.cos(azimuth) * ring * STARFIELD_RADIUS;
-    positions[i * 3 + 1] = y * STARFIELD_RADIUS;
-    positions[i * 3 + 2] = Math.sin(azimuth) * ring * STARFIELD_RADIUS;
+    const inBand = random() < BAND_SHARE;
+    // A third of the band's stars crowd toward the centre: the bulge.
+    const l = inBand && random() < 0.35 ? (random() + random() + random() - 1.5) * 1.1 : random() * Math.PI * 2;
+    const b = inBand ? (random() + random() + random() - 1.5) * 0.24 : Math.asin(random() * 2 - 1);
+    positions[i * 3] = Math.cos(b) * Math.cos(l) * FIELD_RADIUS;
+    positions[i * 3 + 1] = Math.cos(b) * Math.sin(l) * FIELD_RADIUS;
+    positions[i * 3 + 2] = Math.sin(b) * FIELD_RADIUS;
 
-    // A faint spread from cool blue-white to warm, and a wide brightness range so the
-    // field reads as depth rather than as noise.
-    const brightness = 0.18 + random() * 0.5;
-    const warmth = random();
-    colors[i * 3] = brightness * (0.75 + warmth * 0.25);
-    colors[i * 3 + 1] = brightness * 0.85;
-    colors[i * 3 + 2] = brightness * (1 - warmth * 0.2);
+    const kelvin = 3200 + random() ** 2 * 6500;
+    const warm = Math.min(1, Math.max(0, (6500 - kelvin) / 3300));
+    colors[i * 3] = 1;
+    colors[i * 3 + 1] = 0.96 - 0.22 * warm;
+    colors[i * 3 + 2] = 0.98 - 0.52 * warm;
 
-    // A handful of noticeably bigger points give the eye something to fix on while orbiting.
-    const roll = random();
-    sizes[i] = roll > 0.97 ? 2.6 : roll > 0.85 ? 1.9 : 1.3;
-    phases[i] = random();
+    // Steep: nearly all of the field is faint, a few points carry the eye.
+    const magnitude = random() ** 7;
+    sizes[i] = 5 + magnitude * 12;
+    gains[i] = 0.07 + magnitude * 0.85 + random() * 0.08;
   }
 
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(positions, 3));
   geometry.setAttribute("aColor", new BufferAttribute(colors, 3));
   geometry.setAttribute("aSize", new BufferAttribute(sizes, 1));
-  geometry.setAttribute("aPhase", new BufferAttribute(phases, 1));
+  geometry.setAttribute("aGain", new BufferAttribute(gains, 1));
 
-  const points: Starfield = new Points(geometry, createStarfieldMaterial(pixelRatio));
-  points.name = "starfield";
-  // Always behind everything else, and never picked by the raycaster.
+  const points: Starfield = new Points(geometry, material);
+  points.name = "field-stars";
   points.renderOrder = -1;
   points.frustumCulled = false;
   return points;
 }
 
 /**
- * The nebula shell. Back-facing, so it is only ever seen from the inside, and dark enough
- * that the map's stars stay dominant. `visible = false` is how "Reduce effects" turns it off.
+ * The diffuse sky. The generator costs five octaves of noise a pixel, so it is drawn once
+ * into a cube map here and looked up from then on: the backdrop is one texture read a pixel
+ * on every later frame, whatever the camera does.
  */
-export function createNebula(): Nebula {
-  const nebula: Nebula = new Mesh(new SphereGeometry(NEBULA_RADIUS, 32, 24), createNebulaMaterial());
-  nebula.name = "nebula";
-  nebula.renderOrder = -2;
-  nebula.frustumCulled = false;
-  return nebula;
+export function createSky(renderer: WebGLRenderer): Sky {
+  const target = new WebGLCubeRenderTarget(SKY_FACE, {
+    format: RGBAFormat,
+    type: UnsignedByteType,
+    generateMipmaps: false,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+    depthBuffer: false,
+  });
+  const bakeScene = new Scene();
+  const bakeGeometry = new SphereGeometry(10, 48, 32);
+  const bakeMaterial = createSkyBakeMaterial();
+  bakeScene.add(new Mesh(bakeGeometry, bakeMaterial));
+  const cubeCamera = new CubeCamera(0.1, 100, target);
+  // The cube camera names its faces in a left-handed frame and mirrors x to do it; the
+  // lookup below uses the same direction it was drawn with, so the mirror cancels out.
+  cubeCamera.update(renderer, bakeScene);
+  bakeGeometry.dispose();
+  bakeMaterial.dispose();
+
+  const mesh = new Mesh(new SphereGeometry(SKY_RADIUS, 48, 32), createSkyMaterial(target.texture));
+  mesh.name = "sky";
+  mesh.renderOrder = -2;
+  mesh.frustumCulled = false;
+  return {
+    mesh,
+    dispose: () => {
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      target.dispose();
+    },
+  };
 }

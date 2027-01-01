@@ -17,7 +17,7 @@ def program(seed=7):
 
 
 class WowSourceIsolationTest(unittest.TestCase):
-    def test_messaging_the_source_before_gen_144_reveals_nothing_and_launches_nothing(self):
+    def test_messaging_the_source_before_the_response_window_reveals_nothing_and_launches_nothing(self):
         p = program()
         p.wow_signal.reply("")
         source = p.wow_signal.wow_source_system
@@ -31,7 +31,7 @@ class WowSourceIsolationTest(unittest.TestCase):
         p.send_message(source.name, "hello")
         self.assertEqual(p.stats["attacks_scheduled"], 0)
         self.assertEqual(p.pending_attack_warnings, [])
-        self.assertIn("Generation 144", p.message)
+        self.assertIn("Generation 145", p.message)
         self.assertEqual(p.action_points, 1)
 
     def test_source_is_never_an_ark_target(self):
@@ -56,7 +56,7 @@ class WowSourceIsolationTest(unittest.TestCase):
         source.is_extinct = False
         source.true_strategy = "LA"
         source.civilization_stage = CivilizationStage.DIGITAL
-        p.generation = 143
+        p.generation = p.wow_signal.wow_response_gen - 1
         p.public_support, p.funding = 12, 100
         pick = lambda seq: "societal_manipulation" if "societal_manipulation" in seq else seq[0]
         with mock.patch("src.legacy_of_stars_v3.random.random", return_value=0.99), \

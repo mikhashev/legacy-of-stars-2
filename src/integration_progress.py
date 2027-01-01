@@ -11,6 +11,8 @@ High integration = reduced risk (successfully merged biology and technology)
 import logging
 from typing import Dict, List, Tuple
 
+from . import textkeys
+
 
 class IntegrationProgress:
     """Tracks biological-technological integration progress"""
@@ -152,15 +154,16 @@ class IntegrationProgress:
         description = ""
         
         if self.integration_level < self.crisis_threshold:
-            status = "CRISIS"
             description = "Biological-technological mismatch causing instability"
             if current_generation <= 30:
-                status += " (GRACE PERIOD)"
+                status = textkeys.text("status.integration.crisis_grace", "CRISIS (GRACE PERIOD)")
+            else:
+                status = textkeys.text("status.integration.crisis", "CRISIS")
         elif self.integration_level < self.high_integration_threshold:
-            status = "TRANSITIONING"
+            status = textkeys.text("status.integration.transitioning", "TRANSITIONING")
             description = "Making progress toward full integration"
         else:
-            status = "INTEGRATED"
+            status = textkeys.text("status.integration.integrated", "INTEGRATED")
             description = "Successfully merged biological and technological systems"
         
         return {
@@ -186,21 +189,31 @@ class IntegrationProgress:
         Returns:
             str: Formatted status message for game UI
         """
+        return "\n" + "\n".join(self.get_display_lines(current_generation))
+
+    def get_display_lines(self, current_generation: int = 999) -> List[str]:
+        """The lines of `get_display_message`, each with its text reference (DEMO_PLAN 5.7)."""
         status = self.get_integration_status(current_generation)
-        
-        msg = f"\n🧬 Integration Progress: {status['level']:.1%} ({status['status']})"
-        
+        level = f"{status['level']:.1%}"
+        lines = [textkeys.text("message.integration.progress",
+                               f"🧬 Integration Progress: {level} ({status['status']})",
+                               percent=float(level[:-1]), status=status['status'])]
+
         if status['level'] < self.crisis_threshold:
             if current_generation <= 30:
-                 msg += "\n🛡️ GRACE PERIOD ACTIVE (Gen 1-30): Penalties suppressed."
+                lines.append(textkeys.text("message.integration.grace",
+                                           "🛡️ GRACE PERIOD ACTIVE (Gen 1-30): Penalties suppressed."))
             else:
-                msg += "\n⚠️ WARNING: Low integration causing:"
-                msg += f"\n  • +20% self-destruct risk"
-                msg += f"\n  • -10% public support per generation"
-                msg += f"\n  • -15% research efficiency"
-                msg += f"\n  • Cannot research Tier 5 technologies"
+                lines.append(textkeys.text("message.integration.warning", "⚠️ WARNING: Low integration causing:"))
+                lines.append(textkeys.text("message.integration.warning_risk", "  • +20% self-destruct risk"))
+                lines.append(textkeys.text("message.integration.warning_support",
+                                           "  • -10% public support per generation"))
+                lines.append(textkeys.text("message.integration.warning_research",
+                                           "  • -15% research efficiency"))
+                lines.append(textkeys.text("message.integration.warning_tier5",
+                                           "  • Cannot research Tier 5 technologies"))
         elif status['level'] >= self.high_integration_threshold:
-            msg += "\n✨ High integration benefits:"
-            msg += f"\n  • -30% self-destruct risk"
-        
-        return msg
+            lines.append(textkeys.text("message.integration.benefits", "✨ High integration benefits:"))
+            lines.append(textkeys.text("message.integration.benefits_risk", "  • -30% self-destruct risk"))
+
+        return lines

@@ -1,0 +1,177 @@
+/*
+ * The look as custom properties (DEMO_PLAN section 4, look A "Deep sky"). Values only: no
+ * selector here styles an element, so loading this file changes nothing until a rule uses a
+ * token. Every number is from the look bible; sizes there are pixels at 1920x1080 and become
+ * calc(N * var(--u)) here, so the whole interface scales with the height of the viewport.
+ */
+:root {
+  /* 4.3: factor = height / 1080, clamped to 0.75 .. 2. One unit is one reference pixel. */
+  --u: clamp(0.75px, calc(100vh / 1080), 2px);
+
+  /* ---- 4.2 colour */
+  --sky: #020308;
+  --sky-rgb: 2, 3, 8;
+  --ink: #ece6d8;
+  --ink-rgb: 236, 230, 216;
+  --ink-body: rgba(var(--ink-rgb), 0.88);
+  --ink-dim: rgba(var(--ink-rgb), 0.58);
+  /* Decoration only (2.6:1): never text that must be read. */
+  --ink-faint: rgba(var(--ink-rgb), 0.34);
+  --hair: rgba(var(--ink-rgb), 0.17);
+  --ours: #9fd4ff;
+  --ours-rgb: 159, 212, 255;
+  --threat: #ff6a48;
+  --threat-rgb: 255, 106, 72;
+  --warm: #f1c58c;
+  --bead: #e8f5ff;
+
+  /* Caption tiers: stars within 12 ly, within the nearest front, beyond. */
+  --caption-name-near: rgba(var(--ink-rgb), 0.92);
+  --caption-name-mid: rgba(var(--ink-rgb), 0.84);
+  --caption-name-far: rgba(var(--ink-rgb), 0.70);
+  --caption-distance: rgba(var(--ink-rgb), 0.72);
+  --caption-distance-far: rgba(var(--ink-rgb), 0.58);
+  --caption-plate: rgba(var(--sky-rgb), 0.45);
+  --caption-plate-shadow: 0 0 calc(10 * var(--u)) calc(7 * var(--u)) rgba(var(--sky-rgb), 0.45);
+  --caption-plate-radius: calc(4 * var(--u));
+  --action-border: var(--hair);
+  --action-border-recommended: rgba(var(--ink-rgb), 0.7);
+
+  /* ---- 4.3 type: families (the files and @font-face rules belong to the interface) */
+  --font-serif: "Spectral", "Georgia", serif;
+  --font-mono: "IBM Plex Mono", "Consolas", monospace;
+
+  --year-size: calc(84 * var(--u));
+  --year-line: 0.86;
+  --year-weight: 300;
+  --year-tracking: -0.015em;
+  --dossier-name-size: calc(60 * var(--u));
+  --dossier-name-line: 1;
+  --dossier-name-weight: 300;
+  --dossier-name-tracking: -0.01em;
+  --ribbon-year-size: calc(25 * var(--u));
+  --ribbon-year-weight: 300;
+  --ribbon-caption-size: calc(14.5 * var(--u));
+  --asof-size: calc(21 * var(--u));
+  --asof-year-weight: 500;
+  --body-size: calc(16.5 * var(--u));
+  --body-line: 1.5;
+  --log-size: calc(16 * var(--u));
+  --log-line: 1.42;
+  --gauge-value-size: calc(26 * var(--u));
+  --gauge-value-weight: 300;
+  --star-name-size: calc(18 * var(--u));
+  --star-name-line: 1.15;
+  --star-name-selected-size: calc(23 * var(--u));
+  --star-name-secondary-size: calc(15 * var(--u));
+  --action-size: calc(19 * var(--u));
+  --data-size: calc(11.5 * var(--u));
+  --data-size-small: calc(10.5 * var(--u));
+  --data-line: 1.5;
+  /* Smallest text is 10 px at 1080p. */
+  --text-min: calc(10 * var(--u));
+
+  /*
+   * Per-language type (5.7): uppercase and tracking suit Latin and Cyrillic only, so the
+   * defaults are off and the block below switches them on for the languages they suit.
+   * A language in another script gets plain labels with no further work.
+   */
+  --label-transform: none;
+  --track-map: 0;
+  --track-status: 0;
+  --track-section: 0;
+  --track-facts: 0;
+
+  /* ---- 4.4 layout and spacing */
+  --status-left: calc(48 * var(--u));
+  --status-top: calc(36 * var(--u));
+  --status-who-gap: calc(14 * var(--u));
+  --status-who-apart: calc(18 * var(--u));
+  --gauge-top: calc(26 * var(--u));
+  --gauge-apart: calc(34 * var(--u));
+  --gauge-track-width: calc(96 * var(--u));
+  --gauge-track-height: 1px;
+  --ap-size: calc(11 * var(--u));
+  --ap-apart: calc(6 * var(--u));
+
+  --dossier-column: calc(320 * var(--u));
+  --dossier-right: calc(52 * var(--u));
+  --dossier-top: calc(54 * var(--u));
+  --dossier-bottom: calc(44 * var(--u));
+  /* The hairline at x = 1516 of 1920: 404 from the right edge. */
+  --dossier-rule-right: calc(404 * var(--u));
+  --dossier-scrim-width: calc(640 * var(--u));
+  --dossier-scrim: linear-gradient(
+    90deg,
+    rgba(var(--sky-rgb), 0) 0,
+    rgba(var(--sky-rgb), 0.30) 14%,
+    rgba(var(--sky-rgb), 0.74) 30%,
+    rgba(var(--sky-rgb), 0.90) 46%,
+    rgba(var(--sky-rgb), 0.94) 100%
+  );
+  --section-apart: calc(30 * var(--u));
+  --section-padding: calc(20 * var(--u));
+  --section-label-gap: calc(13 * var(--u));
+  --log-year-column: calc(64 * var(--u));
+  --log-row-padding: calc(7 * var(--u));
+  --action-apart: calc(8 * var(--u));
+  --action-padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(11 * var(--u));
+
+  --ribbon-left: calc(48 * var(--u));
+  --ribbon-right: calc(496 * var(--u));
+  --ribbon-bottom: calc(30 * var(--u));
+  --ribbon-height: calc(118 * var(--u));
+  --ribbon-axis-bottom: calc(26 * var(--u));
+  --ribbon-tick: calc(7 * var(--u));
+  --ribbon-mark: calc(9 * var(--u));
+  --ribbon-caption-gap: calc(16 * var(--u));
+  --ribbon-window-bar: calc(3 * var(--u));
+  /* An item in the last 30 % of the ribbon anchors its caption by the right edge. */
+  --ribbon-flip-from: 0.7;
+
+  --scrim-bottom-height: calc(230 * var(--u));
+  --scrim-bottom: linear-gradient(180deg, rgba(var(--sky-rgb), 0), rgba(var(--sky-rgb), 0.86) 62%);
+  --scrim-status-width: calc(620 * var(--u));
+  --scrim-status-height: calc(300 * var(--u));
+  --scrim-status: radial-gradient(ellipse at 0 0, rgba(var(--sky-rgb), 0.85), rgba(var(--sky-rgb), 0) 70%);
+
+  /* Markers */
+  --mark-selection: calc(46 * var(--u));
+  --mark-selection-halo: 0 0 0 calc(5 * var(--u)) rgba(var(--ink-rgb), 0.07);
+  --mark-launch: calc(34 * var(--u));
+  --mark-launch-line: calc(1.5 * var(--u));
+  --mark-launch-halo: 0 0 0 calc(6 * var(--u)) rgba(var(--threat-rgb), 0.16),
+    0 0 0 calc(13 * var(--u)) rgba(var(--threat-rgb), 0.07);
+  --mark-fleet: calc(24 * var(--u));
+  --mark-bead: calc(9 * var(--u));
+  --mark-bead-glow: 0 0 calc(10 * var(--u)) calc(3 * var(--u)) rgba(var(--ours-rgb), 0.8);
+  --mark-target: calc(28 * var(--u));
+  --mark-scale-tick: calc(7 * var(--u));
+  --mark-scale-tick-major: calc(11 * var(--u));
+
+  /* Lines: width in reference pixels, then opacity. The scene reads them as numbers. */
+  --line-beam: 1.6;
+  --line-beam-alpha: 0.85;
+  --line-beam-beyond: 1.1;
+  --line-beam-beyond-alpha: 0.42;
+  --line-fleet-travelled: 2;
+  --line-fleet-travelled-alpha: 0.95;
+  --line-fleet-course: 1.1;
+  --line-fleet-course-alpha: 0.5;
+  --line-sol-selected: 0.9;
+  --line-sol-selected-alpha: 0.3;
+  --line-front-circle: 0.9;
+  --line-front-circle-alpha: 0.22;
+
+  /* 4.5: the margin around every placed caption, region and marker. */
+  --caption-margin: calc(9 * var(--u));
+}
+
+:root:lang(en),
+:root:lang(ru) {
+  --label-transform: uppercase;
+  --track-map: 0.07em;
+  --track-status: 0.16em;
+  --track-section: 0.2em;
+  --track-facts: 0.08em;
+}

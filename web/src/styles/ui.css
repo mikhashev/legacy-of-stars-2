@@ -1,0 +1,678 @@
+/*
+ * The interface of look A, "Deep sky" (DEMO_PLAN section 4): the sky is the picture and the
+ * interface is its caption. No boxes, no panels with borders, no filled buttons. Three
+ * regions of text sit on scrims over the sky; hairlines separate, nothing frames.
+ *
+ * Every size is a number of reference pixels at 1920x1080 times --u (tokens.css), so the
+ * whole interface scales with the height of the window. Colours come from the tokens only;
+ * the pairs of text and ground used here are listed in contrast-pairs.json and tested.
+ */
+
+/* ---------------------------------------------------------------- ground */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html,
+body,
+#app { height: 100%; margin: 0; }
+
+body {
+  background: var(--sky);
+  color: var(--ink);
+  font: 400 var(--body-size) / var(--body-line) var(--font-serif);
+  font-variant-numeric: lining-nums;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, p, ol, ul, dl, dd, dt, figure, blockquote, pre { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
+ol, ul { list-style: none; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; border-radius: 0; }
+button:disabled { cursor: default; opacity: 0.42; }
+q { quotes: "\201C" "\201D"; }
+:lang(ru) q { quotes: "\00AB" "\00BB"; }
+b { font-weight: 500; }
+
+/* Keyboard focus is always visible: the cool colour of our own light, 13:1 on the sky. */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--ours); outline-offset: calc(3 * var(--u)); }
+
+/* A sheet or a scene takes focus when it opens so the keyboard is inside it; the ring belongs
+   to the control that is pressed next, not to the whole column. */
+.sheet:focus-visible,
+.scene:focus-visible,
+.dossier-scroll:focus-visible { outline: none; }
+
+::selection { background: rgba(var(--ours-rgb), 0.3); }
+
+/* Thin scrollbars in the ink of the page. */
+* { scrollbar-width: thin; scrollbar-color: var(--hair) transparent; }
+
+/* ---------------------------------------------------------------- shared type */
+.eyebrow,
+.section-label,
+.quiet-link,
+.gauge-label,
+.status-who,
+.facts,
+.act-cost,
+.choice-cost,
+.meter,
+.scene-facts,
+.sheet-facts,
+.title-facts,
+.setting-label,
+.setting-value,
+.ribbon-title > span,
+kbd {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: var(--data-size-small);
+  line-height: 1.5;
+  letter-spacing: var(--track-section);
+  text-transform: var(--label-transform);
+  color: var(--ink-dim);
+}
+
+.eyebrow { display: flex; justify-content: space-between; align-items: baseline; gap: calc(16 * var(--u)); }
+
+.quiet-link {
+  letter-spacing: var(--track-status);
+  padding: calc(2 * var(--u)) 0;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+.quiet-link:hover:not(:disabled),
+.quiet-link[aria-expanded="true"] { color: var(--ink); border-bottom-color: var(--hair); }
+
+.asof { font-style: italic; font-size: var(--asof-size); line-height: 1.3; color: var(--warm); }
+.asof b { font-style: normal; font-weight: var(--asof-year-weight); }
+
+/* ---------------------------------------------------------------- the main screen */
+.main-screen { position: fixed; inset: 0; overflow: hidden; }
+.sky,
+.sky-host { position: absolute; inset: 0; }
+/* The scene gives each caption a z-index of its own; they must stay under the interface. */
+.sky { isolation: isolate; }
+.sky-error {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  max-width: calc(520 * var(--u));
+  text-align: center;
+  color: var(--ink-dim);
+}
+
+.hud { position: absolute; inset: 0; pointer-events: none; }
+/* Only what can be pressed takes the pointer: the sky between the words stays a board. */
+.dossier,
+.status > *,
+.ribbon-item,
+.hint .quiet-link,
+.hint .term { pointer-events: auto; }
+/* The scrims have no edge and take no clicks: the sky under them stays a board. */
+.hud::before,
+.hud::after { content: ""; position: absolute; pointer-events: none; }
+.hud::before { left: 0; right: 0; bottom: 0; height: var(--scrim-bottom-height); background: var(--scrim-bottom); }
+.hud::after { left: 0; top: 0; width: var(--scrim-status-width); height: calc(var(--scrim-status-height) + 110 * var(--u)); background: var(--scrim-status); }
+
+/* A sheet lies over the status region and half of the ribbon: what is under it is put
+   away, not left as a ghost. */
+.main-screen:not([data-sheet=""]) .status,
+.main-screen:not([data-sheet=""]) .ribbon { visibility: hidden; }
+
+/* `ui=0` (debug.ts): the scene only. */
+#app[data-ui="0"] .hud,
+#app[data-ui="0"] .sheet,
+#app[data-ui="0"] .toast { display: none; }
+
+/* ---------------------------------------------------------------- status, top-left */
+.status {
+  position: absolute;
+  z-index: 1;
+  left: var(--status-left);
+  top: var(--status-top);
+  /* The caption plate of the look, under the whole block: the links at its foot lie past
+     the radial scrim, and over the Milky Way they would drop below 4.5:1 without it. */
+  background: var(--caption-plate);
+  /* A wide, soft edge: it must read as the sky growing darker, never as a panel. */
+  box-shadow: 0 0 calc(54 * var(--u)) calc(34 * var(--u)) var(--caption-plate);
+  border-radius: calc(40 * var(--u));
+}
+.status-year {
+  font-weight: var(--year-weight);
+  font-size: var(--year-size);
+  line-height: var(--year-line);
+  letter-spacing: var(--year-tracking);
+}
+.status-who {
+  margin-top: var(--status-who-gap);
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--u)) var(--status-who-apart);
+  font-size: var(--data-size);
+  line-height: 1;
+  letter-spacing: var(--track-status);
+}
+.status-generation { color: var(--ink); }
+
+.gauges { display: flex; gap: var(--gauge-apart); margin-top: var(--gauge-top); }
+.gauge-label { display: block; line-height: 1; letter-spacing: var(--track-status); }
+.gauge-value { display: block; font-size: var(--gauge-value-size); font-weight: var(--gauge-value-weight); line-height: 1.25; }
+.gauge-low {
+  margin-left: calc(8 * var(--u));
+  font: 500 var(--data-size-small) / 1 var(--font-mono);
+  letter-spacing: var(--track-status);
+  text-transform: var(--label-transform);
+  color: var(--threat);
+}
+.gauge-track { display: block; position: relative; width: var(--gauge-track-width); height: var(--gauge-track-height); background: var(--hair); margin-top: calc(3 * var(--u)); }
+.gauge-track::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); background: var(--ink); }
+.pips { display: inline-flex; gap: var(--ap-apart); margin-top: calc(11 * var(--u)); }
+.pip { width: var(--ap-size); height: var(--ap-size); border-radius: 50%; border: 1px solid var(--ink-dim); }
+.pip.is-on { background: var(--ink); border-color: var(--ink); }
+
+.status-nav {
+  margin-top: calc(28 * var(--u));
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: calc(7 * var(--u)) calc(24 * var(--u));
+  justify-items: start;
+}
+
+/* ---------------------------------------------------------------- dossier, right */
+.dossier {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--dossier-rule-right);
+  padding: var(--dossier-top) var(--dossier-right) var(--dossier-bottom) calc(32 * var(--u));
+  display: flex;
+  flex-direction: column;
+}
+.dossier::before { content: ""; position: absolute; left: 0; top: var(--dossier-top); bottom: var(--dossier-bottom); width: 1px; background: var(--hair); }
+.dossier::after { content: ""; position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: var(--dossier-scrim-width); background: var(--dossier-scrim); pointer-events: none; }
+
+.dossier-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin-right: calc(-14 * var(--u));
+  padding: 0 calc(14 * var(--u)) calc(26 * var(--u)) 0;
+  /* A long correspondence runs on under the verbs: its last lines fade instead of being cut. */
+  mask-image: linear-gradient(180deg, #000 calc(100% - 30 * var(--u)), transparent);
+}
+.dossier-name {
+  margin-top: calc(16 * var(--u));
+  font-weight: var(--dossier-name-weight);
+  font-size: var(--dossier-name-size);
+  line-height: var(--dossier-name-line);
+  letter-spacing: var(--dossier-name-tracking);
+  overflow-wrap: anywhere;
+}
+/* A long name in a longer language steps down instead of breaking mid-word. */
+.dossier[data-long-name="true"] .dossier-name { font-size: calc(44 * var(--u)); }
+.facts { margin-top: calc(14 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(3 * var(--u)) calc(9 * var(--u)); font-size: var(--data-size); line-height: 1.35; letter-spacing: var(--track-facts); }
+.facts > span + span::before { content: "\00b7"; margin-right: calc(9 * var(--u)); }
+.facts.is-stacked { display: grid; gap: calc(2 * var(--u)); }
+.facts.is-stacked > span + span::before { content: none; }
+.dossier .asof { margin-top: calc(20 * var(--u)); }
+
+.dossier-section { margin-top: var(--section-apart); padding-top: var(--section-padding); border-top: 1px solid var(--hair); }
+.dossier-section[data-tone="threat"] .section-label { color: var(--threat); }
+.dossier-text { margin-top: var(--section-label-gap); color: var(--ink-body); }
+.dossier-aside { margin-top: calc(10 * var(--u)); font-size: calc(15 * var(--u)); font-style: italic; color: var(--ink-dim); }
+.facts-list { margin-top: calc(8 * var(--u)); }
+.facts-list li { padding: calc(5 * var(--u)) 0; font-size: var(--log-size); line-height: var(--log-line); color: var(--ink-body); }
+
+.meter { margin-top: calc(16 * var(--u)); display: flex; align-items: center; gap: calc(12 * var(--u)); line-height: 1; letter-spacing: 0.14em; }
+.meter-track { position: relative; flex: 1; height: 1px; background: var(--hair); }
+.meter-track::after { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: var(--p); background: var(--ink); }
+.meter-value { color: var(--ink); letter-spacing: 0.04em; }
+
+.observations { margin-top: calc(12 * var(--u)); }
+.observations summary { cursor: pointer; font-size: calc(15 * var(--u)); color: var(--ink-dim); }
+.observations summary:hover { color: var(--ink); }
+
+/* Rows with a year at the left: correspondence, journal, the end card. */
+.log { margin-top: calc(8 * var(--u)); }
+.log-row { display: grid; grid-template-columns: var(--log-year-column) 1fr; padding: var(--log-row-padding) 0; font-size: var(--log-size); line-height: var(--log-line); color: var(--ink-body); }
+.log-row time { font: 400 var(--data-size) / 2 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-dim); white-space: nowrap; }
+.log-body { min-width: 0; overflow-wrap: anywhere; }
+.log-body [data-i18n-fallback] { white-space: pre-wrap; }
+.log-row q { font-style: italic; color: var(--warm); }
+.log-row[data-tone="open"] .log-body { color: var(--ours); }
+.log-row[data-tone="clear"] .log-body,
+.log-row[data-tone="quiet"] .log-body { color: var(--ink-dim); }
+.log-row[data-tone="threat"] time,
+.log-row[data-tone="threat"] .log-body { color: var(--threat); }
+.log-letter,
+.log-note { display: block; margin-top: calc(3 * var(--u)); font-size: calc(14.5 * var(--u)); color: var(--ink-dim); }
+.log-letter { font-style: italic; overflow-wrap: anywhere; }
+.log-letter::before { content: "\201C"; }
+.log-letter::after { content: "\201D"; }
+:lang(ru) .log-letter::before { content: "\00AB"; }
+:lang(ru) .log-letter::after { content: "\00BB"; }
+/* Their words can run long: four lines until the row is opened. */
+.reply-toggle { display: block; width: 100%; text-align: left; }
+.reply-toggle[aria-expanded="false"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.log-link { text-align: left; }
+.log-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.generation-log .log-row { grid-template-columns: 1fr max-content; gap: calc(12 * var(--u)); align-items: baseline; }
+
+/* The verbs, at the foot. */
+.dossier-actions { flex: none; display: grid; gap: var(--action-apart); padding-top: calc(22 * var(--u)); }
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(4 * var(--u)) calc(12 * var(--u));
+  width: 100%;
+  padding: var(--action-padding);
+  border: 1px solid var(--action-border);
+  font-size: var(--action-size);
+  line-height: 1.2;
+}
+.act:hover:not(:disabled) { border-color: rgba(var(--ink-rgb), 0.45); }
+.act.is-recommended { border-color: var(--action-border-recommended); }
+/* A cost in plain words can be long ("1 action point and 300 research points"): it takes
+   the line under the verb and wraps there rather than push the row wider than its column. */
+.act-cost { line-height: 1.35; letter-spacing: 0.14em; max-width: 100%; }
+.act-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--action-apart); }
+.act-pair:empty { display: none; }
+.act.is-compact { font-size: calc(15.5 * var(--u)); padding: calc(9 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); }
+
+/* ---------------------------------------------------------------- Light Ribbon, bottom */
+.ribbon { position: absolute; z-index: 1; left: var(--ribbon-left); right: var(--ribbon-right); bottom: var(--ribbon-bottom); height: var(--ribbon-height); }
+.ribbon-title { display: flex; align-items: baseline; line-height: 1; }
+.ribbon-title > span { line-height: 1; }
+.ribbon-title em { font: italic 300 calc(15 * var(--u)) / 1 var(--font-serif); margin-left: calc(14 * var(--u)); color: var(--ink-dim); }
+.ribbon-track { position: absolute; left: 0; right: calc(24 * var(--u)); bottom: var(--ribbon-axis-bottom); height: 1px; background: var(--hair); }
+.ribbon-tick { position: absolute; top: 0; }
+.ribbon-tick i { position: absolute; left: 0; top: 0; width: 1px; height: var(--ribbon-tick); background: var(--ink-dim); }
+.ribbon-tick span { position: absolute; left: -1px; top: calc(12 * var(--u)); font: 400 calc(11 * var(--u)) / 1 var(--font-mono); letter-spacing: 0.06em; color: var(--ink-dim); }
+.ribbon-tick.is-now span { color: var(--ink); }
+/* The last year is set from its tick leftward, so it ends where the ribbon ends. */
+.ribbon-tick.is-last span { left: auto; right: -1px; }
+.ribbon-bar { position: absolute; top: calc(-1 * var(--u)); height: var(--ribbon-window-bar); background: linear-gradient(90deg, var(--ours), rgba(var(--ours-rgb), 0.25)); }
+
+/* The item is its mark: a box of its own, so it can be found, focused and pressed. */
+.ribbon-item { position: absolute; top: calc(var(--ribbon-mark) / -2); width: var(--ribbon-mark); height: var(--ribbon-mark); margin-left: calc(var(--ribbon-mark) / -2); }
+.ribbon-mark {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 calc(3 * var(--u)) rgba(var(--sky-rgb), 0.9);
+}
+/* A larger target than the nine-pixel mark. */
+.ribbon-mark::after { content: ""; position: absolute; inset: calc(-9 * var(--u)); }
+.ribbon-item:focus-visible { outline: none; }
+.ribbon-item:focus-visible .ribbon-mark { outline: 2px solid var(--ours); outline-offset: calc(4 * var(--u)); }
+.ribbon-cap { position: absolute; left: 0; bottom: calc(var(--ribbon-caption-gap) + var(--ribbon-mark) / 2); white-space: nowrap; text-align: left; }
+.ribbon-cap b { display: block; font-weight: var(--ribbon-year-weight); font-size: var(--ribbon-year-size); line-height: 1; }
+.ribbon-cap span { display: block; margin-top: calc(5 * var(--u)); font-size: var(--ribbon-caption-size); line-height: 1.2; color: var(--ink-dim); }
+.ribbon-item[data-flip="true"] .ribbon-cap { left: auto; right: calc(-1 * var(--u)); text-align: right; }
+.ribbon-item[data-selected="true"] .ribbon-cap span { color: var(--ink); }
+/* A caption that would overlap a more urgent one folds down to its mark until asked for. */
+.ribbon-item[data-folded="true"] .ribbon-cap { visibility: hidden; }
+.ribbon-item[data-folded="true"]:hover .ribbon-cap,
+.ribbon-item[data-folded="true"]:focus-visible .ribbon-cap {
+  visibility: visible;
+  z-index: 3;
+  background: rgb(var(--sky-rgb));
+  box-shadow: 0 0 calc(12 * var(--u)) calc(10 * var(--u)) rgb(var(--sky-rgb));
+}
+/* Shape as well as colour: ours is a disc, a window is hollow, a threat is a diamond. */
+.ribbon-item[data-kind="message"] .ribbon-mark { background: var(--ours); }
+.ribbon-item[data-kind="message"] b { color: var(--ours); }
+.ribbon-item[data-kind="reply-window"] .ribbon-mark,
+.ribbon-item[data-kind="wow"] .ribbon-mark { background: var(--sky); border: 1px solid var(--ours); }
+.ribbon-item[data-kind="all-clear"] .ribbon-mark { background: var(--sky); border: 1px solid var(--ink); }
+.ribbon-item[data-kind="ark"] .ribbon-mark { border-radius: 0; }
+.ribbon-item[data-kind="fleet"] .ribbon-mark { background: var(--threat); border-radius: 0; transform: rotate(45deg); }
+.ribbon-item[data-kind="launch-light"] .ribbon-mark { background: var(--sky); border: var(--mark-launch-line) solid var(--threat); }
+/* A fleet due past the end of the axis is held at its end, and says so with an arrow. */
+.ribbon-item[data-beyond="true"] .ribbon-cap b::after { content: " \2192"; }
+.ribbon-item[data-kind="fleet"] b,
+.ribbon-item[data-kind="launch-light"] b { color: var(--threat); }
+.ribbon-empty { position: absolute; left: 0; bottom: calc(46 * var(--u)); font-size: var(--ribbon-caption-size); color: var(--ink-dim); max-width: calc(860 * var(--u)); }
+.ribbon-beyond { position: absolute; right: calc(24 * var(--u)); top: 0; font: italic 300 calc(15 * var(--u)) / 1 var(--font-serif); color: var(--ink-dim); }
+
+/* ---------------------------------------------------------------- hints and passing lines */
+.hint {
+  position: absolute;
+  z-index: 3;
+  width: calc(360 * var(--u));
+  padding: calc(4 * var(--u)) 0 calc(4 * var(--u)) calc(18 * var(--u));
+  border-left: 1px solid var(--warm);
+  background: rgba(var(--sky-rgb), 0.86);
+  box-shadow: 0 0 calc(22 * var(--u)) calc(16 * var(--u)) rgba(var(--sky-rgb), 0.86);
+}
+.hint-text { font-size: calc(17 * var(--u)); line-height: 1.45; color: var(--ink); }
+.hint .quiet-link { margin-top: calc(8 * var(--u)); }
+.hint[data-anchor="sky"] { left: var(--status-left); top: calc(350 * var(--u)); }
+.hint[data-anchor="dossier-head"] { right: calc(var(--dossier-rule-right) + 34 * var(--u)); top: calc(168 * var(--u)); }
+.hint[data-anchor="dossier-foot"] { right: calc(var(--dossier-rule-right) + 34 * var(--u)); bottom: calc(184 * var(--u)); }
+.hint[data-anchor="ribbon"] { left: var(--ribbon-left); bottom: calc(186 * var(--u)); }
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  left: calc((100% - var(--dossier-rule-right)) / 2);
+  top: calc(40 * var(--u));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(calc(560 * var(--u)), 60vw);
+  padding: calc(4 * var(--u)) calc(18 * var(--u));
+  border-left: 1px solid var(--ours);
+  background: rgba(var(--sky-rgb), 0.9);
+  box-shadow: 0 0 calc(22 * var(--u)) calc(16 * var(--u)) rgba(var(--sky-rgb), 0.9);
+  font-size: calc(17 * var(--u));
+  line-height: 1.45;
+  text-align: left;
+  white-space: pre-line;
+}
+.toast[data-tone="refusal"] { border-left-color: var(--threat); }
+/* Beside an open sheet, never over it: the sheet's own "Close" is at its top right. */
+@media (min-width: 1000px) {
+  #app:has(.sheet) .toast {
+    left: calc(700 * var(--u));
+    transform: none;
+    max-width: min(calc(560 * var(--u)), calc(100% - var(--dossier-rule-right) - 740 * var(--u)));
+  }
+}
+
+/* ---------------------------------------------------------------- glossary terms */
+.term-wrap { display: inline; }
+.term {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: help;
+  text-decoration: underline dotted rgba(var(--ink-rgb), 0.5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+/* A unit symbol keeps the case science writes it in, in a line of capitals too. */
+.term:is([data-term="light_year"], [data-term="speed_of_light"], [data-term="astronomical_unit"], [data-term="hertz"]) { text-transform: none; }
+.term:hover,
+.term[aria-expanded="true"] { text-decoration-color: var(--ink); }
+.term-tip {
+  position: fixed;
+  z-index: 40;
+  display: block;
+  width: calc(310 * var(--u));
+  max-width: calc(100vw - 16px);
+  padding: calc(14 * var(--u)) calc(16 * var(--u)) calc(13 * var(--u));
+  background: rgb(var(--sky-rgb));
+  border-top: 1px solid var(--ink-dim);
+  box-shadow: 0 0 calc(26 * var(--u)) calc(12 * var(--u)) rgba(var(--sky-rgb), 0.92);
+  font: 400 calc(15 * var(--u)) / 1.45 var(--font-serif);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  color: var(--ink-body);
+  pointer-events: none;
+}
+.term-tip-title {
+  display: block;
+  margin-bottom: calc(6 * var(--u));
+  font: 400 var(--data-size-small) / 1.4 var(--font-mono);
+  letter-spacing: var(--track-status);
+  text-transform: var(--label-transform);
+  color: var(--ink-dim);
+}
+.term-tip-text { display: block; }
+
+/* ---------------------------------------------------------------- sheets */
+.sheet {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(660 * var(--u));
+  padding: var(--dossier-top) calc(56 * var(--u)) var(--dossier-bottom) var(--status-left);
+  display: flex;
+  flex-direction: column;
+}
+/* The dossier's scrim, mirrored: solid under the text, gone before the middle of the sky.
+   It belongs to the screen, not to the sheet, so the sheet is exactly as wide as its text. */
+.main-screen:not([data-sheet=""])::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(960 * var(--u));
+  background: linear-gradient(270deg, rgba(var(--sky-rgb), 0) 0, rgba(var(--sky-rgb), 0.4) 10%, rgba(var(--sky-rgb), 0.84) 20%, rgb(var(--sky-rgb)) 31%);
+  pointer-events: none;
+}
+.sheet::after { content: ""; position: absolute; right: 0; top: var(--dossier-top); bottom: var(--dossier-bottom); width: 1px; background: var(--hair); }
+.sheet-head { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: calc(16 * var(--u)); }
+.sheet-title { font-weight: 300; font-size: calc(44 * var(--u)); line-height: 1.05; letter-spacing: -0.01em; }
+.sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: calc(22 * var(--u)); padding-right: calc(18 * var(--u)); padding-bottom: calc(12 * var(--u)); }
+.sheet-part { margin-top: var(--section-apart); padding-top: var(--section-padding); border-top: 1px solid var(--hair); }
+.sheet-body > .sheet-part:first-child { margin-top: 0; }
+.sheet-lead { font-size: calc(21 * var(--u)); line-height: 1.35; }
+.sheet-part > .sheet-lead { margin-top: var(--section-label-gap); }
+.sheet-text { margin-top: var(--section-label-gap); color: var(--ink-body); }
+.sheet-pre { white-space: pre-wrap; }
+.sheet-note,
+.title-note { margin-top: calc(10 * var(--u)); font-size: calc(14.5 * var(--u)); line-height: 1.45; color: var(--ink-dim); }
+.sheet-facts { margin-top: calc(10 * var(--u)); letter-spacing: var(--track-facts); }
+
+.plain-list { margin-top: calc(8 * var(--u)); }
+.plain-list li { padding: calc(6 * var(--u)) 0; color: var(--ink-body); }
+.plain-list.is-inline { display: flex; flex-wrap: wrap; gap: calc(2 * var(--u)) calc(18 * var(--u)); color: var(--ink-dim); }
+.plain-list.is-inline li { padding: calc(2 * var(--u)) 0; font-size: calc(15 * var(--u)); color: var(--ink-dim); }
+
+/* A row that is pressed: a star, a technology, a save. A hairline under it, no box. */
+.choice-list { margin-top: calc(8 * var(--u)); }
+.choice { display: block; width: 100%; padding: calc(11 * var(--u)) 0 calc(11 * var(--u)) calc(14 * var(--u)); border-left: 1px solid transparent; border-bottom: 1px solid var(--hair); }
+.choice:hover:not(:disabled),
+.choice[aria-current="true"] { border-left-color: var(--ink); }
+.choice-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(14 * var(--u)); }
+.choice-name { font-size: var(--action-size); line-height: 1.25; }
+.choice-cost { line-height: 1; letter-spacing: var(--track-facts); white-space: nowrap; }
+.choice-text,
+.choice-note { display: block; margin-top: calc(4 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.45; color: var(--ink-body); }
+.choice-note { color: var(--ink-dim); }
+.choice-note[data-tone="ready"] { color: var(--ours); }
+.choice-note[data-tone="locked"] { color: var(--warm); }
+
+.figures { margin-top: calc(6 * var(--u)); }
+.figure { display: grid; grid-template-columns: 1fr max-content; column-gap: calc(16 * var(--u)); padding: calc(10 * var(--u)) 0; border-bottom: 1px solid var(--hair); }
+.figure dt { font-size: calc(17 * var(--u)); }
+.figure dd { font-size: calc(17 * var(--u)); text-align: right; }
+.figure-status { color: var(--ink-dim); }
+.figure-note { grid-column: 1 / -1; margin-top: calc(2 * var(--u)); font-size: calc(14.5 * var(--u)); line-height: 1.45; color: var(--ink-dim); }
+
+.stats > div { display: flex; justify-content: space-between; gap: calc(16 * var(--u)); padding: calc(6 * var(--u)) 0; color: var(--ink-body); }
+.stats dd { font-family: var(--font-mono); font-size: calc(14 * var(--u)); color: var(--ink); }
+.score-total { border-top: 1px solid var(--hair); margin-top: calc(6 * var(--u)); }
+
+.glossary > div { padding: calc(12 * var(--u)) 0; border-bottom: 1px solid var(--hair); }
+.glossary dt { font-size: var(--action-size); line-height: 1.25; }
+.glossary dd { margin-top: calc(4 * var(--u)); color: var(--ink-body); }
+
+.keys > div { display: grid; grid-template-columns: calc(170 * var(--u)) 1fr; gap: calc(14 * var(--u)); padding: calc(7 * var(--u)) 0; align-items: baseline; }
+.keys dd { color: var(--ink-body); }
+kbd { display: inline-block; padding: 0 calc(5 * var(--u)); border: 1px solid var(--hair); color: var(--ink); letter-spacing: 0.04em; line-height: 1.7; }
+
+/* Fields and plain buttons: a hairline under a field, a hairline around a button. */
+.field { width: 100%; padding: calc(8 * var(--u)) 0; background: transparent; border: 0; border-bottom: 1px solid var(--ink-dim); font-size: calc(17 * var(--u)); }
+.field::placeholder { color: var(--ink-dim); opacity: 1; font-style: italic; }
+.field-area { margin-top: calc(16 * var(--u)); padding: calc(12 * var(--u)) calc(14 * var(--u)); border: 1px solid var(--hair); resize: vertical; min-height: calc(120 * var(--u)); line-height: 1.45; }
+.field-row { margin-top: var(--section-label-gap); display: flex; gap: calc(14 * var(--u)); align-items: flex-end; }
+.plain-button { margin-top: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(14 * var(--u)) calc(7 * var(--u)); border: 1px solid var(--hair); font-size: calc(16 * var(--u)); line-height: 1.2; white-space: nowrap; }
+.plain-button:hover:not(:disabled) { border-color: rgba(var(--ink-rgb), 0.45); }
+.field-row .plain-button { margin-top: 0; }
+.button-row { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); }
+
+.settings { margin-top: calc(4 * var(--u)); }
+.setting { display: grid; grid-template-columns: calc(190 * var(--u)) 1fr max-content; align-items: center; gap: calc(16 * var(--u)); padding: calc(14 * var(--u)) 0; border-bottom: 1px solid var(--hair); }
+.setting-label { letter-spacing: var(--track-status); }
+.setting-switch { display: inline-flex; gap: calc(18 * var(--u)); font-size: calc(17 * var(--u)); color: var(--ink-dim); justify-self: start; }
+.setting-switch .is-on { color: var(--ink); border-bottom: 1px solid var(--ink); }
+.setting-range { width: 100%; accent-color: var(--ink); }
+.setting-value { color: var(--ink); letter-spacing: 0.04em; }
+
+/* ---------------------------------------------------------------- scenes that stop the game */
+.scene-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(44 * var(--u));
+  background: radial-gradient(ellipse 70% 80% at 50% 48%, rgba(var(--sky-rgb), 0.95) 0, rgba(var(--sky-rgb), 0.93) 45%, rgba(var(--sky-rgb), 0.74) 100%);
+}
+.scene { width: min(calc(600 * var(--u)), 100%); max-height: 100%; overflow-y: auto; padding: calc(6 * var(--u)) calc(18 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); }
+.scene-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(16 * var(--u)); min-height: calc(18 * var(--u)); }
+.scene-title { margin-top: calc(12 * var(--u)); font-weight: 300; font-size: calc(44 * var(--u)); line-height: 1.08; letter-spacing: -0.01em; }
+.scene[data-tone="threat"] .scene-head .eyebrow { color: var(--threat); }
+.scene[data-tone="warm"] .scene-head .eyebrow { color: var(--warm); }
+.scene-text { display: block; margin-top: calc(16 * var(--u)); color: var(--ink-body); }
+.scene-warning { color: var(--warm); }
+.scene-pre { white-space: pre-wrap; font-family: inherit; overflow-wrap: anywhere; }
+.scene-facts { margin-top: calc(14 * var(--u)); letter-spacing: var(--track-facts); line-height: 1.6; }
+/* A sentence beside the matter, as against a line of figures: set as an aside, not as a label. */
+.scene-note { margin-top: calc(16 * var(--u)); font-size: calc(15.5 * var(--u)); line-height: 1.5; font-style: italic; color: var(--ink-dim); }
+.scene-quote { margin-top: calc(18 * var(--u)); padding-left: calc(18 * var(--u)); border-left: 1px solid var(--warm); font-style: italic; font-size: calc(19 * var(--u)); line-height: 1.45; color: var(--warm); white-space: pre-wrap; overflow-wrap: anywhere; }
+.scene-actions { margin-top: calc(28 * var(--u)); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--action-apart); }
+.scene .choice-list { margin-top: calc(16 * var(--u)); }
+.scene .log { margin-top: calc(14 * var(--u)); }
+.scene .log-row { grid-template-columns: 1fr; }
+.scene > .act { margin-top: calc(18 * var(--u)); }
+
+/* ---------------------------------------------------------------- the end card */
+.scene-backdrop.is-end { background: radial-gradient(ellipse 80% 90% at 50% 48%, rgba(var(--sky-rgb), 0.97) 0, rgba(var(--sky-rgb), 0.95) 50%, rgba(var(--sky-rgb), 0.8) 100%); }
+.end-card { width: min(calc(680 * var(--u)), 100%); }
+.end-title { margin-top: calc(14 * var(--u)); font-weight: 300; font-size: calc(72 * var(--u)); line-height: 1; letter-spacing: -0.015em; }
+.end-card .asof { margin-top: calc(18 * var(--u)); }
+.end-card .log-row { grid-template-columns: calc(84 * var(--u)) 1fr; }
+.end-card .log-row time { font: 300 var(--ribbon-year-size) / 1.1 var(--font-serif); letter-spacing: 0; color: var(--ours); }
+.end-card .log-row[data-tone="threat"] time { color: var(--threat); }
+.end-card .log-body { color: var(--ink-body); }
+.end-list { margin-top: calc(22 * var(--u)); padding: calc(8 * var(--u)) 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.end-follow { margin-top: calc(22 * var(--u)); font-size: calc(21 * var(--u)); }
+
+/* ---------------------------------------------------------------- title, loading, 1977 */
+.title-screen,
+.opening {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse 60% 70% at 76% 42%, rgba(241, 197, 140, 0.055), rgba(241, 197, 140, 0) 70%),
+    radial-gradient(ellipse 50% 40% at 20% 90%, rgba(var(--ours-rgb), 0.035), rgba(var(--ours-rgb), 0) 70%),
+    var(--sky);
+}
+/* A sheet opened from the title takes the page's place: the title is put away, not left as a
+   ghost under the text, and the sheet stays with the window if the title was scrolled. */
+.title-screen:not([data-sheet=""]) { overflow: hidden; }
+.title-screen:not([data-sheet=""]) .title-block { visibility: hidden; }
+.title-screen .sheet { position: fixed; }
+.title-block { position: relative; width: calc(640 * var(--u)); margin-left: calc(200 * var(--u)); padding: calc(118 * var(--u)) 0 calc(60 * var(--u)); }
+.title-name { margin-top: calc(18 * var(--u)); font-weight: 300; font-size: calc(84 * var(--u)); line-height: 0.95; letter-spacing: -0.02em; white-space: nowrap; }
+.title-text { margin-top: calc(26 * var(--u)); font-size: calc(21 * var(--u)); line-height: 1.45; color: var(--ink-body); }
+.title-begin { margin-top: calc(34 * var(--u)); }
+.title-part { margin-top: calc(34 * var(--u)); padding-top: var(--section-padding); border-top: 1px solid var(--hair); }
+.title-nav { margin-top: calc(38 * var(--u)); display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)) calc(26 * var(--u)); }
+.title-assumption { margin-top: calc(26 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.5; font-style: italic; color: var(--ink-dim); }
+.title-facts { margin-top: calc(14 * var(--u)); }
+/* Decoration: the six characters of the 1977 printout, set down the page. */
+.title-printout { position: fixed; right: calc(300 * var(--u)); top: 50%; transform: translateY(-50%); display: grid; font: 400 calc(128 * var(--u)) / 1.08 var(--font-mono); color: rgba(var(--ink-rgb), 0.085); text-align: center; pointer-events: none; }
+.title-printout span:nth-child(4) { color: rgba(241, 197, 140, 0.2); }
+.loading-screen .title-block { padding-top: calc(300 * var(--u)); }
+.loading-track { margin-top: calc(40 * var(--u)); height: 1px; background: var(--hair); }
+.loading-track span { display: block; height: 1px; background: var(--ink); transition: width 0.3s linear; }
+
+.opening-column { width: min(calc(720 * var(--u)), calc(100% - 96px)); margin: 0 auto; padding: calc(72 * var(--u)) 0 calc(56 * var(--u)); }
+.opening-title { margin-top: calc(16 * var(--u)); font-weight: 300; font-size: calc(64 * var(--u)); line-height: 1; letter-spacing: -0.015em; }
+.opening .asof { margin-top: calc(22 * var(--u)); }
+.printout { margin-top: calc(30 * var(--u)); display: flex; align-items: center; gap: calc(34 * var(--u)); }
+.printout-strip {
+  flex: none;
+  display: grid;
+  padding: calc(12 * var(--u)) calc(16 * var(--u));
+  border: var(--mark-launch-line) solid var(--warm);
+  border-radius: 50% / 22%;
+  transform: rotate(-2deg);
+  font: 500 calc(27 * var(--u)) / 1.12 var(--font-mono);
+  text-align: center;
+}
+.printout-wow { display: block; font: italic 300 calc(46 * var(--u)) / 1 var(--font-serif); color: var(--warm); transform: rotate(-3deg); transform-origin: left center; }
+.printout-caption { display: block; margin-top: calc(14 * var(--u)); font-size: calc(15 * var(--u)); line-height: 1.5; color: var(--ink-dim); }
+.opening-options { margin-top: calc(22 * var(--u)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(28 * var(--u)); }
+.opening-cost { margin-top: calc(12 * var(--u)); font-size: var(--log-size); line-height: var(--log-line); color: var(--ink-body); }
+.opening-gain { margin-top: calc(8 * var(--u)); font-size: calc(14.5 * var(--u)); line-height: 1.45; color: var(--ink-dim); }
+.opening .section-label { margin-top: calc(26 * var(--u)); }
+
+/* ---------------------------------------------------------------- other shapes of window */
+
+/*
+ * The look scales with the height of the window (tokens.css). In a window taller than it is
+ * wide that alone would make the regions meet, so the unit is also held to the width: the
+ * status region, the dossier and the room between them need about 1,560 reference pixels.
+ */
+@media (max-aspect-ratio: 16 / 10) {
+  :root { --u: clamp(0.75px, min(calc(100vh / 1080), calc(100vw / 1560)), 2px); }
+}
+
+/*
+ * Below a thousand pixels of width the regions cannot sit over the sky without covering it:
+ * they stack under it instead, in the order a player reads them, and the page scrolls.
+ */
+@media (max-width: 999px) {
+  :root { --u: clamp(0.75px, calc(100vw / 900), 1.1px); }
+  body { overflow-y: auto; }
+  .main-screen { position: relative; inset: auto; min-height: 100%; overflow: visible; display: flex; flex-direction: column; }
+  .sky { position: relative; inset: auto; flex: none; width: 100%; aspect-ratio: 4 / 3; min-height: 320px; }
+  .hud { position: static; display: flex; flex-direction: column; pointer-events: auto; }
+  .hud::before,
+  .hud::after { content: none; }
+  .status,
+  .ribbon,
+  .dossier,
+  .hint { position: relative; inset: auto; width: auto; pointer-events: auto; }
+  /* The anchors place a hint over the sky; in the stacked page it has a row of its own. */
+  .hint[data-anchor] { inset: auto; }
+  .status { order: 1; margin: calc(28 * var(--u)) var(--status-left) 0; background: none; box-shadow: none; }
+  .hint { order: 2; margin: calc(28 * var(--u)) var(--status-left) 0; }
+  .ribbon { order: 3; margin: calc(56 * var(--u)) var(--status-left) 0; }
+  .dossier { order: 4; margin-top: calc(40 * var(--u)); padding: 0 var(--status-left) var(--dossier-bottom); }
+  .dossier::before,
+  .dossier::after { content: none; }
+  .dossier-scroll { overflow: visible; margin-right: 0; padding-right: 0; }
+  .main-screen:not([data-sheet=""])::before { content: none; }
+  .main-screen:not([data-sheet=""]) .status,
+  .main-screen:not([data-sheet=""]) .ribbon { visibility: visible; }
+  .dossier-scroll { mask-image: none; padding-bottom: 0; }
+  .sheet { position: fixed; z-index: 20; width: 100%; background: var(--sky); }
+  .sheet::after { content: none; }
+  .toast { left: 50%; max-width: calc(100vw - 32px); }
+  .title-block { width: auto; margin: 0 var(--status-left); padding-top: calc(72 * var(--u)); }
+  .title-name { white-space: normal; }
+  .title-printout { display: none; }
+  .opening-options { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-track span { transition: none; }
+}

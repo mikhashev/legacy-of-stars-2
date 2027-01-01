@@ -1,131 +1,199 @@
 /**
- * Every custom `ShaderMaterial` the W4 map uses, in one place. Five programs, no more:
+ * Every custom `ShaderMaterial` of the map, in one place (look A, DEMO_PLAN 4.6):
  *
  * | factory | drawn by | used for |
  * |---|---|---|
- * | `createSphereMaterial` | `effects.ts`, `StarMap` | message spheres, reply spheres, the leakage front and its rim, every flash |
- * | `createMarkerMaterial` | `effects.ts` | fleet markers, Genesis ark markers, colony glows |
- * | `createBeamMaterial` | `effects.ts` | the `wow` beam towards Sagittarius |
- * | `createStarfieldMaterial` | `starfield.ts` | the twinkling background points |
- * | `createNebulaMaterial` | `starfield.ts` | the 2-octave value-noise nebula on a back-facing shell |
+ * | `createStarMaterial` | `starfield.ts`, `StarMap`, `effects.ts` | catalogue stars, the generated field, flashes and colony glows: one point-spread function |
+ * | `createSkyBakeMaterial` | `starfield.ts` | the diffuse Milky Way, drawn once into a cube map |
+ * | `createSkyMaterial` | `starfield.ts` | that cube map on the backdrop shell, every frame |
+ * | `createShellMaterial` | `effects.ts` | a light front: a sphere seen as a shell |
+ * | `createBeamMaterial` | `effects.ts` | the 1977 beam towards Sagittarius |
  *
- * Three.js caches compiled programs by shader source, so the dozens of sphere materials that
- * `effects.ts` creates (each needing its own colour/opacity uniforms) all share **one**
- * `WebGLProgram` - the plan's "everything in one ShaderMaterial for the spheres" (plan 6).
- *
- * Nothing here reads game state; the caller sets the uniforms every frame from `timeline.ts`.
+ * The shaders write display colours directly, as the look concept does: star colours arrive
+ * already sRGB-encoded (`spectral.blackbodySrgb`), so nothing here converts a colour space.
+ * Three.js caches programs by source, so every material from one factory shares one program
+ * and all of them compile when the map is built, never during a handover.
  */
-import { AdditiveBlending, BackSide, Color, DoubleSide, ShaderMaterial } from "three";
+import {
+  AdditiveBlending,
+  BackSide,
+  Color,
+  type CubeTexture,
+  DoubleSide,
+  FrontSide,
+  ShaderMaterial,
+} from "three";
 
-/* ---------------------------------------------------------------- sphere / fresnel */
+/* ---------------------------------------------------------------- stars */
 
-const SPHERE_VERTEX = /* glsl */ `
-varying vec3 vNormalW;
-varying vec3 vViewDir;
+const STAR_VERTEX = /* glsl */ `
+attribute float aSize;
+attribute vec3 aColor;
+attribute float aGain;
+uniform float uPixelScale;
+varying vec3 vColor;
+varying float vGain;
+varying float vSize;
 void main() {
-  vec4 world = modelMatrix * vec4(position, 1.0);
-  vNormalW = normalize(mat3(modelMatrix) * normal);
-  vViewDir = normalize(cameraPosition - world.xyz);
-  gl_Position = projectionMatrix * viewMatrix * world;
+  vColor = aColor;
+  vGain = aGain;
+  vSize = aSize;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  gl_PointSize = aSize * uPixelScale;
 }
 `;
 
 /**
- * A fresnel shell: brightness rises towards the limb, where the line of sight grazes the
- * surface, so an expanding sphere reads as a thin ring of light rather than a solid ball.
- * `uCore` lifts the whole body a little (message spheres want a hint of volume, the leakage
- * front wants none at all, which is what makes only its limb visible).
+ * A point-spread function: a hot core, a wide faint halo, and on the brighter stars the four
+ * diffraction spikes of a reflector's secondary-mirror vanes. `vSize` is in reference pixels
+ * (1080p), so the profile is the same at every window size and pixel ratio.
  */
-const SPHERE_FRAGMENT = /* glsl */ `
-uniform vec3 uColor;
-uniform float uOpacity;
-uniform float uRimPower;
-uniform float uCore;
-varying vec3 vNormalW;
-varying vec3 vViewDir;
+const STAR_FRAGMENT = /* glsl */ `
+varying vec3 vColor;
+varying float vGain;
+varying float vSize;
 void main() {
-  float facing = abs(dot(normalize(vNormalW), normalize(vViewDir)));
-  float rim = pow(clamp(1.0 - facing, 0.0, 1.0), uRimPower);
-  float alpha = uOpacity * (rim + uCore);
-  if (alpha <= 0.002) discard;
-  gl_FragColor = vec4(uColor * (0.4 + 0.9 * rim), alpha);
+  vec2 p = gl_PointCoord * 2.0 - 1.0;
+  float r = length(p);
+  float px = r * vSize * 0.5;
+  float sig = 0.75 + vSize * 0.030;
+  float core = exp(-px * px / (2.0 * sig * sig));
+  float halo = 0.16 / (1.0 + px * px / (sig * sig * 5.0)) * smoothstep(1.0, 0.1, r);
+  float big = smoothstep(48.0, 96.0, vSize);
+  float spikes = (exp(-abs(p.y) * vSize * 0.55) * exp(-abs(p.x) * 3.4) + exp(-abs(p.x) * vSize * 0.55) * exp(-abs(p.y) * 3.4)) * 0.5 * big;
+  vec3 col = mix(vColor, vec3(1.0), core * 0.55) * (core * 1.2 + halo + spikes) * vGain;
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-export interface SphereMaterialOptions {
-  color: number;
-  opacity?: number;
-  /** Higher = thinner rim. 3 is a crisp shell, 1.5 a soft haze. */
-  rimPower?: number;
-  /** 0 = limb only (the leakage front); 0.06 = a faint interior glow. */
-  core?: number;
-}
-
-/** One translucent additive shell. Dispose it with `.dispose()` like any material. */
-export function createSphereMaterial(options: SphereMaterialOptions): ShaderMaterial {
+/** `pixelScale` is the reference-pixel factor times the device pixel ratio. */
+export function createStarMaterial(pixelScale: number): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: {
-      uColor: { value: new Color(options.color) },
-      uOpacity: { value: options.opacity ?? 0.5 },
-      uRimPower: { value: options.rimPower ?? 3 },
-      uCore: { value: options.core ?? 0.05 },
-    },
-    vertexShader: SPHERE_VERTEX,
-    fragmentShader: SPHERE_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
+    uniforms: { uPixelScale: { value: pixelScale } },
+    vertexShader: STAR_VERTEX,
+    fragmentShader: STAR_FRAGMENT,
     blending: AdditiveBlending,
-    // The camera can end up inside the leakage front, so both faces must draw.
-    side: DoubleSide,
+    depthWrite: false,
+    depthTest: false,
+    transparent: true,
   });
 }
 
-/* ---------------------------------------------------------------- markers */
+/* ---------------------------------------------------------------- the diffuse sky */
 
-const MARKER_VERTEX = /* glsl */ `
-varying vec3 vNormalW;
-varying vec3 vViewDir;
+const DIRECTION_VERTEX = /* glsl */ `
+varying vec3 vDir;
 void main() {
-  vec4 world = modelMatrix * vec4(position, 1.0);
-  vNormalW = normalize(mat3(modelMatrix) * normal);
-  vViewDir = normalize(cameraPosition - world.xyz);
-  gl_Position = projectionMatrix * viewMatrix * world;
+  vDir = normalize(position);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
 
 /**
- * A small solid glow. `uPulse` is 0 for a marker that just sits there and 1 for one the
- * player must react to (a fleet at `eta <= 2`), which then throbs off the shared clock.
+ * The Milky Way as diffuse light: brightest along galactic latitude zero and toward the
+ * centre (+x), broken by dust lanes. Generated, not a photograph, and the credits say so.
  */
-const MARKER_FRAGMENT = /* glsl */ `
-uniform vec3 uColor;
-uniform float uOpacity;
-uniform float uTime;
-uniform float uPulse;
-varying vec3 vNormalW;
-varying vec3 vViewDir;
+const SKY_BAKE_FRAGMENT = /* glsl */ `
+varying vec3 vDir;
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
 void main() {
-  float facing = abs(dot(normalize(vNormalW), normalize(vViewDir)));
-  float body = 0.55 + 0.45 * facing;
-  float throb = 1.0 + uPulse * 0.75 * sin(uTime * 6.5);
-  float alpha = clamp(uOpacity * body * throb, 0.0, 1.0);
-  gl_FragColor = vec4(uColor * (0.7 + 0.6 * throb), alpha);
+  vec3 d = normalize(vDir);
+  float b = asin(d.z);
+  float l = atan(d.y, d.x);
+  float band = exp(-pow(b / 0.16, 2.0));
+  float bulge = exp(-pow(l / 0.55, 2.0)) * exp(-pow(b / 0.22, 2.0));
+  float dust = smoothstep(0.38, 0.62, fbm(d * 7.0 + 3.1)) * exp(-pow(b / 0.07, 2.0));
+  float cloud = 0.55 + 0.9 * fbm(d * 3.2);
+  float light = (band * 0.55 + bulge * 0.9) * cloud * (1.0 - 0.78 * dust);
+  vec3 warm = vec3(0.95, 0.84, 0.70), cool = vec3(0.62, 0.72, 0.95);
+  vec3 col = mix(cool, warm, clamp(bulge * 1.4 + 0.25, 0.0, 1.0)) * light * 0.16;
+  col += vec3(0.010, 0.012, 0.020);
+  gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-export function createMarkerMaterial(color: number, opacity = 0.9): ShaderMaterial {
+/** The generator itself: five octaves of noise a pixel, so it runs once, into a cube map. */
+export function createSkyBakeMaterial(): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: {
-      uColor: { value: new Color(color) },
-      uOpacity: { value: opacity },
-      uTime: { value: 0 },
-      uPulse: { value: 0 },
-    },
-    vertexShader: MARKER_VERTEX,
-    fragmentShader: MARKER_FRAGMENT,
+    vertexShader: DIRECTION_VERTEX,
+    fragmentShader: SKY_BAKE_FRAGMENT,
+    side: BackSide,
+    depthWrite: false,
+    depthTest: false,
+  });
+}
+
+const SKY_FRAGMENT = /* glsl */ `
+uniform samplerCube uSky;
+varying vec3 vDir;
+void main() {
+  gl_FragColor = vec4(textureCube(uSky, normalize(vDir)).rgb, 1.0);
+}
+`;
+
+/** One texture lookup a pixel: what the backdrop costs on every frame after the first. */
+export function createSkyMaterial(sky: CubeTexture): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: { uSky: { value: sky } },
+    vertexShader: DIRECTION_VERTEX,
+    fragmentShader: SKY_FRAGMENT,
+    side: BackSide,
+    depthWrite: false,
+    depthTest: false,
+  });
+}
+
+/* ---------------------------------------------------------------- light fronts */
+
+const SHELL_VERTEX = /* glsl */ `
+varying vec3 vN;
+varying vec3 vV;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vN = normalize(normalMatrix * normal);
+  vV = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
+}
+`;
+
+/**
+ * A sphere of light seen from outside: almost nothing face-on, bright where the line of
+ * sight runs along the shell. No fill gradient, so it never reads as a planet with an
+ * atmosphere (DEMO_PLAN 4.6).
+ */
+const SHELL_FRAGMENT = /* glsl */ `
+uniform vec3 uColor;
+uniform float uOpacity;
+varying vec3 vN;
+varying vec3 vV;
+void main() {
+  float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+  float limb = pow(f, 9.0) * 0.30 + smoothstep(0.988, 0.999, f) * 0.9 + f * 0.014;
+  gl_FragColor = vec4(uColor * limb * uOpacity, 1.0);
+}
+`;
+
+/**
+ * `outsideOnly` is for a shell that is only ever drawn while the camera is outside it: one
+ * face is then enough, at half the fill cost, and `opacity` says how bright that one face is.
+ */
+export function createShellMaterial(color: number, opacity = 1, outsideOnly = false): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms: { uColor: { value: new Color(color) }, uOpacity: { value: opacity } },
+    vertexShader: SHELL_VERTEX,
+    fragmentShader: SHELL_FRAGMENT,
+    blending: AdditiveBlending,
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
+    depthTest: false,
+    // The camera can be inside a front when it has flown to a star, so both faces draw.
+    side: outsideOnly ? FrontSide : DoubleSide,
   });
 }
 
@@ -171,135 +239,8 @@ export function createBeamMaterial(color: number, opacity = 0.7): ShaderMaterial
     fragmentShader: BEAM_FRAGMENT,
     transparent: true,
     depthWrite: false,
-    blending: AdditiveBlending,
-    side: DoubleSide,
-  });
-}
-
-/* ---------------------------------------------------------------- background */
-
-/**
- * Background points. `aColor`/`aSize`/`aPhase` are our own attributes (not three's `color`,
- * whose declaration depends on the `vertexColors` flag) so the program compiles the same way
- * in any three.js build. `uTime` only advances while something else on the map is animating,
- * so an idle page still issues no draw calls.
- */
-const STARFIELD_VERTEX = /* glsl */ `
-attribute vec3 aColor;
-attribute float aSize;
-attribute float aPhase;
-uniform float uTime;
-uniform float uPixelRatio;
-varying vec3 vColor;
-varying float vTwinkle;
-void main() {
-  vColor = aColor;
-  vTwinkle = 0.55 + 0.45 * sin(uTime * 0.8 + aPhase * 6.2831853);
-  gl_PointSize = aSize * uPixelRatio * (0.8 + 0.35 * vTwinkle);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}
-`;
-
-const STARFIELD_FRAGMENT = /* glsl */ `
-uniform float uOpacity;
-varying vec3 vColor;
-varying float vTwinkle;
-void main() {
-  vec2 d = gl_PointCoord - vec2(0.5);
-  float r2 = dot(d, d);
-  float disc = smoothstep(0.25, 0.0, r2);
-  if (disc <= 0.002) discard;
-  gl_FragColor = vec4(vColor * (0.5 + 0.9 * vTwinkle), disc * uOpacity * vTwinkle);
-}
-`;
-
-export function createStarfieldMaterial(pixelRatio: number): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms: {
-      uTime: { value: 0 },
-      uOpacity: { value: 0.85 },
-      uPixelRatio: { value: pixelRatio },
-    },
-    vertexShader: STARFIELD_VERTEX,
-    fragmentShader: STARFIELD_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-  });
-}
-
-/**
- * Two octaves of value noise over the view direction, on a back-facing shell. Deliberately
- * near-black: the brightest patch is well under the dimmest catalogue star, so the nebula
- * gives depth without competing with the data. `uOpacity` 0 hides it (the "Reduce effects"
- * toggle sets `visible = false` outright).
- */
-const NEBULA_VERTEX = /* glsl */ `
-varying vec3 vDir;
-void main() {
-  vDir = normalize(position);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}
-`;
-
-const NEBULA_FRAGMENT = /* glsl */ `
-uniform vec3 uColorA;
-uniform vec3 uColorB;
-uniform float uOpacity;
-varying vec3 vDir;
-
-float hash13(vec3 p) {
-  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453123);
-}
-
-float valueNoise(vec3 p) {
-  vec3 i = floor(p);
-  vec3 f = fract(p);
-  vec3 u = f * f * (3.0 - 2.0 * f);
-  float n000 = hash13(i + vec3(0.0, 0.0, 0.0));
-  float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
-  float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
-  float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
-  float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
-  float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
-  float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
-  float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
-  float x00 = mix(n000, n100, u.x);
-  float x10 = mix(n010, n110, u.x);
-  float x01 = mix(n001, n101, u.x);
-  float x11 = mix(n011, n111, u.x);
-  return mix(mix(x00, x10, u.y), mix(x01, x11, u.y), u.z);
-}
-
-void main() {
-  vec3 dir = normalize(vDir);
-  // Two octaves, as per the plan; a third buys nothing at this brightness.
-  float n = 0.65 * valueNoise(dir * 4.6) + 0.35 * valueNoise(dir * 10.3 + vec3(11.3));
-  float clouds = smoothstep(0.34, 0.88, n);
-  vec3 tint = mix(uColorA, uColorB, n);
-  // Additive blending contributes rgb * alpha, so the cloud density belongs in the alpha
-  // alone; squaring it here as well made the whole shell disappear.
-  float alpha = clouds * uOpacity;
-  if (alpha <= 0.002) discard;
-  gl_FragColor = vec4(tint, alpha);
-}
-`;
-
-export function createNebulaMaterial(): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms: {
-      // Deep indigo into a cold teal. The brightest patch adds about 30/255 to a black sky,
-      // an order of magnitude under a catalogue star's core, so the data stays dominant.
-      uColorA: { value: new Color(0x3b4a86) },
-      uColorB: { value: new Color(0x24616e) },
-      uOpacity: { value: 0.8 },
-    },
-    vertexShader: NEBULA_VERTEX,
-    fragmentShader: NEBULA_FRAGMENT,
-    transparent: true,
-    depthWrite: false,
     depthTest: false,
     blending: AdditiveBlending,
-    side: BackSide,
+    side: DoubleSide,
   });
 }

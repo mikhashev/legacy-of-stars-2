@@ -32,13 +32,15 @@ export function resolveSeed(trimmed: string): number {
 }
 
 /**
- * The line to show next to the field, e.g. "seed 1234567 from 'ark-playtest-0903'" for a
- * hashed seed, or just "seed 42" when the player already typed a plain integer. `null` for an
- * empty field (a random seed - nothing to preview).
+ * The line to show next to the field, as a catalogue reference: the seed a hashed text
+ * became, or just the number when the player already typed a plain integer. `null` for an
+ * empty field (a random seed: nothing to preview).
  */
-export function seedPreview(raw: string): string | null {
+export function seedPreview(raw: string): { key: string; params: { seed: number; text?: string } } | null {
   const trimmed = raw.trim();
   if (trimmed === "") return null;
-  const value = resolveSeed(trimmed);
-  return isPlainInteger(trimmed) ? `seed ${value}` : `seed ${value} from '${trimmed}'`;
+  const seed = resolveSeed(trimmed);
+  return isPlainInteger(trimmed)
+    ? { key: "title.seed_number", params: { seed } }
+    : { key: "title.seed_from_text", params: { seed, text: trimmed } };
 }

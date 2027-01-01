@@ -39,7 +39,7 @@ _session = GameSession(offline=True)
 def los_call(method, a="", b=""):
     """The only entry point the worker calls. Strings in, JSON string out."""
     if method == "new_game":
-        return _session.new_game(int(a) if a else None)
+        return _session.new_game(int(a) if a else None, b or None)
     if method == "load":
         return _session.load(a)
     if method == "save":
