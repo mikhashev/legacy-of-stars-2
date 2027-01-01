@@ -19,7 +19,7 @@ Stage = civ_timeline.CivilizationStage
 ON: Call = ("advance_generation", {})
 
 #: Whole numbers as text: Python's `int()` and JavaScript's `parseInt` and `Number` read them differently.
-NUMBERS = (" 0 ", "+0", "-0", "0_0", "\u0660", "\u00a00\u2003", "\uff10", "00", "0e0", "0x0", "0b0", "0.0", "0n", "", " ", "_0", "0_",
+NUMBERS = (" 1 ", "+1", "0x1", " 0 ", "+0", "-0", "0_0", "\u0660", "\u00a00\u2003", "\uff10", "00", "0e0", "0x0", "0b0", "0.0", "0n", "", " ", "_0", "0_",
            "+ 0", "1 2", "\ufeff0", "\x1c0", "-1", "1e0", "9007199254740993", "9" * 30, 0, -0.0, 0.0, 1.5, 1e21, 2 ** 53 + 1, 10 ** 30,
            True, False, None, [], [0], {})
 
