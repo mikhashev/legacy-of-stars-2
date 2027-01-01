@@ -3,7 +3,7 @@
         {
             "id": "arecibo_telescope",
             "name": "Arecibo Radio Telescope",
-            "description": "305-meter radio telescope built 1963. Iconic SETI instrument. +10% detection range. +5 RP/turn.",
+            "description": "305-meter radio telescope built 1963. Iconic SETI instrument. +10 points to the chance of finding a new star. +5 RP/turn.",
             "tier": 0,
             "min_generation": 1,
             "cost": 50,
@@ -16,7 +16,7 @@
         {
             "id": "drake_equation",
             "name": "Drake Equation Analysis",
-            "description": "Frank Drake's 1961 formula for estimating alien civilizations. +5% knowledge gain. +3 RP/turn.",
+            "description": "Frank Drake's 1961 formula for estimating alien civilizations. +3 RP/turn.",
             "tier": 0,
             "min_generation": 1,
             "cost": 30,
@@ -39,7 +39,7 @@
         {
             "id": "project_ozma",
             "name": "Project Ozma Methods",
-            "description": "First modern SETI search (1960). Narrow-band scanning techniques. +5% detection. +2 RP/turn.",
+            "description": "First modern SETI search (1960). Narrow-band scanning techniques. +5 points to the chance of finding a new star. +2 RP/turn.",
             "tier": 0,
             "min_generation": 1,
             "cost": 25,
@@ -52,7 +52,7 @@
         {
             "id": "voyager_golden_record",
             "name": "Voyager Golden Record",
-            "description": "Message to the cosmos (sent 1977). Cultural package design. +10% message quality.",
+            "description": "Message to the cosmos (sent 1977). Cultural package design. Brings no points.",
             "tier": 0,
             "min_generation": 1,
             "cost": 35,
@@ -87,7 +87,7 @@
         {
             "id": "deep_space_network",
             "name": "Deep Space Network Upgrade",
-            "description": "NASA's global communication array. +15% detection range. +10 RP/turn.",
+            "description": "NASA's global communication array. +15 points to the chance of finding a new star. +10 RP/turn.",
             "tier": 1,
             "min_generation": 2,
             "cost": 120,
@@ -101,7 +101,7 @@
         {
             "id": "optical_seti",
             "name": "Optical SETI",
-            "description": "Laser pulse detection. Alternative to radio. +10% detection chance. +8 RP/turn.",
+            "description": "Laser pulse detection. Alternative to radio. +10 points to the chance of finding a new star. +8 RP/turn.",
             "tier": 1,
             "min_generation": 2,
             "cost": 90,
@@ -115,7 +115,7 @@
         {
             "id": "kepler_database",
             "name": "Kepler Exoplanet Database",
-            "description": "Target selection from confirmed habitable zones. +10% system knowledge. +8 RP/turn.",
+            "description": "Target selection from confirmed habitable zones. +10 points to the chance of finding a new star. +8 RP/turn.",
             "tier": 1,
             "min_generation": 2,
             "cost": 80,
@@ -167,7 +167,7 @@
                 "planetary_remediation"
             ],
             "category": "Social",
-            "history": "Industrial-scale direct air capture operational since 2017 (Climeworks).",
+            "history": "First commercial direct air capture plant opened in 2017 (Climeworks).",
             "special": "passive_eco_scrubbing",
             "passive_rp": 5
         },
@@ -189,7 +189,7 @@
         {
             "id": "ska_telescope",
             "name": "Square Kilometre Array (SKA)",
-            "description": "World's largest radio telescope. Revolutionary sensitivity. +30% detection range. +25 RP/turn.",
+            "description": "World's largest radio telescope. Revolutionary sensitivity. +30 points to the chance of finding a new star. +25 RP/turn.",
             "tier": 2,
             "min_generation": 3,
             "cost": 300,
@@ -205,7 +205,7 @@
         {
             "id": "breakthrough_listen",
             "name": "Breakthrough Listen",
-            "description": "$100M initiative (real, started 2015). Premium data & instruments. +25% detection. +20 RP/turn.",
+            "description": "$100M initiative (real, started 2015). Premium data & instruments. +25 points to the chance of finding a new star. +20 RP/turn.",
             "tier": 2,
             "min_generation": 2,
             "cost": 250,
@@ -221,7 +221,7 @@
         {
             "id": "quantum_communication",
             "name": "Noise-Like Signal Detection",
-            "description": "Advanced civilizations compress and encrypt; their traffic looks like thermal noise. Statistical detectors find structure where radio SETI sees nothing. Access to post-digital civilizations. +25 RP/turn.",
+            "description": "Advanced civilizations compress and encrypt; their traffic looks like thermal noise. Statistical detectors find structure where radio SETI sees nothing. +10 points to the chance of finding a new star. +25 RP/turn.",
             "tier": 2,
             "min_generation": 4,
             "cost": 400,
@@ -235,7 +235,7 @@
         {
             "id": "technosignature_catalog",
             "name": "Technosignature Cataloging",
-            "description": "Detect industrial pollution, city lights, solar panels. Indirect detection. +15% knowledge. +15 RP/turn.",
+            "description": "Detect industrial pollution, city lights, solar panels. Indirect detection. +15 points to the chance of finding a new star. +15 RP/turn.",
             "tier": 2,
             "min_generation": 4,
             "cost": 350,
@@ -264,7 +264,7 @@
         {
             "id": "neutrino_telescope",
             "name": "Neutrino Telescope Networks",
-            "description": "Detect neutrino bursts from advanced civilizations. Passive monitoring. +30 RP/turn.",
+            "description": "Detect neutrino bursts from advanced civilizations. Passive monitoring. +10 points to the chance of finding a new star. +30 RP/turn.",
             "tier": 3,
             "min_generation": 5,
             "cost": 500,
@@ -278,7 +278,7 @@
         {
             "id": "gravitational_wave_comm",
             "name": "Gravitational Wave Detection",
-            "description": "Detect spacetime ripples from stellar-scale engineering. Kardashev Type II+ signatures. +30 RP/turn.",
+            "description": "Detect spacetime ripples from stellar-scale engineering. Kardashev Type II+ signatures. +10 points to the chance of finding a new star. +30 RP/turn.",
             "tier": 3,
             "min_generation": 6,
             "cost": 600,
@@ -292,7 +292,7 @@
         {
             "id": "dyson_sphere_detection",
             "name": "Dyson Sphere Detection Systems",
-            "description": "Identify stellar engineering megastructures. Find Type II civilizations. +25 RP/turn.",
+            "description": "Identify stellar engineering megastructures. Find Type II civilizations. +10 points to the chance of finding a new star. +25 RP/turn.",
             "tier": 3,
             "min_generation": 6,
             "cost": 550,
@@ -306,7 +306,7 @@
         {
             "id": "solar_gravitational_lens",
             "name": "Solar Gravitational Lens Telescope",
-            "description": "Probes at the solar gravitational focus resolve exoplanets across the neighbourhood. Full catalogue reach. +30 RP/turn.",
+            "description": "Probes at the solar gravitational focus resolve exoplanets across the neighbourhood. Full catalogue reach. +10 points to the chance of finding a new star. +30 RP/turn.",
             "tier": 4,
             "min_generation": 10,
             "cost": 1000,
@@ -445,7 +445,7 @@
         {
             "id": "laser_sail_propulsion",
             "name": "Laser Sail Propulsion",
-            "description": "Ground-based laser array propels gram-scale probes to 15-20% light speed (Breakthrough Starshot). +10 RP/turn.",
+            "description": "Ground-based laser array propels gram-scale probes to 15-20% light speed (Breakthrough Starshot). +10 points to the chance of a reply. +10 RP/turn.",
             "tier": 3,
             "min_generation": 5,
             "cost": 450,
@@ -460,7 +460,7 @@
         {
             "id": "von_neumann_probe_theory",
             "name": "Von Neumann Probe Theory",
-            "description": "Self-replicating exploration probes. Understand how to defend against or deploy them. +15 RP/turn.",
+            "description": "Self-replicating exploration probes. Understand how to defend against or deploy them. -30% damage from probe strikes. +15 RP/turn.",
             "tier": 3,
             "min_generation": 6,
             "cost": 500,
@@ -538,7 +538,7 @@
                 "ai_pattern_recognition"
             ],
             "category": "Transcendence",
-            "history": "CRISPR-Cas9 gene editing demonstrated 2012.",
+            "history": "Programmable CRISPR-Cas9 demonstrated 2012.",
             "passive_rp": 15
         },
         {

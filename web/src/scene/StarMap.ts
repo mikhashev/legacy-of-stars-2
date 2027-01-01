@@ -303,6 +303,8 @@ export class StarMap {
   private readonly reticle: Marker;
   private readonly homeView: HomeView;
   private homeActive = false;
+  /** The star the Home view is open around: the Sun, unless another was asked for. */
+  private homeStar: StarEntry;
   /**
    * Screen x, y and core half-width of the stars this frame: the listed ones in `listed`
    * order, then the rest on screen.
@@ -418,6 +420,7 @@ export class StarMap {
     this.stars.frustumCulled = false;
 
     this.sol = this.addStar("Earth", 0, 0, 0, "G2V");
+    this.homeStar = this.sol;
     for (const star of CATALOGUE) {
       const p = galactic(star.ra, star.dec, star.distance);
       this.addStar(star.name, p.x, p.y, p.z, star.spectral_type).distance = star.distance;
@@ -428,6 +431,7 @@ export class StarMap {
     this.reticle.reserve = 24;
     this.homeView = new HomeView(this.overlay.layer);
     this.homeView.onChange = this.requestRender;
+    this.homeView.onBack = () => this.returnToStars();
 
     this.effects = new SceneEffects(
       {
@@ -571,7 +575,13 @@ export class StarMap {
     this.starColor.needsUpdate = true;
     this.starSize.needsUpdate = true;
     this.starGain.needsUpdate = true;
-    this.stars.geometry.setDrawRange(0, this.homeActive ? 1 : this.starCount);
+    this.applyDrawRange();
+  }
+
+  /** Every star on the board; in the Home view only the one it is open around. */
+  private applyDrawRange(): void {
+    if (this.homeActive) this.stars.geometry.setDrawRange(this.homeStar.index, 1);
+    else this.stars.geometry.setDrawRange(0, this.starCount);
   }
 
   /**
@@ -646,6 +656,11 @@ export class StarMap {
       });
       caption.el.addEventListener("pointerenter", () => this.setHovered(name));
       caption.el.addEventListener("pointerleave", () => this.setHovered(null));
+    } else {
+      caption.el.addEventListener("click", (event) => {
+        event.stopPropagation();
+        this.openSystem(null);
+      });
     }
     entry.caption = caption;
     return caption;
@@ -662,6 +677,7 @@ export class StarMap {
         caption.priority = 100;
         caption.gap = 12;
         caption.slots = SOL_SLOTS;
+        caption.el.title = t("scene.sol.open");
         continue;
       }
       const system = entry.system;
@@ -781,7 +797,9 @@ export class StarMap {
     this.syncSystems(view.systems);
     this.setReduced(view.reduced);
     this.setGeneration(view.generation);
+    const chosen = view.selected !== this.selected ? view.selected : null;
     this.selected = view.selected;
+    if (this.homeActive) this.homeView.setSubject(this.homeName(), view.view?.year ?? 0);
     this.effects.applyState({
       generation: view.generation,
       year: view.view?.year ?? null,
@@ -795,6 +813,8 @@ export class StarMap {
     this.relabelStars();
     this.regionsReadAt = 0;
     if (scaleChanged && this.started) this.home();
+    // A star chosen from a list while another system is open: the map goes to the star.
+    else if (this.homeActive && chosen !== null && chosen !== this.homeStar.name) this.focus(chosen);
     this.requestRender();
   }
 
@@ -897,8 +917,29 @@ export class StarMap {
    * or by zooming in.
    */
   zoomTo(level: ZoomLevel): void {
-    if (level === "home") this.enterHome();
+    if (level === "home") this.openSystem(null);
     else this.home();
+  }
+
+  /** The star whose system is open, `null` for the Sun's; `undefined` when the stars are shown. */
+  openedSystem(): string | null | undefined {
+    return this.homeActive ? this.homeName() : undefined;
+  }
+
+  /** Opens the system of a star (`null`: the Solar System) at the second zoom level. */
+  openSystem(name: string | null): void {
+    const entry = name === null ? this.sol : this.entries.get(name);
+    if (entry) this.enterHome(entry);
+  }
+
+  /** Back to the board: to the default view from the Sun, to the star itself from another. */
+  returnToStars(): void {
+    if (this.homeStar === this.sol) this.home();
+    else this.focus(this.homeStar.name);
+  }
+
+  private homeName(): string | null {
+    return this.homeStar === this.sol ? null : this.homeStar.name;
   }
 
   /**
@@ -920,14 +961,17 @@ export class StarMap {
     return free;
   }
 
-  /** Opens the Home view and flies the Sun to the middle of the free part of the view. */
-  private enterHome(): void {
-    if (this.homeActive) return;
+  /** Opens the Home view around `star` and flies it to the middle of the free part of the view. */
+  private enterHome(star: StarEntry): void {
+    if (this.homeActive && this.homeStar === star) return;
     this.homeActive = true;
+    this.homeStar = star;
+    this.setHovered(null);
+    this.homeView.setSubject(this.homeName(), this.view?.view?.year ?? 0);
     this.homeView.setVisible(true);
     // The drawing is in astronomical units on its own scale: the stars and the light in
-    // flight, which are in light-years, are not drawn through it. The Sun, point 0, stays.
-    this.stars.geometry.setDrawRange(0, 1);
+    // flight, which are in light-years, are not drawn through it. Its own star stays.
+    this.applyDrawRange();
     this.effects.root.visible = false;
     this.regionsReadAt = 0;
     this.readRegions(performance.now());
@@ -939,9 +983,9 @@ export class StarMap {
     const right = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
     const up = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1);
     const back = new Vector3().setFromMatrixColumn(this.camera.matrixWorld, 2);
-    // The middle of the screen looks at `target`; the Sun, at the origin, is then dx to the
-    // right of it and dy below.
-    const target = right.multiplyScalar(-dx).addScaledVector(up, dy);
+    // The middle of the screen looks at `target`; the star is then dx to the right of it and
+    // dy below.
+    const target = star.position.clone().addScaledVector(right, -dx).addScaledVector(up, dy);
     this.startFlight(target.clone().addScaledVector(back, HOME_VIEW_DISTANCE), target);
   }
 
@@ -950,15 +994,23 @@ export class StarMap {
     this.homeActive = false;
     this.homeView.setVisible(false);
     this.homeView.select(null);
-    this.stars.geometry.setDrawRange(0, this.starCount);
+    this.applyDrawRange();
     this.effects.root.visible = true;
     this.requestRender();
+  }
+
+  /** The star the camera is closing in on: the selected one if it is nearer than the Sun. */
+  private starAhead(): StarEntry {
+    const chosen = this.selected === null ? undefined : this.entries.get(this.selected);
+    if (!chosen) return this.sol;
+    const at = this.controls.target;
+    return chosen.position.distanceTo(at) < this.sol.position.distanceTo(at) ? chosen : this.sol;
   }
 
   /** Zooming in past the nearest star opens the Home view; zooming back out closes it. */
   private stepZoomLevel(distance: number): void {
     if (this.flight || this.pointerDown || !this.hasState) return;
-    if (!this.homeActive && distance < HOME_ENTER_LY) this.enterHome();
+    if (!this.homeActive && distance < HOME_ENTER_LY) this.enterHome(this.starAhead());
     else if (this.homeActive && distance > HOME_LEAVE_LY) this.leaveHome();
   }
 
@@ -1027,7 +1079,10 @@ export class StarMap {
       this.homeView.select(null);
       return;
     }
-    this.options.onSelect(this.pick(event, true));
+    const picked = this.pick(event, true);
+    // The Sun is not a target of the programme: a click on it opens the Solar System.
+    if (picked === this.sol.name) this.openSystem(null);
+    else this.options.onSelect(picked);
   };
 
   private readonly onPointerMove = (event: PointerEvent): void => {
@@ -1062,7 +1117,7 @@ export class StarMap {
     let nextDistance = reach;
     let selectedDistance = Number.POSITIVE_INFINITY;
     for (const entry of this.listed) {
-      if (entry === this.sol || !entry.onScreen) continue;
+      if (!entry.onScreen) continue;
       const d = Math.hypot(entry.sx - px, entry.sy - py);
       if (d >= reach) continue;
       if (entry.name === this.selected) selectedDistance = d;
@@ -1213,8 +1268,8 @@ export class StarMap {
     this.overlay.beginFrame();
     if (this.homeActive) {
       // The Home view is a drawing on its own scale: no caption of the light-year board is
-      // drawn through it. It stays centred on the Sun the scene draws.
-      const sun = this.overlay.project(this.sol.position, this.camera);
+      // drawn through it. It stays centred on the star the scene draws.
+      const sun = this.overlay.project(this.homeStar.position, this.camera);
       this.homeView.layout(sun.x, sun.y, this.freeArea(), this.viewWidth, this.viewHeight, this.unit, this.regions);
       this.starPointCount = 0;
       for (const entry of this.listed) entry.onScreen = false;

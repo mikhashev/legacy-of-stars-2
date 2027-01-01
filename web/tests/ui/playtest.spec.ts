@@ -1,0 +1,108 @@
+/**
+ * What the first playtest asked for: what a point buys and where it went,
+ * what can be researched and why the rest cannot, what an achievement is, and a way from a
+ * star to its system, as far as astronomy knows it in the year on the clock.
+ */
+import { expect, type Page, test } from "@playwright/test";
+import { LANGS, atRest, byId, loadFixture, newGame, open, pageErrors, preview, state } from "./helpers";
+
+/** The name over the open system: a star's own, "" for the Solar System; null with none open. */
+const openedStar = (page: Page): Promise<string | null> =>
+  page.evaluate(() => {
+    const view = document.querySelector<HTMLElement>('[data-testid="home-title"]')?.closest<HTMLElement>("[data-star]");
+    return view?.dataset["on"] === "true" ? (view.dataset["star"] ?? "") : null;
+  });
+
+for (const lang of LANGS) {
+  test(`${lang}: a talk with the Earth says what it brings, and the point spent is named and can be taken back`, async ({ page }) => {
+    await newGame(page, lang);
+    const before = await state(page);
+    const promised = before.actions.find((spec) => spec.id === "public_outreach")!.support_gain!;
+    await expect(byId(page, "action-public_outreach").locator(".act-note")).toContainText(String(Math.round(before.status.public_support) + promised));
+    await expect(byId(page, "budget")).toHaveAttribute("data-left", String(before.status.action_points));
+
+    await byId(page, "action-public_outreach").click();
+    await expect(byId(page, "budget")).toHaveAttribute("data-left", String(before.status.action_points - 1));
+    await expect(byId(page, "budget").locator(".budget-spent")).toBeVisible();
+    expect(Math.floor((await state(page)).status.public_support - before.status.public_support)).toBe(promised);
+
+    await page.keyboard.press("]");
+    await byId(page, "budget-undo").click();
+    await expect(byId(page, "budget")).toHaveAttribute("data-left", String(before.status.action_points));
+    expect(await pageErrors(page)).toEqual([]);
+  });
+
+  test(`${lang}: the research sheet sorts by what can be had now, and every technology opens to its sources`, async ({ page }) => {
+    await open(page, `seed=1&lang=${lang}`);
+    await loadFixture(page, "look");
+    const view = await state(page);
+    await byId(page, "action-research_tech").click();
+    const ready = byId(page, "tech-ready").locator("[data-tech]");
+    const affordable = view.technologies.available.filter((tech) => !tech.locked && tech.cost_now! <= view.status.research_points);
+    await expect(ready).toHaveCount(affordable.length);
+    await expect(byId(page, "dialog-option"), "only what can be bought has a button").toHaveCount(affordable.length);
+    await expect(byId(page, "tech-researched").locator("[data-tech]")).toHaveCount(view.technologies.researched.length);
+
+    const known = byId(page, "tech-researched").locator("[data-tech]").first();
+    await known.locator('[data-testid="tech-toggle"]').click();
+    await expect(known.locator('[data-testid="tech-details"]')).toBeVisible();
+    for (const link of await known.locator(".tech-sources a").all()) await expect(link).toHaveAttribute("href", /^https:/);
+
+    const first = ready.first();
+    const id = (await first.getAttribute("data-tech"))!;
+    const price = affordable.find((tech) => tech.id === id)!.cost_now!;
+    await first.locator('[data-testid="dialog-option"]').click();
+    await expect.poll(async () => (await state(page)).technologies.researched.includes(id)).toBe(true);
+    expect((await state(page)).status.research_points).toBe(view.status.research_points - price);
+    expect(await pageErrors(page)).toEqual([]);
+  });
+
+  test(`${lang}: the Sun opens the Solar System, a star its own, and a star from the list leads out again`, async ({ page }) => {
+    await open(page, `seed=1&lang=${lang}`);
+    await loadFixture(page, "look");
+    expect(await openedStar(page)).toBeNull();
+    await page.locator('[data-testid="star-label"][data-star="Earth"]').click();
+    await expect.poll(() => openedStar(page)).toBe("");
+    await expect(page.locator('[data-testid="home-body"][data-body="earth"]')).toHaveCount(1);
+    await atRest(page);
+    await byId(page, "home-back").click();
+    await expect.poll(() => openedStar(page)).toBeNull();
+    await atRest(page);
+
+    await byId(page, "map-list").click();
+    await page.locator('li:has([data-system="Proxima Centauri"]) [data-testid="star-view"]').click();
+    await expect.poll(() => openedStar(page)).toBe("Proxima Centauri");
+    await expect(byId(page, "region-dossier")).toHaveAttribute("data-system", "Proxima Centauri");
+    await expect(byId(page, "home-body")).toHaveCount(2);
+    await atRest(page);
+
+    await byId(page, "map-list").click();
+    await page.locator('.choice[data-system="Sirius"]').click();
+    await expect.poll(() => openedStar(page)).toBeNull();
+    expect(await pageErrors(page)).toEqual([]);
+  });
+}
+
+test("a planet is not on the chart before the year it was found", async ({ page }) => {
+  await open(page, "seed=1&lang=en");
+  await loadFixture(page, "look");
+  const later = await state(page);
+  await preview(page, { ...later, year: 2002 }, { select: "Proxima Centauri" });
+  await byId(page, "star-view").click();
+  await expect.poll(() => openedStar(page)).toBe("Proxima Centauri");
+  await expect(byId(page, "home-body")).toHaveCount(0);
+  await expect(byId(page, "home-title")).toBeVisible();
+  expect(await pageErrors(page)).toEqual([]);
+});
+
+test("the journal says what an achievement is for", async ({ page }) => {
+  await newGame(page, "en");
+  await byId(page, "sheet-open-journal").click();
+  const row = page.locator('[data-testid="sheet-journal"] [data-kind="achievement"]').first();
+  await expect(row).toBeVisible();
+  const { achievement_ids: ids } = await state(page);
+  expect(ids!.length).toBeGreaterThan(0);
+  await page.screenshot({ path: "test-results/journal.png" });
+  expect((await row.innerText()).length, "a name alone explains nothing").toBeGreaterThan(80);
+  expect(await pageErrors(page)).toEqual([]);
+});

@@ -17,6 +17,8 @@ export interface SceneControls {
   focus(name: string | null): void;
   /** Opens the map of the Solar System, or goes back to the stars when it is open. */
   solar(): void;
+  /** Back to the stars from whichever system is open. */
+  back(): void;
 }
 
 export function SceneHost({
@@ -36,7 +38,7 @@ export function SceneHost({
   // on it so the first `view` is pushed into the map the moment it is there.
   const [ready, setReady] = useState(false);
 
-  const { selectedSystem, mapScale, reduceEffects, lastEvents } = store.state;
+  const { selectedSystem, mapScale, reduceEffects, lastEvents, systemAsked } = store.state;
 
   // One StarMap for the lifetime of the main screen; it owns the WebGL context. A chunk that
   // will not load and a browser without WebGL end the same way: the list of stars opens.
@@ -59,7 +61,8 @@ export function SceneHost({
         controls.current = {
           home: () => map.home(),
           focus: (name) => map.focus(name),
-          solar: () => map.zoomTo(map.zoomLevel() === "home" ? "neighbourhood" : "home"),
+          solar: () => map.zoomTo(map.openedSystem() === null ? "neighbourhood" : "home"),
+          back: () => map.returnToStars(),
         };
         setReady(true);
       } catch (cause: unknown) {
@@ -93,6 +96,11 @@ export function SceneHost({
       view,
     });
   }, [ready, view, selectedSystem, mapScale, reduceEffects]);
+
+  // A star's own system, asked for from its dossier or the list. A fresh object per request.
+  useEffect(() => {
+    if (systemAsked) mapRef.current?.openSystem(systemAsked.star);
+  }, [ready, systemAsked]);
 
   // The flashes for the last action's events, after the state above is in place so every
   // star the events name already has a position. `lastEvents` is a fresh array per

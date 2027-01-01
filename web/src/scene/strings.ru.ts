@@ -4,6 +4,7 @@
  */
 const strings: Record<string, string> = {
   "scene.sol": "Солнце",
+  "scene.sol.open": "Открыть Солнечную систему",
   "scene.star.distance": "{d, number, 1} св. года",
   "scene.star.distance_far": "{d, plural, one {# св. год} few {# св. года} many {# св. лет} other {# св. года}}",
   "scene.star.seen_as_of": "{distance} · свет {y, year} года",
@@ -30,6 +31,15 @@ const strings: Record<string, string> = {
   "scene.home.time.s": "{s} с",
   "scene.home.time.ms": "{m} мин {s} с",
   "scene.home.time.hm": "{h} ч {m} мин",
+  "scene.home.back": "Назад к звёздам",
+  "scene.system.known": "К {year, year} году {count, plural, one {известна # планета} few {известны # планеты} many {известно # планет} other {известно # планеты}}.",
+  "scene.system.none": "К {year, year} году планеты у этой звезды не известны.",
+  "scene.system.note": "Логарифмический масштаб, у каждой звезды свой. Место планеты на орбите не показано.",
+  "scene.system.archive": "Архив экзопланет NASA, {year, year} год. Более поздних открытий игра не придумывает.",
+  "scene.system.planet": "{star} {letter}",
+  "scene.system.distance": "{au, number, 3} а. е. от звезды",
+  "scene.system.found": "открыта в {year, year} году",
+  "scene.system.found_disputed": "о ней сообщили в {year, year} году, её существование оспаривают",
   "scene.home.body.mercury": "Меркурий",
   "scene.home.body.venus": "Венера",
   "scene.home.body.earth": "Земля",

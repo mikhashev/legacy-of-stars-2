@@ -17,6 +17,7 @@ import type { ActionId, ActionSpec, SentMessage, StarSystem, TextRef, Threat, Vi
 import { PROGRAMME_VERBS, SITUATIONAL_VERBS, STAR_VERBS, VERB_CODES, recommendedVerb, specOf } from "./actions";
 import { YEARS_PER_GENERATION, arrivalYear, awaitsReply, fleetListed, yearOfGeneration } from "./ribbonModel";
 import { starKindKey } from "./starKind";
+import { researchBoard } from "./techModel";
 import { EngineText, Rich, Star, Verbatim, distanceParams, firstKey, starText } from "./text";
 import { Term } from "./Term";
 
@@ -262,6 +263,9 @@ function StarDossier({ view, system, store }: { view: ViewState; system: StarSys
         <p class="asof" data-testid="dossier-observed-year" data-year={system.observed_year}>
           <WithYear k="dossier.as_of" year={system.observed_year} />
         </p>
+        <button type="button" class="quiet-link star-view" data-testid="star-view" onClick={() => store.openSystem(system.name)}>
+          {t("view.star_system")}
+        </button>
       </header>
 
       <Section title={t("dossier.light_shows")}>
@@ -405,19 +409,26 @@ function Verb({
   spec,
   store,
   recommended,
-  compact,
+  note,
+  children,
 }: {
   spec: ActionSpec;
   store: Store;
   recommended: boolean;
-  compact?: boolean;
+  /** A line under the verb: what it is for. */
+  note?: string;
+  /** Said in place of the cost. */
+  children?: ComponentChildren;
 }) {
   const disabled = store.state.busy || store.state.pendingDoctrine !== null;
+  // Not a lock, the engine refuses by itself: the button only says that the points are gone.
+  const unpaid = (spec.cost_key === "cost.ap" || spec.cost_key === "cost.ap_and_rp") && store.state.view?.status.action_points === 0;
   const code = VERB_CODES[spec.id];
   return (
     <button
       type="button"
-      class={`act${recommended ? " is-recommended" : ""}${compact ? " is-compact" : ""}`}
+      class={`act${recommended ? " is-recommended" : ""}${note ? " has-note" : ""}`}
+      data-unpaid={unpaid ? "true" : undefined}
       data-testid={`action-${spec.id}`}
       data-disabled={disabled ? "true" : "false"}
       disabled={disabled}
@@ -425,9 +436,66 @@ function Verb({
       onClick={() => store.act(spec)}
     >
       <span class="act-label">{t(`verb.${spec.id}`)}</span>
-      {!compact && <Cost spec={spec} />}
+      {children ?? <Cost spec={spec} />}
+      {note && <span class="act-note">{note}</span>}
     </button>
   );
+}
+
+/**
+ * The points of this generation: how many are left of how many, and what the others went on.
+ * The undo stands beside it where the Earth's dossier, which has its own, is not in sight.
+ */
+function Budget({ view, store, undo }: { view: ViewState; store: Store; undo: boolean }) {
+  const { action_points: left, max_action_points: of } = view.status;
+  const spent = view.generation_log.filter((entry) => entry.cost_key?.startsWith("cost.ap") || entry.cost_key === "cost.all_ap");
+  const canUndo = store.state.undo.available && !store.state.busy && !store.state.pendingDoctrine;
+  return (
+    <div class="budget" data-testid="budget" data-left={left}>
+      <p class="budget-left">
+        <span>
+          <Rich k="budget.left" params={{ left, of }} />
+        </span>
+        <span class="pips" aria-hidden="true">
+          {Array.from({ length: of }, (_, index) => (
+            <i key={index} class={index < left ? "pip is-on" : "pip"} />
+          ))}
+        </span>
+      </p>
+      {spent.length > 0 && (
+        <div class="budget-spent">
+          <span>
+            {t("budget.spent")}{" "}
+            {spent.map((entry, index) => (
+              <span key={index}>
+                {index > 0 && "; "}
+                <EngineText english={entry.summary} textKey={entry.summary_key} params={entry.summary_params} />
+              </span>
+            ))}
+          </span>
+          {undo && (
+            <button type="button" class="quiet-link" data-testid="budget-undo" disabled={!canUndo} onClick={() => void store.undoLastAction()}>
+              {t("budget.undo")}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What a talk with the Earth is for, in the numbers of this moment. */
+function outreachNote(view: ViewState, spec: ActionSpec): string {
+  if (spec.support_gain === undefined) return t("verb.outreach_note_plain");
+  if (spec.support_gain === 0) return t("verb.outreach_note_full");
+  const support = Math.round(view.status.public_support);
+  return t("verb.outreach_note", { support, after: Math.min(100, support + spec.support_gain) });
+}
+
+/** Whether there is anything to research, said on the button that leads there. */
+function ResearchState({ view }: { view: ViewState }) {
+  const ready = researchBoard(view).ready.length;
+  return <span class="act-cost">{ready > 0 ? t("verb.research_ready", { count: ready }) : t("verb.research_wait")}</span>;
 }
 
 /** The star's tab before a star is chosen. */
@@ -443,7 +511,8 @@ function NoStar({ store }: { store: Store }) {
   );
 }
 
-function Verbs({ view, store, selected, atEarth }: { view: ViewState; store: Store; selected: StarSystem | null; atEarth: boolean }) {
+function Verbs({ view, store, selected, tab }: { view: ViewState; store: Store; selected: StarSystem | null; tab: "star" | "earth" | undefined }) {
+  const atEarth = tab === "earth";
   if (view.game_over) {
     return (
       <footer class="dossier-actions" data-fit>
@@ -477,14 +546,20 @@ function Verbs({ view, store, selected, atEarth }: { view: ViewState; store: Sto
   const handover = specOf(view, "advance_generation");
   return (
     <footer class="dossier-actions" data-fit>
+      <Budget view={view} store={store} undo={selected !== null && !atEarth} />
       {[...offered(STAR_VERBS), ...offered(SITUATIONAL_VERBS)].filter(concerns).map((spec) => (
         <Verb key={spec.id} spec={spec} store={store} recommended={recommended === spec.id} />
       ))}
-      <div class="act-pair">
-        {offered(PROGRAMME_VERBS).map((spec) => (
-          <Verb key={spec.id} spec={spec} store={store} recommended={false} compact />
-        ))}
-      </div>
+      {/* On a phone the Earth has a tab of its own, and its verbs leave the star's tab to the star. */}
+      {(tab === "star" ? [] : offered(PROGRAMME_VERBS)).map((spec) =>
+        spec.id === "research_tech" ? (
+          <Verb key={spec.id} spec={spec} store={store} recommended={false}>
+            <ResearchState view={view} />
+          </Verb>
+        ) : (
+          <Verb key={spec.id} spec={spec} store={store} recommended={false} note={outreachNote(view, spec)} />
+        ),
+      )}
       {handover && <Verb spec={handover} store={store} recommended={recommended === "advance_generation"} />}
     </footer>
   );
@@ -516,7 +591,7 @@ export function Dossier({ view, store, only }: { view: ViewState; store: Store; 
           <ProgrammeDossier view={view} store={store} />
         )}
       </div>
-      {(system || only !== "star") && <Verbs view={view} store={store} selected={system} atEarth={only === "earth"} />}
+      {(system || only !== "star") && <Verbs view={view} store={store} selected={system} tab={only} />}
     </aside>
   );
 }

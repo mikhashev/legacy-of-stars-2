@@ -266,7 +266,7 @@ strategies, deception levels) ever appears here.
 | `threats[].actions_taken_ids` | list[str] | the same, as the `defend` action's `defense` values: `emergency`, `evacuate`, `diplomacy` |
 | `threats[].launch_year`, `.launch_seen_year`, `.inferred_distance_ly` | int, int, float | when the fleet left, when the light of that reached us, where it must be now (§9) |
 | `technologies.researched` | list[str] | technology ids (includes the five pre-1977 legacy ones) |
-| `technologies.available[]` | `{id, name, tier, cost, description, year_context, locked}` | researchable now; `locked` is null or the reason string. `year_context` has `year_context_key`, `year_context_params`, and `locked`, when it is a string, `locked_key`, `locked_params`; `name` and `description` are rendered from `id` |
+| `technologies.available[]` | `{id, name, tier, cost, cost_now, description, year_context, locked}` | researchable now; `cost` is the listed price, `cost_now` (int) what `research_tech` would take this turn, with the director and a swan song's discount counted; `locked` is null or the reason string. `year_context` has `year_context_key`, `year_context_params`, and `locked`, when it is a string, `locked_key`, `locked_params`; `name` and `description` are rendered from `id` |
 | `fermi_evidence` | `{extinction_evidence, dark_forest_evidence, cooperation_evidence, great_filter_evidence, total, goal}` | ints; `goal` is 15 |
 | `contacts` | int | living civilizations that answered |
 | `contacts_goal` | int | 5 |
@@ -283,7 +283,7 @@ strategies, deception levels) ever appears here.
 | `achievement_ids` | list[str] | the same achievements by id, in the same order (see `achievement` in §5) |
 | `stats` | dict[str, int] | `messages_sent`, `responses_received`, `attacks_scheduled`, `attacks_survived`, `attacks_landed`, `info_attacks`, `swan_songs_found`, `systems_discovered`, `events_resolved`, `techs_researched`, `worlds_seeded`, `messages_replied`, `messages_nobody`. The engine also counts `messages_died_in_flight`, `messages_silent` and `passive_detections` for the balance harness (`program.stats`); they change the moment a hidden decision is made, so they are not published |
 | `generation_log[]` | `{action, summary, summary_key, summary_params, cost, cost_key, cost_params}` | what the player has done in the current generation, oldest first (`action` is the action id, `summary` the sentence to show, `cost` a short string like `"1 AP"`). Written by the engine's own action methods, emptied by `advance_generation`, and part of a save. Display only |
-| `actions[]` | `{id, label, cost, needs}` | what the engine offers now; `needs` lists the parameter names the UI must collect (`system`, `text`, `tech`, `threat`, `defense`, `choice`). A non-empty `cost` has `cost_key`, `cost_params`; `label` is rendered from `id`. Empty once the demo has ended |
+| `actions[]` | `{id, label, cost, needs}` | what the engine offers now; `needs` lists the parameter names the UI must collect (`system`, `text`, `tech`, `threat`, `defense`, `choice`). A non-empty `cost` has `cost_key`, `cost_params`; `label` is rendered from `id`. `public_outreach` also has `support_gain` (int): the points of public support it would add now, 0 at 100. Empty once the demo has ended |
 | `game_over` | bool | the run has ended |
 | `game_over_reason` | str | why (empty while playing), with `game_over_reason_key`, `game_over_reason_params` |
 | `demo` | null \| object | the demo scenario's block (§9); `null` in an ordinary game |

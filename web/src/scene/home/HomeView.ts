@@ -5,13 +5,17 @@
  * and nothing more. No Sites, no Works, and no position of a body on its orbit: that needs
  * ephemerides and is not claimed, so a label hangs on a spoke, never on a dot.
  *
+ * Another star opens in the same drawing, with the planets astronomers had found by the
+ * year of the game (`exoplanets.ts`), on a scale of its own.
+ *
  * It is a drawing over the sky, centred on the Sun the scene already draws: an SVG for the
  * orbits and the same captions-on-plates as the rest of the map for the words.
  */
-import { t } from "../../i18n/index";
+import { starName, t } from "../../i18n/index";
 import { LabelPlacer, type Rect, slotsToward } from "../labels";
-import { type HomeBody, drawableBodies } from "./bodies";
-import { type Duration, duration, lightSeconds, orbitRadius } from "./scale";
+import { drawableBodies } from "./bodies";
+import { ARCHIVE_YEAR, planetsKnownBy } from "./exoplanets";
+import { type Duration, duration, lightSeconds, orbitRadius, rangeOf } from "./scale";
 import { writeWithUnits } from "../units";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -34,8 +38,16 @@ const SWINGS = [0, 15, -15, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 125, 
 /** How far past its orbit a spoke runs before its label, in reference pixels. */
 const SPOKE_PAST_RIM = 26;
 
+/** One thing with an orbit: a body of the Solar System, or a known planet of another star. */
+interface Orbiter {
+  id: string;
+  semiMajorAxisAu: number;
+  earthRangeAu: { nearest: number; farthest: number } | null;
+  found?: { letter: string; year: number; disputed: boolean };
+}
+
 interface BodyVisual {
-  body: HomeBody;
+  body: Orbiter;
   bearing: number;
   orbit: SVGCircleElement;
   spoke: SVGLineElement;
@@ -48,7 +60,12 @@ export class HomeView {
   readonly root: HTMLDivElement;
   private readonly svg: SVGSVGElement;
   private readonly title: HTMLDivElement;
-  private readonly visuals: BodyVisual[] = [];
+  private readonly back: HTMLButtonElement;
+  private visuals: BodyVisual[] = [];
+  /** The star the drawing is about, `null` for the Sun, and the year its planets are known by. */
+  private star: string | null = null;
+  private year = 0;
+  private range = rangeOf([]);
   private readonly placer = new LabelPlacer(32);
   private selected: string | null = null;
   private shown = false;
@@ -76,7 +93,61 @@ export class HomeView {
     this.title.dataset["testid"] = "home-title";
     this.root.appendChild(this.title);
 
-    drawableBodies().forEach((body, i) => {
+    this.back = document.createElement("button");
+    this.back.type = "button";
+    this.back.className = "scene-home-back";
+    this.back.dataset["testid"] = "home-back";
+    this.back.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this.onBack();
+    });
+
+    layer.appendChild(this.root);
+    this.build(drawableBodies());
+  }
+
+  /**
+   * Says whose system is drawn: the Sun's (`null`), or the planets of `star` known by `year`.
+   * Called with every state, so a planet found between two generations appears by itself.
+   */
+  setSubject(star: string | null, year: number): void {
+    const before = this.visuals.map((visual) => visual.body.id).join();
+    if (star === null) {
+      if (this.star === null) return;
+      this.star = null;
+      this.selected = null;
+      this.build(drawableBodies());
+      return;
+    }
+    const planets = planetsKnownBy(star, year);
+    const same = star === this.star && before === planets.map((planet) => planet.letter).join();
+    if (same && year === this.year) return;
+    this.year = year;
+    if (same) {
+      this.relabel();
+      return;
+    }
+    this.star = star;
+    this.selected = null;
+    this.build(
+      planets.map((planet) => ({ id: planet.letter, semiMajorAxisAu: planet.au, earthRangeAu: null, found: planet })),
+    );
+  }
+
+  /** Draws the orbits and labels of `bodies` in place of whatever was drawn. */
+  private build(bodies: readonly Orbiter[]): void {
+    for (const visual of this.visuals) {
+      visual.orbit.remove();
+      visual.spoke.remove();
+      visual.label.remove();
+    }
+    this.visuals = [];
+    this.turn = 0;
+    this.range = rangeOf(this.star === null ? [] : bodies.map((body) => body.semiMajorAxisAu));
+    this.root.dataset["star"] = this.star ?? "";
+    // The Solar System's nine spokes keep their step; fewer planets spread round the clock.
+    const step = this.star === null ? BEARING_STEP : -360 / Math.max(3, bodies.length + 1);
+    bodies.forEach((body, i) => {
       const orbit = document.createElementNS(SVG_NS, "circle");
       orbit.setAttribute("class", "scene-home-orbit");
       const spoke = document.createElementNS(SVG_NS, "line");
@@ -94,11 +165,11 @@ export class HomeView {
         this.select(this.selected === body.id ? null : body.id);
       });
       this.root.appendChild(label);
-      this.visuals.push({ body, bearing: FIRST_BEARING + BEARING_STEP * i, orbit, spoke, label, width: 0, height: 0 });
+      this.visuals.push({ body, bearing: FIRST_BEARING + step * i, orbit, spoke, label, width: 0, height: 0 });
     });
 
-    layer.appendChild(this.root);
     this.relabel();
+    this.onChange();
   }
 
   /** A light time in words: "8 min 19 s", «8 мин 19 с». */
@@ -112,26 +183,39 @@ export class HomeView {
   /** Writes every word of the view again: at construction, on selection, on a language change. */
   relabel(): void {
     this.title.textContent = "";
-    for (const text of [
-      t("scene.home.title"),
-      t("scene.home.note"),
-      t("scene.home.unit", { time: this.time(lightSeconds(1)) }),
-    ]) {
+    const unit = t("scene.home.unit", { time: this.time(lightSeconds(1)) });
+    const star = this.star === null ? null : starName(this.star);
+    const head =
+      star === null
+        ? [t("scene.home.title"), t("scene.home.note"), unit]
+        : this.visuals.length === 0
+          ? [star.text, t("scene.system.none", { year: this.year })]
+          : [star.text, t("scene.system.known", { year: this.year, count: this.visuals.length }), t("scene.system.note"), unit];
+    if (star !== null && this.year > ARCHIVE_YEAR) head.push(t("scene.system.archive", { year: ARCHIVE_YEAR }));
+    for (const text of head) {
       const line = document.createElement("span");
       line.className = this.title.childElementCount === 0 ? "scene-caption-name" : "scene-caption-line";
+      if (star?.verbatim && this.title.childElementCount === 0) line.dataset["verbatim"] = "";
       writeWithUnits(line, text);
       this.title.appendChild(line);
     }
+    this.back.textContent = t("scene.home.back");
+    this.title.appendChild(this.back);
 
     for (const visual of this.visuals) {
       const { body, label } = visual;
       const isSelected = body.id === this.selected;
       label.textContent = "";
-      const lines = [
-        t(`scene.home.body.${body.id}`),
-        t("scene.home.distance", { au: body.semiMajorAxisAu }),
-        t("scene.home.light", { time: this.time(lightSeconds(body.semiMajorAxisAu)) }),
-      ];
+      const light = t("scene.home.light", { time: this.time(lightSeconds(body.semiMajorAxisAu)) });
+      const lines =
+        body.found && star
+          ? [
+              t("scene.system.planet", { star: star.text, letter: body.found.letter }),
+              t("scene.system.distance", { au: body.semiMajorAxisAu }),
+              light,
+              t(body.found.disputed ? "scene.system.found_disputed" : "scene.system.found", { year: body.found.year }),
+            ]
+          : [t(`scene.home.body.${body.id}`), t("scene.home.distance", { au: body.semiMajorAxisAu }), light];
       const range = body.earthRangeAu;
       if (isSelected && range) {
         lines.push(
@@ -162,6 +246,9 @@ export class HomeView {
     this.relabel();
     this.onChange();
   }
+
+  /** Set by the map: the way back to the stars was pressed. */
+  onBack: () => void = () => {};
 
   /** Set by the map so that a selection asks for a frame. */
   onChange: () => void = () => {};
@@ -268,7 +355,7 @@ export class HomeView {
     this.placer.rewind(held);
 
     for (const visual of this.visuals) {
-      const radius = orbitRadius(visual.body.semiMajorAxisAu) * rim;
+      const radius = orbitRadius(visual.body.semiMajorAxisAu, this.range.inner, this.range.outer) * rim;
       visual.orbit.setAttribute("cx", cx.toFixed(1));
       visual.orbit.setAttribute("cy", cy.toFixed(1));
       visual.orbit.setAttribute("r", radius.toFixed(1));

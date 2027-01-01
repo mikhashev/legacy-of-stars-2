@@ -44,7 +44,14 @@
       "FINAL",
       "SIGNAL",
       "FRAGMENT",
-      "LOST"
+      "LOST",
+      "NASA",
+      "LIGO",
+      "DART",
+      "IKAROS",
+      "DNA",
+      "RNA",
+      "TNT"
     ],
     "ru": [
       "WOW",
@@ -61,7 +68,14 @@
       "ОБРЫВОК",
       "СИГНАЛА",
       "СИГНАЛ",
-      "ПОТЕРЯН"
+      "ПОТЕРЯН",
+      "NASA",
+      "LIGO",
+      "DART",
+      "IKAROS",
+      "ДНК",
+      "РНК",
+      "США"
     ]
   },
   "scene_captions": {

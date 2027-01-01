@@ -115,6 +115,8 @@ export interface ActionSpec extends Keyed {
   cost_key?: string;
   cost_params?: TextParams;
   needs: ParamName[];
+  /** `public_outreach` only: points of public support the campaign would add now. */
+  support_gain?: number;
 }
 
 /* -------------------------------------------------------------- events */
@@ -398,6 +400,8 @@ export interface Technology extends Keyed {
   name: string;
   tier: number;
   cost: number;
+  /** What it would take now: the listed cost with the director's skill and any discount in. */
+  cost_now?: number;
   description: string;
   /** e.g. "Unlocks Gen 4+ (Year 2052). Launched 2015." */
   year_context: string;

@@ -34,7 +34,7 @@ export function SkyStrip({ view, store, scene }: { view: ViewState; store: Store
   const system = view.systems.find((candidate) => candidate.name === store.state.selectedSystem);
   return (
     <>
-      <button type="button" class="act sky-back" data-testid="sky-back" onClick={() => scene.current?.solar()}>
+      <button type="button" class="act sky-back" data-testid="sky-back" onClick={() => scene.current?.back()}>
         <span class="act-label">{t("view.stars_back")}</span>
       </button>
       {system && (

@@ -6,6 +6,7 @@
  */
 const strings: Record<string, string> = {
   "scene.sol": "Sol",
+  "scene.sol.open": "Open the Solar System",
   "scene.star.distance": "{d, number, 1} ly",
   "scene.star.distance_far": "{d, number} ly",
   "scene.star.seen_as_of": "{distance} · seen as of {y, year}",
@@ -32,6 +33,15 @@ const strings: Record<string, string> = {
   "scene.home.time.s": "{s} s",
   "scene.home.time.ms": "{m} min {s} s",
   "scene.home.time.hm": "{h} h {m} min",
+  "scene.home.back": "Back to the stars",
+  "scene.system.known": "{count, plural, one {# planet} other {# planets}} known by {year, year}.",
+  "scene.system.none": "By {year, year} no planets of this star are known.",
+  "scene.system.note": "Logarithmic scale, its own for every star. Where a planet is on its orbit is not shown.",
+  "scene.system.archive": "NASA Exoplanet Archive, {year, year}. The game makes up no later discoveries.",
+  "scene.system.planet": "{star} {letter}",
+  "scene.system.distance": "{au, number, 3} AU from the star",
+  "scene.system.found": "found in {year, year}",
+  "scene.system.found_disputed": "reported in {year, year}, disputed",
   "scene.home.body.mercury": "Mercury",
   "scene.home.body.venus": "Venus",
   "scene.home.body.earth": "Earth",

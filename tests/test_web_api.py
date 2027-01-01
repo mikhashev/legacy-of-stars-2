@@ -652,6 +652,19 @@ class HeadlessGameTest(unittest.TestCase):
         self.assertEqual(json.loads(reloaded.load(session.save())), final)
 
 
+
+
+class OutreachGainTest(unittest.TestCase):
+    def test_the_gain_shown_is_the_gain_made(self):
+        for support in (40, 95, 100):
+            session = new_session()
+            session.program.public_support = support
+            shown = [a["support_gain"] for a in session.program.view_state()["actions"] if "support_gain" in a]
+            self.assertEqual(len(shown), 1)
+            session.program.public_outreach()
+            self.assertEqual(int(session.program.public_support - support), shown[0])
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -18,8 +18,22 @@ export const OUTER_AU = 60;
  * Radius of an orbit in the drawing, as a share of the rim radius: 0 at `INNER_AU`, 1 at
  * `OUTER_AU`, and in between proportional to the logarithm of the distance.
  */
-export function orbitRadius(semiMajorAxisAu: number): number {
-  return Math.log(semiMajorAxisAu / INNER_AU) / Math.log(OUTER_AU / INNER_AU);
+export function orbitRadius(semiMajorAxisAu: number, inner: number = INNER_AU, outer: number = OUTER_AU): number {
+  return Math.log(semiMajorAxisAu / inner) / Math.log(outer / inner);
+}
+
+/**
+ * The distances that map to the centre and to the rim for another star's planets. Each system
+ * has its own scale, and the drawing says so: the seven planets of TRAPPIST-1 would all fit
+ * well inside the orbit of Mercury.
+ */
+export function rangeOf(axes: readonly number[]): { inner: number; outer: number } {
+  if (axes.length === 0) return { inner: INNER_AU, outer: OUTER_AU };
+  const nearest = Math.min(...axes);
+  const farthest = Math.max(...axes);
+  // The nearest orbit stands clear of the star's own image, the farthest near the rim.
+  const span = Math.max(4, farthest / nearest);
+  return { inner: nearest / span ** 0.5, outer: farthest * span ** 0.08 };
 }
 
 /** One-way light time from the Sun, in seconds. */

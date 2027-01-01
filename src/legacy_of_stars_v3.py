@@ -1805,6 +1805,16 @@ class ContactProgram:
         civ_type = them.civ_type if them is not None else system.civilization_type
         return self.content.alien_reply(strategy, civ_type, self._reply_context(system, message_content, them))
 
+    def _research_cost_modifier(self) -> float:
+        """What the director's science skill makes of a listed cost (0.7 to 1.1)."""
+        return 1.1 - (0.4 * self.current_director.get_effective_skill("science"))
+
+    def research_price(self, tech: Technology) -> int:
+        """The points `research_tech` would take for this technology now, every discount in."""
+        price = int(tech.cost * self._research_cost_modifier())
+        discount = self.swan_song_manager.next_tech_discount if hasattr(self, "swan_song_manager") else 0.0
+        return int(price * (1 - discount)) if discount > 0 else price
+
     def research_tech(self, tech_id: str) -> bool:
         """Attempt to research a technology"""
         if tech_id not in self.technologies:
@@ -1830,11 +1840,11 @@ class ContactProgram:
             return False
             
         # Director Science Skill: Reduces research cost
-        science_skill = self.current_director.get_effective_skill("science")
-        cost_modifier = 1.1 - (0.4 * science_skill)
+        cost_modifier = self._research_cost_modifier()
         effective_cost = int(tech.cost * cost_modifier)
         
-        if self.research_points < effective_cost:
+        # With a swan song's discount waiting, the discounted price is the one checked, below.
+        if self.research_points < effective_cost and self.research_price(tech) == effective_cost:
             self.message = textkeys.text(
                 "message.research.too_dear",
                 f"Not enough Research Points! Need {effective_cost} (Base: {tech.cost}, Director Efficiency: {int((1-cost_modifier)*100)}%)",
@@ -2976,7 +2986,8 @@ You have answered one of humanity's greatest questions.
                 "launch_seen_year": launch_year + w.source.launch_seen_years(),
                 "inferred_distance_ly": self.inferred_distance_ly(w),
             })
-        available = [{"id": t.id, "name": t.name, "tier": t.tier, "cost": t.cost, "description": t.description,
+        available = [{"id": t.id, "name": t.name, "tier": t.tier, "cost": t.cost, "cost_now": self.research_price(t),
+                      "description": t.description,
                       **keyed("year_context", t.year_context), **keyed("locked", self.tech_lock_reason(t))}
                      for t in self.available_technologies()]
         integration = self.integration.get_integration_status(self.generation)
@@ -3046,7 +3057,8 @@ You have answered one of humanity's greatest questions.
             "achievement_ids": [identifier(name) for name in self.achievements],
             "stats": {k: v for k, v in self.stats.items() if k not in HIDDEN_STATS},
             "generation_log": [dict(entry) for entry in self.generation_log],
-            "actions": [{"id": a.id, "label": a.label, **keyed("cost", a.cost), "needs": list(a.needs)}
+            "actions": [{"id": a.id, "label": a.label, **keyed("cost", a.cost), "needs": list(a.needs),
+                         **({"support_gain": self.outreach_support_gain()} if a.id == "public_outreach" else {})}
                         for a in self.available_actions()],
             "game_over": self.game_over,
             **keyed("game_over_reason", self.game_over_reason),
@@ -3558,6 +3570,14 @@ You have answered one of humanity's greatest questions.
             logging.info(f"MAJOR DISCOVERY: Civilization Detected at {system_name}")
         self.message = textkeys.join(lines, "\n")
 
+    def _outreach_gain(self) -> float:
+        """Points of public support a campaign brings under this director, before the cap at 100."""
+        return 10 + (20 * self.current_director.get_effective_skill("administration"))
+
+    def outreach_support_gain(self) -> int:
+        """Points of public support a campaign would add now: nothing is added above 100."""
+        return int(min(self._outreach_gain(), max(0, 100 - self.public_support)))
+
     def public_outreach(self):
         """Conduct public outreach to boost support"""
         if self.action_points < 1:
@@ -3571,8 +3591,8 @@ You have answered one of humanity's greatest questions.
                                 self._log_cost_one())
 
         admin_skill = self.current_director.get_effective_skill("administration")
-        support_gain = 10 + (20 * admin_skill)
-        
+        support_gain = self._outreach_gain()
+
         self.public_support += support_gain
         self.public_support = min(100, self.public_support)
         

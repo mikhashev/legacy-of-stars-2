@@ -6,172 +6,26 @@
  * i18n-keys: programme.*, help.hint.*, help.assumed.*, keys.*, key.*, stat.*, nav.*, sheet.*
  */
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
-import { affordabilityOf } from "../affordability";
+import { useRef, useState } from "preact/hooks";
 import { referenceKnown, withPeople } from "../engineText";
 import { LANGUAGES, type Lang, formatNumber, formatYear, getLang, glossaryEntries, hasKey, setLang, t } from "../i18n/index";
 import { lastChangeObservation } from "../messageFate";
 import { exportSave, importSaveFile, listSaves, loadSaveText, type SaveMeta } from "../saves";
-import type { SheetName, Store } from "../store";
-import type { GameEvent, Technology, ViewState } from "../types";
+import type { Store } from "../store";
+import type { GameEvent, ViewState } from "../types";
+import { Part, Sheet } from "./Sheet";
+import { TechnologySheet } from "./Technology";
 import { KEY_ROWS } from "./keys";
 import { yearOfGeneration } from "./ribbonModel";
 import { EngineText, Person, Rich, Star, Verbatim, distanceParams, firstKey, wholeDistanceParams } from "./text";
-
-/* ---------------------------------------------------------------- the frame */
-
-function Sheet({
-  name,
-  store,
-  closeTestid,
-  children,
-}: {
-  name: SheetName;
-  store: Store;
-  closeTestid?: string;
-  children: ComponentChildren;
-}) {
-  const panel = useRef<HTMLElement>(null);
-  // Keyboard focus moves into the sheet when it opens, so Tab walks its controls first.
-  useEffect(() => {
-    panel.current?.focus();
-  }, []);
-  const title = t(`sheet.${name}.title`);
-  return (
-    <aside class="sheet" data-testid={`sheet-${name}`} role="dialog" aria-label={title} tabIndex={-1} ref={panel}>
-      <header class="sheet-head">
-        <h2 class="sheet-title">{title}</h2>
-        <button type="button" class="quiet-link" data-testid={closeTestid ?? "sheet-close"} onClick={() => store.closeSheet()}>
-          {t("sheet.close")}
-        </button>
-      </header>
-      <div class="sheet-body" data-fit>
-        {children}
-      </div>
-    </aside>
-  );
-}
-
-function Part({ title, children }: { title: string; children: ComponentChildren }) {
-  return (
-    <section class="sheet-part">
-      <h3 class="section-label">{title}</h3>
-      {children}
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- technology */
-
-/** A technology's name: the catalogue's by id, else the engine's English. */
-function TechName({ tech }: { tech: Pick<Technology, "id" | "name"> }) {
-  const known = firstKey([`tech.${tech.id}.name`]);
-  return known ? <>{known}</> : <span data-i18n-fallback>{tech.name}</span>;
-}
-
-function TechnologySheet({ view, store }: { view: ViewState; store: Store }) {
-  const points = view.status.research_points;
-  const tiers = [...new Set(view.technologies.available.map((tech) => tech.tier))].sort((a, b) => a - b);
-  const busy = store.state.busy || store.state.pendingDoctrine !== null;
-  return (
-    <Sheet name="technology" store={store} closeTestid="dialog-close">
-      <p class="sheet-lead">
-        <Rich
-          k="technology.points"
-          params={{ points, income: formatNumber(view.status.passive_rp, { digits: 1 }) }}
-        />
-      </p>
-      {/* The research picker of the old interface lives here, under its old test ids. */}
-      <div data-testid="dialog">
-        {tiers.length === 0 && <p class="sheet-text">{t("technology.none")}</p>}
-        {tiers.map((tier) => {
-          // Affordable first, then by cost: what can be acted on now is read first.
-          const sorted = view.technologies.available
-            .filter((tech) => tech.tier === tier)
-            .sort((a, b) => Number(affordabilityOf(b.cost, points)) - Number(affordabilityOf(a.cost, points)) || a.cost - b.cost);
-          return (
-            <Part key={tier} title={t("technology.tier", { tier })}>
-              <ul class="choice-list">
-                {sorted.map((tech) => {
-                  const affordable = affordabilityOf(tech.cost, points);
-                  const description = firstKey([`tech.${tech.id}.description`]);
-                  return (
-                    <li key={tech.id}>
-                      {/* Never disabled for cost: the engine decides what may be researched, and
-                          the real cost moves with the director's skill. The marker is a reading
-                          aid computed from the listed cost. */}
-                      <button
-                        type="button"
-                        class="choice"
-                        data-testid="dialog-option"
-                        data-value={tech.id}
-                        data-affordable={affordable ? "true" : "false"}
-                        disabled={busy}
-                        onClick={() => store.researchTech(tech.id)}
-                      >
-                        <span class="choice-head">
-                          <span class="choice-name">
-                            <TechName tech={tech} />
-                          </span>
-                          <span class="choice-cost">{t("technology.cost", { cost: tech.cost })}</span>
-                        </span>
-                        <span class="choice-text">
-                          {description ?? <span data-i18n-fallback>{tech.description}</span>}
-                        </span>
-                        {tech.year_context && (
-                          <EngineText
-                            class="choice-note"
-                            english={tech.year_context}
-                            textKey={tech.year_context_key}
-                            params={tech.year_context_params}
-                          />
-                        )}
-                        <span class="choice-note" data-tone={affordable ? "ready" : "quiet"}>
-                          {affordable ? t("technology.affordable") : t("technology.short", { missing: tech.cost - points })}
-                        </span>
-                        {tech.locked && (
-                          <span class="choice-note" data-tone="locked">
-                            {t("technology.locked")}{" "}
-                            <EngineText english={tech.locked} textKey={tech.locked_key} params={tech.locked_params} />
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </Part>
-          );
-        })}
-      </div>
-      {view.active_doctrines.length > 0 && (
-        <Part title={t("technology.doctrines")}>
-          <ul class="plain-list">
-            {view.active_doctrines.map((name, index) => {
-              // The engine's id of a doctrine in force is `<technology id>.<option index>`.
-              const [tech, option] = (view.active_doctrine_ids?.[index] ?? "").split(".");
-              const known = tech && option ? firstKey([`doctrine.${tech}.option.${option}.name`]) : null;
-              return <li key={name}>{known ?? <span data-i18n-fallback>{name}</span>}</li>;
-            })}
-          </ul>
-        </Part>
-      )}
-      <Part title={t("technology.researched", { count: view.technologies.researched.length })}>
-        <ul class="plain-list is-inline">
-          {view.technologies.researched.map((id) => (
-            <li key={id}>{firstKey([`tech.${id}.name`]) ?? <Verbatim>{id.replace(/_/g, " ")}</Verbatim>}</li>
-          ))}
-        </ul>
-      </Part>
-    </Sheet>
-  );
-}
 
 /* ---------------------------------------------------------------- journal */
 
 /** One event as a journal line: by its reference, by its kind and data, or as the engine wrote it. */
 function JournalLine({ event, view }: { event: GameEvent; view: ViewState }) {
-  if (referenceKnown(event.text_key, event.text_params)) {
+  // An achievement's own line is only its name; below it is said what it is for.
+  const named = event.kind === "achievement" && Boolean(event.data.id);
+  if (!named && referenceKnown(event.text_key, event.text_params)) {
     return <Rich k={event.text_key} {...(event.text_params ? { params: withPeople(event.text_params) } : {})} />;
   }
   switch (event.kind) {
@@ -234,6 +88,7 @@ function JournalLine({ event, view }: { event: GameEvent; view: ViewState }) {
       return (
         <>
           {t("journal.achievement")} {known ?? <span data-i18n-fallback>{event.data.name}</span>}
+          <AchievementWhy id={event.data.id} />
         </>
       );
     }
@@ -242,22 +97,51 @@ function JournalLine({ event, view }: { event: GameEvent; view: ViewState }) {
   }
 }
 
+/** What the mark was given for and what it does. */
+function AchievementWhy({ id }: { id: string | undefined }) {
+  const why = id ? firstKey([`achievement.${id}.why`]) : null;
+  return why ? <span class="log-why">{why}</span> : null;
+}
+
+/** The star an event is about, when the programme knows it: the journal leads there. */
+function starOf(event: GameEvent, view: ViewState): string | null {
+  const data = event.data as { system?: unknown };
+  return view.systems.find((system) => system.name === data.system)?.name ?? null;
+}
+
 function JournalSheet({ view, store }: { view: ViewState; store: Store }) {
   const ordered = [...store.state.events].reverse();
   return (
     <Sheet name="journal" store={store}>
+      <p class="sheet-note">{t("journal.lead")}</p>
       {ordered.length === 0 ? (
         <p class="sheet-text">{t("journal.empty")}</p>
       ) : (
         <ol class="log journal">
-          {ordered.map((event, index) => (
-            <li key={index} class="log-row" data-kind={event.kind}>
-              <time>{formatYear(yearOfGeneration(view, event.generation))}</time>
-              <span class="log-body">
-                <JournalLine event={event} view={view} />
-              </span>
-            </li>
-          ))}
+          {ordered.map((event, index) => {
+            const star = starOf(event, view);
+            return (
+              <li key={index} class="log-row" data-kind={event.kind}>
+                <time>{formatYear(yearOfGeneration(view, event.generation))}</time>
+                <span class="log-body">
+                  <JournalLine event={event} view={view} />
+                  {star && (
+                    <button
+                      type="button"
+                      class="quiet-link log-open"
+                      data-testid="journal-star"
+                      onClick={() => {
+                        store.closeSheet();
+                        store.selectSystem(star);
+                      }}
+                    >
+                      {t("journal.open_star")}
+                    </button>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ol>
       )}
     </Sheet>
@@ -403,7 +287,12 @@ function ProgrammeSheet({ view, store }: { view: ViewState; store: Store }) {
             {view.achievements.map((name, index) => {
               const id = view.achievement_ids?.[index];
               const known = id ? firstKey([`achievement.${id}.name`, `achievement.${id}`]) : null;
-              return <li key={name}>{known ?? <span data-i18n-fallback>{name}</span>}</li>;
+              return (
+                <li key={name}>
+                  {known ?? <span data-i18n-fallback>{name}</span>}
+                  <AchievementWhy id={id} />
+                </li>
+              );
             })}
           </ul>
         )}
@@ -436,7 +325,7 @@ function StarsSheet({ view, store }: { view: ViewState; store: Store }) {
       {ordered.length === 0 ? (
         <p class="sheet-text">{t("stars.none")}</p>
       ) : (
-        <ul class="choice-list">
+        <ul class="choice-list star-list">
           {ordered.map((system) => {
             const lastChange = lastChangeObservation(system.observations);
             return (
@@ -472,6 +361,9 @@ function StarsSheet({ view, store }: { view: ViewState; store: Store }) {
                       {system.is_seeded && <> &middot; {t("stars.seeded")}</>}
                     </span>
                   )}
+                </button>
+                <button type="button" class="quiet-link star-view" data-testid="star-view" onClick={() => store.openSystem(system.name)}>
+                  {t("view.star_system")}
                 </button>
               </li>
             );

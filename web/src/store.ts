@@ -90,6 +90,8 @@ export interface UIState {
   /** The tab of the compact layout; nothing in a wide window reads it. */
   tab: Tab;
   pendingDoctrine: DoctrineNeeds | null;
+  /** The star whose system was last asked for; a fresh object per request (SceneHost). */
+  systemAsked: { star: string } | null;
   toast: Notice | null;
   wowResult: PerformResult | null;
   wowComposerOpen: boolean;
@@ -209,6 +211,7 @@ const initialState: UIState = {
   sheet: null,
   tab: "sky",
   pendingDoctrine: null,
+  systemAsked: null,
   toast: null,
   wowResult: null,
   wowComposerOpen: false,
@@ -353,6 +356,7 @@ export class Store {
       sheet: null,
       tab: "sky",
       pendingDoctrine: null,
+      systemAsked: null,
       wowResult: null,
       wowComposerOpen: false,
       summaryResult: null,
@@ -648,6 +652,12 @@ export class Store {
     if (this.state.selectedSystem === name) return;
     this.patch({ selectedSystem: name });
     if (name !== null) this.markHintSeen("select");
+  }
+
+  /** Shows the star itself with its known planets: the sky's second zoom level, around it. */
+  openSystem(name: string): void {
+    this.patch({ selectedSystem: name, systemAsked: { star: name }, tab: "sky", sheet: null });
+    this.markHintSeen("select");
   }
 
   /** The next star outward from the selected one (or the nearest), or the previous one. */

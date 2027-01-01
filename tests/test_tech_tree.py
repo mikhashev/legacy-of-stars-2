@@ -155,6 +155,50 @@ class TechTreeEngineTest(unittest.TestCase):
         self.assertIn("Discounted by 25%", p.message)
         self.assertEqual(p.swan_song_manager.next_tech_discount, 0.0)
 
+    def test_the_price_shown_is_the_price_taken(self):
+        for discount in (0.0, 0.25):
+            p = make_program()
+            p.swan_song_manager.next_tech_discount = discount
+            p.research_points = 1000
+            shown = {t["id"]: t["cost_now"] for t in p.view_state()["technologies"]["available"]}
+            p.research_tech("global_education")
+            self.assertTrue(p.technologies["global_education"].researched)
+            self.assertEqual(1000 - p.research_points, shown["global_education"])
+
+    def test_a_discounted_technology_can_be_bought_for_its_discounted_price(self):
+        p = make_program()
+        p.swan_song_manager.next_tech_discount = 0.25
+        price = p.research_price(p.technologies["global_education"])
+        p.research_points = price - 1
+        p.research_tech("global_education")
+        self.assertFalse(p.technologies["global_education"].researched)
+        self.assertIn(f"Need {price} ", p.message)
+        p.research_points = price
+        p.research_tech("global_education")
+        self.assertTrue(p.technologies["global_education"].researched)
+        self.assertEqual(p.research_points, 0)
+
+
+class TechScienceTest(unittest.TestCase):
+    """Every technology says what is known of it, what the game assumes, and where that was read."""
+
+    def test_every_technology_has_science_assumption_and_sources(self):
+        data = ROOT / "data"
+        ids = {t["id"] for t in json.loads((data / "tech_tree.json").read_text(encoding="utf-8"))["technologies"]}
+        sources = json.loads((data / "tech_sources.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(sources), ids)
+        for tech_id, entry in sources.items():
+            self.assertIn(entry["status"], {"real", "past", "building", "lab", "study", "speculative"}, tech_id)
+            self.assertTrue(entry["sources"], tech_id)
+            for source in entry["sources"]:
+                self.assertTrue(source["cite"].strip(), tech_id)
+                self.assertTrue(source["url"].startswith("https://"), tech_id)
+        for lang in ("en", "ru"):
+            texts = json.loads((data / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
+            for tech_id in ids:
+                for part in ("science", "assumption"):
+                    self.assertTrue(texts.get(f"tech.{tech_id}.{part}", "").strip(), f"{lang} {tech_id} {part}")
+
 
 if __name__ == "__main__":
     unittest.main()

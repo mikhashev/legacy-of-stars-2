@@ -286,9 +286,14 @@ kbd {
 /* A cost in plain words can be long ("1 action point and 300 research points"): it takes
    the line under the verb and wraps there rather than push the row wider than its column. */
 .act-cost { line-height: 1.35; letter-spacing: 0.14em; max-width: 100%; }
-.act-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--action-apart); }
-.act-pair:empty { display: none; }
-.act.is-compact { font-size: calc(15.5 * var(--u)); padding: calc(9 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)); }
+.act-note { flex: 0 0 100%; font-size: calc(14 * var(--u)); line-height: 1.35; color: var(--ink-dim); }
+.act[data-unpaid="true"] .act-label { color: var(--ink-dim); }
+/* The points of this generation, over the verbs that take them. */
+.budget { font-size: calc(15 * var(--u)); line-height: 1.4; color: var(--ink-body); }
+.budget-left { display: flex; justify-content: space-between; align-items: center; gap: calc(12 * var(--u)); }
+.budget-left .pips { margin: 0; }
+.budget-spent { display: flex; justify-content: space-between; align-items: baseline; gap: calc(12 * var(--u)); color: var(--ink-dim); }
+.star-view { margin-top: calc(10 * var(--u)); }
 
 /* ---------------------------------------------------------------- Light Ribbon, bottom */
 .ribbon { position: absolute; z-index: 1; left: var(--ribbon-left); right: var(--ribbon-right); bottom: var(--ribbon-bottom); height: var(--ribbon-height); }
@@ -493,6 +498,38 @@ kbd {
 .choice-note { color: var(--ink-dim); }
 .choice-note[data-tone="ready"] { color: var(--ours); }
 .choice-note[data-tone="locked"] { color: var(--warm); }
+
+/* The way into a star's system stands under its row, above the line that ends the entry. */
+.star-list > li { border-bottom: 1px solid var(--hair); }
+.star-list .choice { border-bottom: 0; }
+.star-list .star-view { margin: 0 0 calc(11 * var(--u)) calc(15 * var(--u)); }
+
+/* A technology: the name opens what is known of it, a button of its own buys it. */
+.tech-list { margin-top: calc(8 * var(--u)); }
+.tech-row { padding: calc(11 * var(--u)) 0; border-bottom: 1px solid var(--hair); }
+.tech-toggle { display: flex; justify-content: space-between; align-items: baseline; gap: calc(14 * var(--u)); width: 100%; text-align: left; }
+.tech-toggle .choice-name::before { content: "+"; display: inline-block; width: calc(18 * var(--u)); font-family: var(--font-mono); color: var(--ink-dim); }
+.tech-toggle[aria-expanded="true"] .choice-name::before { content: "\2212"; }
+.tech-toggle:hover .choice-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.tech-list[data-tone="waiting"] .choice-name,
+.tech-list[data-tone="closed"] .choice-name { color: var(--ink-body); }
+.tech-row > .choice-text,
+.tech-row > .choice-note,
+.tech-details { margin-left: calc(18 * var(--u)); }
+.tech-buy { margin: calc(10 * var(--u)) 0 0 calc(18 * var(--u)); width: calc(100% - 18 * var(--u)); border-color: var(--action-border-recommended); }
+.tech-details { margin-top: calc(10 * var(--u)); padding-left: calc(14 * var(--u)); border-left: 1px solid var(--hair); font-size: calc(15.5 * var(--u)); line-height: 1.5; color: var(--ink-body); }
+.tech-details > p + p { margin-top: calc(6 * var(--u)); }
+.tech-label { color: var(--ink-dim); }
+.tech-details > .tech-label { margin-top: calc(12 * var(--u)); }
+.tech-fact { display: flex; flex-wrap: wrap; gap: 0 calc(8 * var(--u)); }
+.tech-status { color: var(--ink); }
+.tech-status[data-status="speculative"] { color: var(--warm); }
+.tech-sources li { padding: calc(2 * var(--u)) 0; }
+.tech-sources a { color: var(--ours); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+.tech-ahead { margin-top: calc(12 * var(--u)); }
+
+.log-why { display: block; margin-top: calc(3 * var(--u)); color: var(--ink-dim); }
+.log-open { display: block; margin-top: calc(4 * var(--u)); }
 
 .figures { margin-top: calc(6 * var(--u)); }
 .figure { display: grid; grid-template-columns: 1fr max-content; column-gap: calc(16 * var(--u)); padding: calc(10 * var(--u)) 0; border-bottom: 1px solid var(--hair); }
@@ -748,11 +785,9 @@ kbd { display: inline-block; padding: 0 calc(5 * var(--u)); border: 1px solid va
   .dossier[data-long-name="true"] .dossier-name { margin-top: 4px; font-size: var(--dossier-name-size); }
   .dossier .asof { margin-top: 8px; }
   /* Two in a row with the cost under the verb, so the text above keeps the most of the screen. */
-  .dossier-actions { grid-template-columns: 1fr 1fr; padding-top: 12px; }
-  .dossier-actions > .dossier-text,
-  .dossier-actions > .act[data-testid="action-advance_generation"] { grid-column: 1 / -1; }
-  .dossier-actions .act-pair { display: contents; }
-  .dossier-actions > .act:not([data-testid="action-advance_generation"]) { flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: 1px; }
+  .dossier-actions { display: flex; flex-wrap: wrap; padding-top: 12px; }
+  .dossier-actions > * { flex: 1 1 100%; }
+  .dossier-actions > .act:not(.has-note, [data-testid="action-advance_generation"]) { flex: 1 1 40%; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: 1px; }
   .ribbon-list { overflow-y: auto; }
   .ribbon-row { display: grid; grid-template-columns: 62px 1fr; gap: 12px; align-items: baseline; width: 100%; min-height: 50px; padding: 11px 0; border-bottom: 1px solid var(--hair); text-align: left; }
   .ribbon-row b { font: 300 22px/1.2 var(--font-serif); }
@@ -783,12 +818,12 @@ kbd { display: inline-block; padding: 0 calc(5 * var(--u)); border: 1px solid va
 
   /* Everything a finger presses. */
   .act,
-  .act.is-compact,
+  .tech-toggle,
   .plain-button,
   .choice { min-height: 50px; }
-  .act,
-  .act.is-compact { align-items: center; align-content: center; padding: 8px 14px; font-size: 18px; }
-  .act.is-compact { font-size: 17px; }
+  .act { align-items: center; align-content: center; padding: 8px 14px; font-size: 18px; }
+  .tech-toggle { align-items: center; }
+  .tech-sources a { display: inline-block; padding: 13px 0; }
   .act-cost { letter-spacing: 0; }
   .quiet-link { min-height: 48px; font-size: 14px; }
   .log-link,
@@ -854,7 +889,7 @@ kbd { display: inline-block; padding: 0 calc(5 * var(--u)); border: 1px solid va
   .status[data-menu="open"] .status-nav { grid-template-columns: repeat(4, 1fr); }
   .gauge { display: flex; align-items: baseline; gap: 6px; }
   .pips { margin: 0; align-self: center; }
-  .dossier-actions { grid-template-columns: repeat(4, 1fr); }
+  .dossier-actions > .act:not(.has-note) { flex-basis: 20%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
