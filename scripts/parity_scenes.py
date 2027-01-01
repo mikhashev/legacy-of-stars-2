@@ -6,6 +6,7 @@ scene is for stands in `parity_gaps.txt` only when a way is left open; here the 
 """
 import json
 import random
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from src import civ_timeline, demo_scenario, discoveries, web_api
@@ -539,8 +540,25 @@ SAVES: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
 }
 
 
+#: One save of every published version, written by that version itself (tests/data/saves/README.md).
+RELEASES = {path.stem: path for path in sorted((Path(__file__).resolve().parents[1] / "tests" / "data" / "saves").glob("*.json"))}
+
+
 def saved(name: str) -> Dict[str, Any]:
+    if name in RELEASES:
+        return json.loads(RELEASES[name].read_text(encoding="utf-8"))["program"]
     return SAVES[name](_played())
+
+
+def _file(program: Any) -> str:
+    return json.dumps({"format_version": 1, "program": program})
+
+
+def _never_shown() -> str:
+    """A save that is read and of which no view can be made: a living people at no stage at all."""
+    save = _bare(_played())
+    save["star_systems"][0].update(has_civilization=True, civilization_stage=None, knowledge=100, is_extinct=False)
+    return _file(save)
 
 
 #: The calls made before there is a game, and the saves that are none.
@@ -548,9 +566,13 @@ NO_GAME: List[Tuple[str, Any]] = [
     ("help", {}), ("summary", {}), ("no_such_action", {}), ("@reload", {}), ("demo_replay", {}), ("demo_replay", {"generation": 99}),
     ("demo_replay", {"generation": "x"}), ("demo_replay", "{not json"),
     *(("@load", text) for text in ("5", "[]", "null", "{}", '{"program": {}}', '{"format_version": 2, "program": {}}',
-                                   '{"format_version": "1", "program": {}}')),
+                                   '{"format_version": "1", "program": {}}', "", "{", '{"format_version": 1, "program": {"seed": 7',
+                                   "{'format_version': 1}", '{"format_version": 1, "program": {}} and more',
+                                   *map(_file, ({}, 5, None, [], "program", {"seed": 7, "state": 5}, {"seed": 7, "state": {}, "star_systems": {}},
+                                                {"seed": 7, "state": {"generation": 5}, "star_systems": [{"name": "Nowhere"}]},
+                                                {"seed": 7, "state": {"generation": 5}, "star_systems": [5]})))),
     ("@new_game", {"scenario": "no_such_scenario"}), ("help", {}), ("demo_replay", {"generation": 3}), ("help", {}), ("undo", {}),
     ("@new_game", {"seed": 9}), ("wow_silent", {}), ("undo", {}), ("undo", {}), ("wow_reply", {"text": None}), ("undo", {}),
-    ("wow_reply", {"text": 5}), ("@load", '{"program": {}}'), ("wow_silent", {}), ("@new_game", {"seed": 0}), ("undo", {}),
+    ("wow_reply", {"text": 5}), ("@load", '{"program": {}}'), ("@load", _never_shown), ("wow_silent", {}), ("@new_game", {"seed": 0}), ("undo", {}),
     ("@new_game", {"seed": 5, "scenario": "first_300_years"}), ("wow_silent", {}), ON, ("@reload", {}), ON,
 ]

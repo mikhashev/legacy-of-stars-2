@@ -23,10 +23,6 @@ NOT_MOVED = ("__init__.py", "console.py", "game_interface.py")
 TOOL = sys.monitoring.COVERAGE_ID
 LINE, BRANCH = sys.monitoring.events.LINE, sys.monitoring.events.BRANCH
 
-#: A condition that came out the same way so many times in one game is not watched further in that
-#: game. What it might do later can only be reported as a gap it is not, never the other way round.
-ENOUGH = 20_000
-
 #: (file, first line of the function, its name) and then a line, or the offset of a jump and where it went.
 Seen = Tuple[str, int, str, str, int, int]
 
@@ -50,7 +46,7 @@ class Paths:
 
     def __init__(self) -> None:
         self._seen: Set[Seen] = set()
-        self._ways: Dict[Tuple[CodeType, int], List[int]] = {}
+        self._ways: Dict[Tuple[CodeType, int], int] = {}
         self._depth = 0
         sys.monitoring.use_tool_id(TOOL, "parity")
         sys.monitoring.register_callback(TOOL, LINE, self._line)
@@ -68,16 +64,15 @@ class Paths:
         if not self._depth:
             return None
         known = self._ways.get((code, offset))
-        if known is not None and known[0] == destination:
-            known[1] += 1
-            return sys.monitoring.DISABLE if known[1] == ENOUGH else None
+        if known == destination:
+            return None                                       # the other way may still come, however late
         file = _file(code)
         if not file:
             return sys.monitoring.DISABLE
         self._seen.add((file, code.co_firstlineno, code.co_qualname, "branch", offset, destination))
         if known is not None:
             return sys.monitoring.DISABLE                     # both ways are known
-        self._ways[code, offset] = [destination, 1]
+        self._ways[code, offset] = destination
         return None
 
     def __enter__(self) -> "Paths":

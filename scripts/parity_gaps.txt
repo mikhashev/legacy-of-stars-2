@@ -186,13 +186,8 @@ legacy_of_stars_v3.py | ContactProgram.advance_generation | never true: self.gam
 wow_signal_event.py | _write_burst_sender | never called || chance
 wow_signal_event.py | create_wow_source_system | never false: _could_emit_burst(system, emission_year) || chance
 
-# console: called by the console game or by tests, never through the facade
-civ_timeline.py | CivTimeline.died_year | never called || console
-integration_progress.py | IntegrationProgress.get_display_message | never called || console
-legacy_of_stars_v3.py | ContactProgram.add_star_system | never false: announce || console
+# console: called by the console game, which is not moved
 legacy_of_stars_v3.py | ContactProgram.get_philosophical_event_display | never called || console
-legacy_of_stars_v3.py | ContactProgram.undiscovered_swan_songs | never called || console
-passive_leakage.py | PassiveLeakageSystem.get_leakage_multiplier | never called || console
 save_manager.py | autosave | never called || console
 save_manager.py | list_saves | never called || console
 save_manager.py | load_game | never called || console
@@ -200,12 +195,19 @@ save_manager.py | save_game | never called || console
 save_manager.py | save_path | never called || console
 save_manager.py | serialize | never true: label or "" || console
 save_manager.py | slugify | never called || console
-swan_song_messages.py | SwanSongManager.get_all_swan_songs_status | never called || console
-textkeys.py | Text.__getnewargs__ | never called || console
-textkeys.py | recording | never called || console
-textkeys.py | text | nothing ever in: _recorders || console
-textkeys.py | text | recorder.add(key) || console
-web_api.py | action_ids | never called || console
+
+# tests: nothing in the game calls it, only the tests and the tools; not moved
+civ_timeline.py | CivTimeline.died_year | never called || tests
+integration_progress.py | IntegrationProgress.get_display_message | never called || tests
+legacy_of_stars_v3.py | ContactProgram.add_star_system | never false: announce || tests
+legacy_of_stars_v3.py | ContactProgram.undiscovered_swan_songs | never called || tests
+passive_leakage.py | PassiveLeakageSystem.get_leakage_multiplier | never called || tests
+swan_song_messages.py | SwanSongManager.get_all_swan_songs_status | never called || tests
+textkeys.py | Text.__getnewargs__ | never called || tests
+textkeys.py | recording | never called || tests
+textkeys.py | text | nothing ever in: _recorders || tests
+textkeys.py | text | recorder.add(key) || tests
+web_api.py | action_ids | never called || tests
 
 # data: nothing in today's data files is so; the code is there for data that would be
 content.py | ContentBank._pick | never None: template is not None || data
@@ -348,7 +350,3 @@ text_provider.py | TextProvider.compose | never called || online
 
 # read once: it was read before the watching began, and is kept
 discoveries.py | register | never called || read once
-
-# words: the refusal quotes the error of Python itself; the new core says the same in its own words
-save_manager.py | deserialize | except (KeyError, TypeError, ValueError) as exc: || words
-save_manager.py | deserialize | except json.JSONDecodeError as exc: || words

@@ -125,7 +125,7 @@ function fingerprint(): string {
     readdirSync(join(ROOT, dir), { recursive: deep, withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name.endsWith(extension))
       .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)).replace(/\\/g, "/"));
-  const files = [...under("src", ".py", true), ...under("data", ".json", true), ...under("scripts", ".py", false), "tests/test_two_worlds.py"];
+  const files = [...under("src", ".py", true), ...under("data", ".json", true), ...under("scripts", ".py", false), ...under("tests/data/saves", ".json", false), "tests/test_two_worlds.py"];
   const digest = createHash("sha256");
   for (const file of files.sort()) {
     digest.update(`${file}\0`);

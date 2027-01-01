@@ -45,8 +45,8 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from scripts import auto_playtest  # noqa: E402
 from scripts.parity_paths import GAPS, NOT_MOVED, Paths, gaps  # noqa: E402
-from scripts.parity_scenes import NO_GAME, SAVES, SCENES, STREAMS, bury, neighbour_of, saved  # noqa: E402
-from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, web_api  # noqa: E402
+from scripts.parity_scenes import NO_GAME, SAVES, RELEASES, SCENES, STREAMS, bury, neighbour_of, saved  # noqa: E402
+from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, textkeys, web_api  # noqa: E402
 from src import legacy_of_stars_v3 as engine  # noqa: E402
 from src.attack_warning import ATTACK_TYPE_LABELS  # noqa: E402
 from src.content import ContentBank  # noqa: E402
@@ -281,7 +281,8 @@ class Game:
             # The whole file, its indents and its order of keys included.
             return {"ok": True, "file": hashlib.sha512(text.encode("utf-8")).hexdigest()[:16]}
         except (RuntimeError, save_manager.SaveError, demo_scenario.ScenarioError) as error:
-            return {"ok": False, "message": str(error)}
+            said = error.args[0]
+            return {"ok": False, "message": str(error), **({"message_key": said.key} if isinstance(said, textkeys.Text) else {})}
 
     def _count_before(self, action: str, params: Any) -> None:
         if not isinstance(params, dict) or self.program is None:
@@ -672,8 +673,9 @@ def old_save(name: str) -> Play:
 
 
 def before_a_game(stream: Stream) -> Game:
+    calls = [(action, params() if callable(params) else params) for action, params in NO_GAME]
     game = Game(stream, {})
-    for call in NO_GAME:
+    for call in calls:
         game.do(*call)
     return game
 
@@ -732,7 +734,7 @@ def games() -> Dict[str, Play]:
         for lived in (80, 5000):
             found[f"last-words-{category.value}-{lived}"] = last_words(category.value, lived)
     found.update({f"scene-{name}": scene(name) for name in SCENES})
-    found.update({f"save-{name}": old_save(name) for name in SAVES})
+    found.update({f"save-{name}": old_save(name) for name in (*SAVES, *RELEASES)})
     found["before-a-game"], found["beginnings"] = before_a_game, beginnings
     return found
 
@@ -822,7 +824,7 @@ def fingerprint() -> str:
     """The sources a recording depends on; `games.ts` computes the same."""
     digest = hashlib.sha256()
     files = [*(ROOT / "src").rglob("*.py"), *(ROOT / "data").rglob("*.json"), *(ROOT / "scripts").glob("*.py"),
-             ROOT / "tests" / "test_two_worlds.py"]
+             *RELEASES.values(), ROOT / "tests" / "test_two_worlds.py"]
     for name, path in sorted((path.relative_to(ROOT).as_posix(), path) for path in files):
         digest.update(name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
     return digest.hexdigest()
