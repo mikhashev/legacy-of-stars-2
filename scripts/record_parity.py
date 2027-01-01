@@ -7,6 +7,10 @@ random stream with the chance it was held against, and the state that stream was
     python scripts/record_parity.py            # every game, into web/tests/parity/recorded/
     python scripts/record_parity.py --list     # the games and their names
 
+The situations play alone does not come to are staged in `parity_scenes.py`. Whatever line, branch or
+text of the engine still stays out of every game (`parity_paths.py` watches) has to stand in
+`parity_gaps.txt` with the reason; otherwise the recording fails.
+
 The files are made, not kept in git: `manifest.json` carries a fingerprint of the sources, and the
 reader refuses recordings of another engine.
 
@@ -15,7 +19,9 @@ A file is JSON lines, gzipped. View and save are written as changes against the 
 because Python prints it differently from a whole number and a reader in JavaScript could not tell.
 """
 import argparse
+import ast
 import contextlib
+import datetime
 import gzip
 import hashlib
 import json
@@ -38,7 +44,9 @@ if str(ROOT) not in sys.path:
 os.environ.setdefault("LOS_OFFLINE", "1")
 
 from scripts import auto_playtest  # noqa: E402
-from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, web_api  # noqa: E402
+from scripts.parity_paths import GAPS, NOT_MOVED, Paths, gaps  # noqa: E402
+from scripts.parity_scenes import NO_GAME, SAVES, SCENES, STREAMS, bury, neighbour_of, saved  # noqa: E402
+from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, web_api  # noqa: E402
 from src import legacy_of_stars_v3 as engine  # noqa: E402
 from src.attack_warning import ATTACK_TYPE_LABELS  # noqa: E402
 from src.content import ContentBank  # noqa: E402
@@ -50,7 +58,10 @@ from src.wow_signal_event import WOWSignalEvent  # noqa: E402
 OUT = ROOT / "web" / "tests" / "parity" / "recorded"
 DEFENSES = web_api.DEFENSES
 NEVER_REFUSED = ("compose_director_message", "help", "summary", "public_outreach")
-RELOAD = "@reload"        # not an action of the game: the session saved and loaded back
+#: Not actions of the game but the other calls a front end makes: the session saved and loaded back,
+#: a save file read from its text, a new game begun in the same session.
+RELOAD, LOAD, NEW_GAME = "@reload", "@load", "@new_game"
+TEXT_KEY = re.compile(r"[a-z_]+(\.[a-z0-9_]+)+")
 
 #: Letters that Python and JavaScript are likely to cut, trim or print differently.
 LETTERS = (
@@ -102,6 +113,17 @@ def changes(old: Any, new: Any, path: tuple = ()) -> Iterator[list]:
                 yield [[*path, index], item]
     elif type(old) is not type(new) or old != new:          # `True == 1` in Python
         yield [list(path), new]
+
+
+def text_keys(value: Any) -> Iterator[str]:
+    """Everything in an answer that looks like the key of a text."""
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        for item in value:
+            yield from text_keys(item)
+    elif isinstance(value, str) and TEXT_KEY.fullmatch(value):
+        yield value
 
 
 class Roll(float):
@@ -177,27 +199,48 @@ class Stream:
         return taken
 
 
+#: The time a save file is stamped with: the only thing in the game read from a clock.
+CLOCK = SimpleNamespace(datetime=SimpleNamespace(now=lambda: datetime.datetime(1977, 8, 15, 23, 16, 1)))
+_paths: List[Paths] = []
+
+
+def paths() -> Paths:
+    """The watcher of this process: there can be only one."""
+    if not _paths:
+        _paths.append(Paths())
+    return _paths[0]
+
+
 class Game:
     """One recorded game. `start` is what a player of any engine needs to begin it."""
 
     def __init__(self, stream: Stream, start: Dict[str, Any]):
         self.stream, self.start = stream, start
-        self.session = web_api.GameSession()
         self.lines: List[Dict[str, Any]] = [{"start": start}]
+        self.paths = paths()
+        self._answer: Any = None
         self._view: Any = None
         self._save: Any = None
         self.met: Counter = Counter()
         stream.take()
-        if "save" in start:
-            random.seed(start["rng"])
-            self.session.load(json.dumps({"format_version": 1, "program": start["save"]}))
-        else:
-            self.session.new_game(seed=start.get("seed"), scenario=start.get("scenario"))
+        with self.paths:
+            self.session = web_api.GameSession()
+            if "save" in start:
+                random.seed(start["rng"])
+                self._seen(self.session.load(json.dumps({"format_version": 1, "program": start["save"]})))
+            elif start:
+                self._seen(self.session.new_game(seed=start.get("seed"), scenario=start.get("scenario")))
+            else:
+                random.seed(0)
         self._keep(None, None)
 
     @property
     def program(self) -> engine.ContactProgram:
         return self.session.program
+
+    def _seen(self, state: str) -> None:
+        """The state a call answered with: the view that is written down for it."""
+        self._answer = json.loads(state)
 
     @property
     def over(self) -> bool:
@@ -207,25 +250,41 @@ class Game:
         """One action through the facade; `params` may be a raw string, as a front end sends it."""
         params = {} if params is None else params
         self._count_before(action, params)
-        if action == RELOAD:
-            self.session.load(self.session.save())
-            result: Dict[str, Any] = {"ok": True}
-        else:
-            result = json.loads(self.session.perform(action, params if isinstance(params, str) else json.dumps(params)))
-            result.pop("state")
-            if str(result["message"]).startswith("internal error"):
-                raise AssertionError(f"{action} {params}: {result['message']}")
+        with self.paths:
+            result = self._other_call(action, params) if action.startswith("@") else json.loads(
+                self.session.perform(action, params if isinstance(params, str) else json.dumps(params)))
+        if "state" in result:
+            # The view is written once, beside the result; here only whether the answer carried it.
+            self._answer = result["state"]
+            result["state"] = self._answer is not None
+        if str(result.get("message")).startswith("internal error"):
+            raise AssertionError(f"{action} {params}: {result['message']}")
         self._keep([action, params], result)
         self.met[f"{action}: {'done' if result['ok'] else 'refused'}"] += 1
         for event in result.get("events", ()):
             detail = event["data"].get("outcome") or event["data"].get("stage") or event["data"].get("change") or ""
             self.met[f"event {event['kind']}: {detail}" if detail else f"event {event['kind']}"] += 1
-            if event.get("text_key"):
-                self.met[f"text {event['text_key']}"] += 1
         return result
 
+    def _other_call(self, action: str, params: Any) -> Dict[str, Any]:
+        """`save`, `load` and `new_game`, which answer with a state or raise."""
+        try:
+            if action == NEW_GAME:
+                self._seen(self.session.new_game(**params))
+                return {"ok": True}
+            if action == LOAD:
+                self._seen(self.session.load(params))
+                return {"ok": True}
+            with mock.patch.object(save_manager, "datetime", CLOCK):
+                text = self.session.save()
+            self._seen(self.session.load(text))
+            # The whole file, its indents and its order of keys included.
+            return {"ok": True, "file": hashlib.sha512(text.encode("utf-8")).hexdigest()[:16]}
+        except (RuntimeError, save_manager.SaveError, demo_scenario.ScenarioError) as error:
+            return {"ok": False, "message": str(error)}
+
     def _count_before(self, action: str, params: Any) -> None:
-        if not isinstance(params, dict):
+        if not isinstance(params, dict) or self.program is None:
             return
         if action == "respond_event" and self.program.pending_philosophical_event:
             self.met[f"crisis {self.program.pending_philosophical_event.id}: {params.get('choice')}"] += 1
@@ -239,10 +298,15 @@ class Game:
 
     def _keep(self, done: Optional[list], result: Optional[dict]) -> None:
         line: Dict[str, Any] = {"do": done, "result": encode(result), "draws": self.stream.take()}
-        view, save = encode(self.program.view_state()), encode(self.program.to_dict())
+        with self.paths:
+            if self._answer is None and self.program:
+                self._seen(self.session.state())
+            view, save = encode(self._answer), encode(self.program.to_dict() if self.program else None)
+        self._answer = None
         if self.stream.draws:
             raise AssertionError("looking at the game drew random numbers")
         line["view"], line["save"] = list(changes(self._view, view)), list(changes(self._save, save))
+        self.met.update({f"text {key}" for key in text_keys([line["result"], line["view"]])})
         line["rng"] = self.stream.state()
         self._view, self._save = view, save
         self.lines.append(line)
@@ -410,12 +474,6 @@ Play = Callable[[Stream], Game]
 STAR = "Tau Ceti"
 
 
-def neighbour_of(program: engine.ContactProgram) -> engine.StarSystem:
-    """The star a situation is staged at: the nearest one an ark could be sent to."""
-    return min((star for star in program.star_systems.values() if str(star.spectral_type).startswith(("G", "K", "M"))),
-               key=lambda star: star.distance)
-
-
 def staged(stream: Stream, arrange: Callable[[engine.ContactProgram], Any], rng: int = 5) -> Game:
     """A game begun from the save of a situation that chance alone would take centuries to reach."""
     session = web_api.GameSession()
@@ -543,7 +601,7 @@ def probe(discovery: str) -> Play:
     return play
 
 
-def wow_answer(strategy: Optional[str], letter: str) -> Play:
+def wow_answer(strategy: Optional[str], letter: str, support: float = 50) -> Play:
     def play(stream: Stream) -> Game:
         session = web_api.GameSession()
         session.new_game(seed=71)
@@ -551,12 +609,17 @@ def wow_answer(strategy: Optional[str], letter: str) -> Play:
         program = session.program
         source = program.wow_signal.wow_source_system
         source._clear_civilization()
-        if strategy is not None:
+        if strategy == "dead":
+            bury(source, archive=True)
+        elif strategy is not None:
             source.has_civilization, source.true_strategy = True, strategy
             source.civilization_stage, source.civilization_type = civ_timeline.CivilizationStage.DIGITAL, "biological_pure"
-        program.generation = program.wow_signal.wow_response_gen - 1
+        program.generation, program.public_support = program.wow_signal.wow_response_gen - 1, support
         game = Game(stream, {"save": json.loads(json.dumps(program.to_dict())), "rng": 5})
-        wait(game, 3)
+        wait(game, 2)
+        game.do(RELOAD)
+        game.do("summary")
+        wait(game, 1)
         return game
     return play
 
@@ -579,6 +642,50 @@ def last_words(category: str, lived: int) -> Play:
         wait(game, 2)
         return game
     return play
+
+
+def scene(name: str) -> Play:
+    """One of the situations of `parity_scenes.py`."""
+    def play(stream: Stream) -> Game:
+        session = web_api.GameSession()
+        session.new_game(seed=71)
+        session.perform("wow_silent")
+        calls = SCENES[name](session.program)
+        save = json.loads(json.dumps(session.program.to_dict()))
+        game = Game(stream, {"save": save, "rng": STREAMS[name](save) if name in STREAMS else 5})
+        for call in calls:
+            game.do(*call)
+        return game
+    return play
+
+
+def old_save(name: str) -> Play:
+    def play(stream: Stream) -> Game:
+        game = Game(stream, {"save": saved(name), "rng": 5})
+        game.do("summary")
+        game.do(RELOAD)
+        game.do("choose_doctrine", {"tech": "genetic_pacification", "choice": 0})
+        wait(game, 25, talking=True)
+        game.do("undo")
+        return game
+    return play
+
+
+def before_a_game(stream: Stream) -> Game:
+    game = Game(stream, {})
+    for call in NO_GAME:
+        game.do(*call)
+    return game
+
+
+def beginnings(stream: Stream) -> Game:
+    """Forty first days, each with somebody else in the sky, and the answer of 1977 in every one."""
+    game = Game(stream, {})
+    for seed in range(100, 140):
+        game.do(NEW_GAME, {"seed": seed})
+        game.do("compose_director_message")
+        game.do("wow_reply", {"text": ""})
+    return game
 
 
 def doctrines() -> Dict[str, int]:
@@ -620,9 +727,13 @@ def games() -> Dict[str, Play]:
     for strategy in (None, "L", "LB", "LA"):
         for letter in ("", LETTERS[12]):
             found[f"wow-{strategy or 'nobody'}-{'own' if letter else 'standard'}"] = wow_answer(strategy, letter)
+    found["wow-dead"], found["wow-LA-fatal"] = wow_answer("dead", ""), wow_answer("LA", "", support=12)
     for category in SwanSongCategory:
         for lived in (80, 5000):
             found[f"last-words-{category.value}-{lived}"] = last_words(category.value, lived)
+    found.update({f"scene-{name}": scene(name) for name in SCENES})
+    found.update({f"save-{name}": old_save(name) for name in SAVES})
+    found["before-a-game"], found["beginnings"] = before_a_game, beginnings
     return found
 
 
@@ -652,6 +763,19 @@ def _stricter_crisis(message: Any, _events: Any, _event: Any, _choice: int, game
     return message
 
 
+def _ends_anyway(session: Any, _: Any) -> Any:
+    session.program.advance_generation()
+    return web_api._Result(True)
+
+
+def _any_number(params: Any, key: str) -> int:
+    """`parseInt`, more or less, where the engine means `int`."""
+    found = re.match(r"\s*([+-]?\d+)", str(params.get(key)))
+    if found is None:
+        raise web_api._ParamError(f"missing or invalid parameter '{key}' (expected an integer)")
+    return int(found.group(1))
+
+
 #: family of rules -> (the game it must show in, one small mistake in that family).
 MISTAKES: Dict[str, tuple] = {
     "support": ("short-neglect-silent", lambda: mock.patch.object(engine.ContactProgram, "QUIET_LOSS", 4)),
@@ -675,6 +799,12 @@ MISTAKES: Dict[str, tuple] = {
     "the demo": ("demo-balanced-silent", lambda: _after(demo_scenario, "still_in_flight", lambda x, *_: x[:-1])),
     "the score": ("short-balanced-silent", lambda: _after(web_api, "compute_score", lambda x, *_: x + 1)),
     "undo": ("anything-0", lambda: _after(web_api.GameSession, "_do_undo", _shaken_undo)),
+    "refusals": ("scene-crisis-waits", lambda: mock.patch.object(web_api.GameSession, "_do_advance_generation", _ends_anyway)),
+    "numbers as text": ("scene-crisis-waits", lambda: mock.patch.object(web_api, "_need_int", _any_number)),
+    "the speed of a strike": ("scene-overheard-fusion_strike", lambda: _after(passive_leakage.PassiveLeakageSystem, "calculate_travel_time", lambda x, *_: x + 1)),
+    "a rare text": ("scene-research-refused", lambda: _after(engine.ContactProgram, "tech_lock_reason", lambda x, *_: x and x + ".")),
+    "saves of earlier versions": ("save-old", lambda: mock.patch.object(engine, "TRAP_NOTE", engine.MESSAGE_NOTE)),
+    "calls before a game": ("before-a-game", lambda: _after(web_api.GameSession, "_undo_info", lambda x, *_: {**x, "depth": 1})),
     "saves": ("anything-1", lambda: _after(engine.StarSystem, "from_dict", _float_knowledge)),
 }
 
@@ -701,8 +831,10 @@ def fingerprint() -> str:
 def record(name: str, out: Path) -> Dict[str, Any]:
     logging.disable(logging.CRITICAL)
     with Stream() as stream:
+        paths().start()
         game = games()[name](stream)
         game.write(out / f"{name}.jsonl.gz")
+        taken = game.paths.stop()          # what follows repeats the game, or breaks it
         for family, (shown_in, mistake) in MISTAKES.items():
             if shown_in == name:
                 with mistake():
@@ -712,7 +844,33 @@ def record(name: str, out: Path) -> Dict[str, Any]:
             raise AssertionError(f"{name}: played again, the same actions gave another game")
     end = game.program
     return {"name": name, "steps": len(game.lines) - 1, "generation": end.generation,
-            "end": str(end.game_over_reason) if end.game_over else "", "met": dict(game.met)}
+            "end": str(end.game_over_reason) if end.game_over else "", "met": dict(game.met), "paths": taken}
+
+
+def written_texts() -> List[str]:
+    """The key of every text the engine writes: the first argument of each `textkeys.text("...", ...)`."""
+    found = set()
+    for path in (ROOT / "src").glob("*.py"):
+        if path.name in NOT_MOVED:
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if (isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "text" and node.args
+                    and isinstance(node.args[0], ast.Constant)):
+                found.add(node.args[0].value)
+    return sorted(found)
+
+
+def gap_report(met: Dict[str, int], seen: set) -> List[str]:
+    """What no game came to and nobody has answered for, and answers no longer needed."""
+    reasons: Dict[str, str] = {}
+    for row in GAPS.read_text(encoding="utf-8").splitlines():
+        if row.strip() and not row.startswith("#"):
+            gap, _, reason = row.rpartition(" || ")
+            reasons[gap] = reason
+    found = [*((name, "") for name in not_met(met)), *((gap, f"   (line {line})") for gap, line in gaps(seen))]
+    open_now = {gap for gap, _ in found}
+    return ([f"never played: {gap}{where}" for gap, where in found if not reasons.get(gap)]
+            + [f"played after all, strike it out of {GAPS.name}: {gap}" for gap in reasons if gap not in open_now])
 
 
 def not_met(met: Dict[str, int]) -> List[str]:
@@ -726,7 +884,7 @@ def not_met(met: Dict[str, int]) -> List[str]:
         *(f"{kind}: {defense}" for kind in ATTACK_TYPE_LABELS for defense in DEFENSES),
         *(f"doctrine {tech}: {choice}" for tech, choices in doctrines().items() for choice in range(choices)),
         *(f"technology {tech.id}" for tech in tree if not tech.researched),
-        "event genesis: ally", "event genesis: hostile", "text event.wow.silence", "text event.wow.friendly", "text event.wow.hostile",
+        "event genesis: ally", "event genesis: hostile", *(f"text {key}" for key in written_texts()),
     ]
     kinds = {name.split(":")[0] for name in met}
     return [name for name in wanted if name not in met] + sorted(
@@ -749,15 +907,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     names.sort(key=lambda name: not name.startswith("long"))          # the slow ones first
     with ProcessPoolExecutor(args.jobs) as pool:
         played = list(pool.map(record, names, [args.out] * len(names)))
+    seen = {way for row in played for way in row.pop("paths")}
     met = sum((Counter(row.pop("met")) for row in played), Counter())
     if not args.only:
         (args.out / "manifest.json").write_text(json.dumps(
             {"fingerprint": fingerprint(), "games": sorted(played, key=lambda row: row["name"]),
              "mistakes": {family: shown_in for family, (shown_in, _) in MISTAKES.items()}, "met": dict(sorted(met.items()))},
             ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-    missing = [] if args.only else not_met(met)
+    missing = [] if args.only else gap_report(met, seen)
     sys.stdout.write(f"{len(played)} games, {sum(row['steps'] for row in played)} steps\n"
-                     + "".join(f"never met: {name}\n" for name in missing))
+                     + "".join(f"{row}\n" for row in missing))
     return 1 if missing else 0
 
 

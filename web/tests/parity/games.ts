@@ -22,6 +22,7 @@ export type Draw =
   /** Put back to the state with this digest, which the stream has been in before. */
   | ["restore", string];
 
+/** What a player of any engine needs to begin the game. Empty: no game yet, and the stream at `seed(0)`. */
 export interface Start {
   seed?: number;
   scenario?: string;
@@ -31,8 +32,12 @@ export interface Start {
 }
 
 export interface Step {
-  /** The action and its parameters; null for the start. Parameters may be raw text. */
+  /**
+   * The action and its parameters; null for the start. Parameters may be raw text. `@reload`,
+   * `@load` and `@new_game` are the session's own `load(save())`, `load` and `new_game`.
+   */
   action: [id: string, params: Json] | null;
+  /** The answer as it came, but for `state`: whether it carried one. The state itself is `view`. */
   result: Json;
   view: Json;
   save: Json;

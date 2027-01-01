@@ -1,0 +1,354 @@
+# What no recorded game comes to, and why that is no gap in the comparison.
+#
+# `record_parity.py` fails on a way through the engine that is not listed here, and on a line here
+# that is played after all. A new line needs a look first: a way a player can take belongs in a game,
+# not in this list. Format:  file | function | what never happened || why
+
+# asked before: only stars with a last message, not found yet and studied to 20 %, get this far
+swan_song_messages.py | SwanSong.discover | never false: self.message or "" || asked before
+swan_song_messages.py | SwanSong.discover | never true: self.discovered || asked before
+swan_song_messages.py | SwanSong.ensure_message | never true: self.message || asked before
+swan_song_messages.py | SwanSongManager.discover_swan_song | never true: system_knowledge < 20 || asked before
+swan_song_messages.py | SwanSongManager.discover_swan_song | never true: system_name not in self.swan_songs || asked before
+text message.scan.no_song || asked before
+text message.scan.too_little_knowledge || asked before
+
+# asked before: the action is not offered then, and the facade refuses what is not offered
+genesis_project.py | GenesisProject.seed_world | never false: self.unlocked || asked before
+legacy_of_stars_v3.py | ContactProgram.advance_generation | never true: self.demo_ended || asked before
+legacy_of_stars_v3.py | ContactProgram.advance_generation | never true: self.pending_philosophical_event || asked before
+legacy_of_stars_v3.py | ContactProgram.consult_advisor | never false: self.ai_advisor_unlocked || asked before
+legacy_of_stars_v3.py | ContactProgram.handle_philosophical_event_choice | never false: self.pending_philosophical_event || asked before
+text message.advisor.locked || asked before
+text message.defend.no_threats || asked before
+text message.no_event_pending || asked before
+web_api.py | GameSession._do_defend | never false: warnings || asked before
+web_api.py | GameSession._do_respond_event | never None: event is None || asked before
+
+# asked before: the facade refuses such a call before the engine sees it
+ai_strategic_advisor.py | AIStrategicAdvisor.get_system_risk_assessment | never true: system_name not in program.star_systems || asked before
+demo_scenario.py | reference_actions | never false: 1 <= generation <= last + 1 || asked before
+genesis_project.py | GenesisProject.seed_world | never true: system.name not in game.star_systems || asked before
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never None: tech is None || asked before
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never false: 0 <= option_index < len(options) || asked before
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never false: tech.doctrine_choice || asked before
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | option_index = 0 || asked before
+legacy_of_stars_v3.py | ContactProgram.defend_diplomacy | never true: warning_index < 0 || asked before
+legacy_of_stars_v3.py | ContactProgram.defend_diplomacy | never true: warning_index >= len(self.pending_attack_warnings) || asked before
+legacy_of_stars_v3.py | ContactProgram.defend_emergency | never true: warning_index < 0 || asked before
+legacy_of_stars_v3.py | ContactProgram.defend_emergency | never true: warning_index >= len(self.pending_attack_warnings) || asked before
+legacy_of_stars_v3.py | ContactProgram.defend_evacuate | never true: warning_index < 0 || asked before
+legacy_of_stars_v3.py | ContactProgram.defend_evacuate | never true: warning_index >= len(self.pending_attack_warnings) || asked before
+legacy_of_stars_v3.py | ContactProgram.listen_for_swan_song | never true: system_name not in self.star_systems || asked before
+legacy_of_stars_v3.py | ContactProgram.research_tech | never true: tech.researched || asked before
+legacy_of_stars_v3.py | ContactProgram.research_tech | never true: tech_id not in self.technologies || asked before
+philosophical_events.py | PhilosophicalEvents.apply_choice_effects | never true: choice_index < 0 || asked before
+philosophical_events.py | PhilosophicalEvents.apply_choice_effects | never true: choice_index >= len(event.choices) || asked before
+text message.defend.no_such_threat || asked before
+text message.doctrine.none || asked before
+web_api.py | GameSession._invoke | never false: isinstance(action_id, str) || asked before
+web_api.py | GameSession._parse_params | never None: params_json is None || asked before
+web_api.py | GameSession._parse_params | never false: isinstance(params_json, str) || asked before
+
+# cannot be on entering the loop, which Python asks apart from its later turns: the end of the loop is played
+civ_timeline.py | generate_timeline | never false: origin_year + 100 * century <= horizon_year || cannot be on entering the loop, which Python asks apart from its later turns
+legacy_of_stars_v3.py | ContactProgram._start_new_game | never false: attempts < GEN8_30_GUARANTEE_ATTEMPTS || cannot be on entering the loop, which Python asks apart from its later turns
+
+# cannot be: a guard against a state no game and no save leads to
+ai_strategic_advisor.py | AIStrategicAdvisor._unanswered_message_lines | never None: expected is None || cannot be
+ai_strategic_advisor.py | AIStrategicAdvisor._unanswered_message_lines | never false: isinstance(entry, dict) || cannot be
+civ_timeline.py | CivState.from_dict | never false: stage || cannot be
+civ_timeline.py | CivState.to_dict | never false: self.stage || cannot be
+civ_timeline.py | CivTimeline.state_at | never false: state.alive || cannot be
+civ_timeline.py | _apply | never true: isinstance(event.value, CivilizationStage) || cannot be
+civ_timeline.py | generate_timeline | never None: first_change_year is None || cannot be
+civ_timeline.py | generate_timeline | never None: initial.stage is None || cannot be
+civ_timeline.py | generate_timeline | never false: initial.alive || cannot be
+civ_timeline.py | stage_for_age | return CivilizationStage(len(STAGE_AGE_THRESHOLDS)) || cannot be
+content.py | ContentBank._params | except ValueError: || cannot be
+content.py | ContentBank._params | never false: isinstance(value, str) || cannot be
+content.py | ContentBank._params | never true: source not in values || cannot be
+content.py | ContentBank._written | never None: template_id is None || cannot be
+content.py | ContentBank.fill.<locals>.shown | never false: name in values || cannot be
+content.py | _duration_reference | never false: isinstance(years, int) || cannot be
+content.py | _duration_reference | never true: isinstance(years, bool) || cannot be
+content.py | _person_reference | never false: isinstance(value, str) || cannot be
+content.py | _person_reference | never false: value.strip() || cannot be
+content.py | _traits_reference | never false: isinstance(value, str) || cannot be
+content.py | _traits_reference | never false: value || cannot be
+demo_scenario.py | still_in_flight | never false: WOW_ARRIVAL_GENERATION > generation || cannot be
+demo_scenario.py | still_in_flight | never false: any(system["name"] == WOW_SOURCE_NAME for system in view["systems"]) || cannot be
+genesis_project.py | GenesisProject.advance_generation | never None: world.greeting_arrival_gen is not None || cannot be
+genesis_project.py | GenesisProject.seed_world | never None: stats is not None || cannot be
+genesis_project.py | GenesisProject.seed_world | never false: callable(note) || cannot be
+genesis_project.py | GenesisProject.seed_world | never true: getattr(system, "is_seeded", False) || cannot be
+genesis_project.py | SeededWorld.__init__ | never None: arrival_gen is None || cannot be
+legacy_of_stars_v3.py | ContactProgram._apply_tech_special_effect | never false: hasattr(self, 'integration') || cannot be
+legacy_of_stars_v3.py | ContactProgram._compose_alien_reply | never None: them is not None || cannot be
+legacy_of_stars_v3.py | ContactProgram._launch_fleet | never None: launch_year is None || cannot be
+legacy_of_stars_v3.py | ContactProgram._log_system_profile | never None: system.civilization_stage is None || cannot be
+legacy_of_stars_v3.py | ContactProgram._mark_message_replied | never false: isinstance(entry, dict) || cannot be
+legacy_of_stars_v3.py | ContactProgram._next_reply_window.<locals>.<genexpr> | never false: g > self.generation || cannot be
+legacy_of_stars_v3.py | ContactProgram._observe_sky | never false: after.stage || cannot be
+legacy_of_stars_v3.py | ContactProgram._pending_catalog_entries | never false: n not in self.star_systems || cannot be
+legacy_of_stars_v3.py | ContactProgram._process_passive_leakage | never false: now.stage || cannot be
+legacy_of_stars_v3.py | ContactProgram._reply_context | never None: them is not None || cannot be
+legacy_of_stars_v3.py | ContactProgram._reply_context | never false: their_stage || cannot be
+legacy_of_stars_v3.py | ContactProgram._reveal_launches | never None: source is None || cannot be
+legacy_of_stars_v3.py | ContactProgram._schedule_attack | never None: system.civilization_stage is not None || cannot be
+legacy_of_stars_v3.py | ContactProgram._schedule_attack | never false: arrival_gen > self.generation || cannot be
+legacy_of_stars_v3.py | ContactProgram._sky_change_text | never false: after.stage || cannot be
+legacy_of_stars_v3.py | ContactProgram.listen_for_swan_song | never false: "research_points" in rewards || cannot be
+legacy_of_stars_v3.py | ContactProgram.note_player_action | never false: action || cannot be
+legacy_of_stars_v3.py | ContactProgram.note_player_action | never false: summary || cannot be
+legacy_of_stars_v3.py | ContactProgram.research_price | never false: hasattr(self, "swan_song_manager") || cannot be
+legacy_of_stars_v3.py | ContactProgram.research_tech | never false: hasattr(self, 'swan_song_manager') || cannot be
+legacy_of_stars_v3.py | ContactProgram.send_message | never false: them.stage || cannot be
+legacy_of_stars_v3.py | ContactProgram.send_message.<locals>.can_answer | never None: state.stage is not None || cannot be
+legacy_of_stars_v3.py | StarSystem._state_from_fields | never None: silent is not None || cannot be
+legacy_of_stars_v3.py | StarSystem.describe_civilization | never None: year_now is not None || cannot be
+legacy_of_stars_v3.py | StarSystem.observation_summary | never false: state.stage || cannot be
+legacy_of_stars_v3.py | StarSystem.observed_silent_years | never None: state.died_year is None || cannot be
+legacy_of_stars_v3.py | StarSystem.observed_silent_years | never true: state.alive || cannot be
+legacy_of_stars_v3.py | StarSystem.observed_swan_song | never None: year_now is None || cannot be
+legacy_of_stars_v3.py | StarSystem.record_observation | always None: summary is not None || cannot be
+legacy_of_stars_v3.py | StarSystem.record_observation | never None: history is None || cannot be
+legacy_of_stars_v3.py | StarSystem.refresh_observation | never false: self.has_civilization || cannot be
+legacy_of_stars_v3.py | _selection_has_early_sky_promise | never None: timeline is None || cannot be
+legacy_of_stars_v3.py | keyed | never false: value || cannot be
+legacy_of_stars_v3.py | observed_change | never None: after is None || cannot be
+legacy_of_stars_v3.py | observed_change | never None: after.died_year is not None || cannot be
+legacy_of_stars_v3.py | observed_change | never None: before is None || cannot be
+legacy_of_stars_v3.py | observed_change | never false: after.alive || cannot be
+legacy_of_stars_v3.py | observed_change | never false: after.stage || cannot be
+legacy_of_stars_v3.py | observed_change | never false: before.stage || cannot be
+legacy_of_stars_v3.py | public_message_fate | never None: expected is not None || cannot be
+passive_leakage.py | PassiveLeakageSystem.calculate_detection_probability | never true: distance <= 0 || cannot be
+philosophical_events.py | PhilosophicalEvents._initialize_events.<locals>.<lambda> | never false: game.generation >= 35 and len([s for s in game.star_systems.values() if s.knowledge > 50]) >= 2 || cannot be
+philosophical_events.py | PhilosophicalEvents.apply_choice_effects | never false: hasattr(game, "resolve_mirror_contact") || cannot be
+save_manager.py | serialize | never false: program.current_director || cannot be
+summary.py | build_summary | never false: system.civilization_stage || cannot be
+textkeys.py | _plain | never None: value is None || cannot be
+textkeys.py | _plain | never None: value.key is not None || cannot be
+textkeys.py | _plain | never false: isinstance(value, dict) || cannot be
+textkeys.py | _plain | never false: isinstance(value.get("key"), str) || cannot be
+textkeys.py | fields | never None: value is None || cannot be
+textkeys.py | fields | never false: english || cannot be
+textkeys.py | ref | never None: value.key is not None || cannot be
+textkeys.py | restore | never false: isinstance(reference.get("key"), str) || cannot be
+textkeys.py | template_fields | never false: str(value) || cannot be
+textkeys.py | text | never false: isinstance(english, str) || cannot be
+textkeys.py | text | never false: isinstance(key, str) || cannot be
+textkeys.py | text | never false: key || cannot be
+web_api.py | GameSession._do_advance_generation | never true: program.generation <= before || cannot be
+web_api.py | GameSession._do_advance_generation | never true: program.message || cannot be
+web_api.py | GameSession._do_consult_advisor | never false: program.advisor_consulted_this_gen and not before || cannot be
+web_api.py | GameSession._do_research_tech | never false: tech.doctrine_choice || cannot be
+web_api.py | GameSession._drop_undo | never false: self._undo_stack || cannot be
+web_api.py | GameSession._drop_undo | never false: self._undo_stack[-1] is snapshot || cannot be
+web_api.py | GameSession._push_undo | never None: self.program is None || cannot be
+web_api.py | GameSession.perform | never None: result is not None || cannot be
+wow_signal_event.py | WOWSignalEvent.resolve_response | never None: self.wow_source_system is None || cannot be
+wow_signal_event.py | _could_emit_burst | never false: state.alive and state.stage is not None and state.stage.value >= CivilizationStage.EARLY_RADIO.value || cannot be
+
+# cannot be: every action takes the events away
+legacy_of_stars_v3.py | ContactProgram.emit | never true: len(self.events) > 500 || cannot be
+
+# cannot be: funding has just been set to 20 at least
+legacy_of_stars_v3.py | ContactProgram.advance_generation | never true: self.funding < 20 || cannot be
+
+# cannot be: in that generation the answer is given, whatever it is
+summary.py | build_summary | never false: program.generation < wow.wow_response_gen || cannot be
+
+# cannot be: leakage is first counted in generation 2, in 2002
+passive_leakage.py | PassiveLeakageSystem.loudness | never true: year <= LOUDNESS_PEAK_YEAR || cannot be
+
+# cannot be: no two stages lie within one century
+civ_timeline.py | generate_timeline | never true: stage_events[next_stage_index].year <= century_start || cannot be
+
+# cannot be: tests/ hold the reference line of the demo to every step
+web_api.py | GameSession._do_demo_replay | never false: result.ok || cannot be
+
+# cannot be: that question is asked once in a game
+legacy_of_stars_v3.py | ContactProgram._spawn_mirror_system | never true: f"Technosignature TS-{n}" in self.star_systems || cannot be
+
+# cannot be: the recorder refuses a game in which it happens
+web_api.py | GameSession._invoke | except Exception as exc: # noqa: BLE001 - the bridge must never raise || cannot be
+
+# cannot be: the year 1 is never so far back; the farthest light is from 177
+legacy_of_stars_v3.py | format_year | never false: year > 0 || cannot be
+
+# cannot be: what stands before it does not end the game
+legacy_of_stars_v3.py | ContactProgram._check_philosophical_victory | never true: self.game_over || cannot be
+legacy_of_stars_v3.py | ContactProgram.advance_generation | never true: self.game_over || cannot be
+
+# chance: 64 attempts would all have to fail
+wow_signal_event.py | _write_burst_sender | never called || chance
+wow_signal_event.py | create_wow_source_system | never false: _could_emit_burst(system, emission_year) || chance
+
+# console: called by the console game or by tests, never through the facade
+civ_timeline.py | CivTimeline.died_year | never called || console
+integration_progress.py | IntegrationProgress.get_display_message | never called || console
+legacy_of_stars_v3.py | ContactProgram.add_star_system | never false: announce || console
+legacy_of_stars_v3.py | ContactProgram.get_philosophical_event_display | never called || console
+legacy_of_stars_v3.py | ContactProgram.undiscovered_swan_songs | never called || console
+passive_leakage.py | PassiveLeakageSystem.get_leakage_multiplier | never called || console
+save_manager.py | autosave | never called || console
+save_manager.py | list_saves | never called || console
+save_manager.py | load_game | never called || console
+save_manager.py | save_game | never called || console
+save_manager.py | save_path | never called || console
+save_manager.py | serialize | never true: label or "" || console
+save_manager.py | slugify | never called || console
+swan_song_messages.py | SwanSongManager.get_all_swan_songs_status | never called || console
+textkeys.py | Text.__getnewargs__ | never called || console
+textkeys.py | recording | never called || console
+textkeys.py | text | nothing ever in: _recorders || console
+textkeys.py | text | recorder.add(key) || console
+web_api.py | action_ids | never called || console
+
+# data: nothing in today's data files is so; the code is there for data that would be
+content.py | ContentBank._pick | never None: template is not None || data
+content.py | ContentBank._pick | never false: variants || data
+content.py | ContentBank._reply | never false: block.get(civ_type or "any") or block.get("any") || data
+content.py | ContentBank._reply | never false: civ_type or "any" || data
+content.py | ContentBank._reply | never false: data.get(strategy) or data.get("LR") or {} || data
+content.py | ContentBank._swan_song | never None: textkeys.ref(suffix) is not None || data
+content.py | ContentBank._swan_song | never None: textkeys.ref(text) is not None || data
+content.py | ContentBank._swan_song | never false: suffixes || data
+content.py | _person_reference | never false: key in known || data
+content.py | _person_reference | never true: all(isinstance(part, str) for part in parts) || data
+demo_scenario.py | begin | never None: entry is None || data
+demo_scenario.py | begin | never false: name in program.undiscovered || data
+demo_scenario.py | begin | never true: name in program.star_systems || data
+discoveries.py | _question.<locals>.may_be_asked | never false: name in game.discoveries and game.current_year >= entry["year"] and ("needs_technology" not in asked or bool(technology and technology.researched)) || data
+discoveries.py | _question.<locals>.may_be_asked | never false: technology and technology.researched || data
+discoveries.py | _question.<locals>.may_be_asked | never true: "needs_technology" not in asked or bool(technology and technology.researched) || data
+discoveries.py | in_force | never false: entry["status"] != "refuted" || data
+legacy_of_stars_v3.py | ContactProgram._apply_tech_special_effect | never true: tech.special == "integration_60" || data
+legacy_of_stars_v3.py | ContactProgram._apply_tech_special_effect | never true: tech.special == "reduces_leakage" || data
+legacy_of_stars_v3.py | ContactProgram._researched | never false: tech and tech.researched || data
+legacy_of_stars_v3.py | ContactProgram._start_new_game | never false: tech || data
+legacy_of_stars_v3.py | ContactProgram.add_star_system | never false: system.spectral_type || data
+legacy_of_stars_v3.py | ContactProgram.add_star_system | never false: system.spectral_type or "unknown type" || data
+legacy_of_stars_v3.py | ContactProgram.available_technologies.<locals>.<genexpr> | never false: p in self.technologies and self.technologies[p].researched || data
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never false: "integration" in effects || data
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never false: "public_support" in effects || data
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never false: details || data
+legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never true: "funding" in effects || data
+legacy_of_stars_v3.py | ContactProgram.focus_research | knowledge_gain += 2 || data
+legacy_of_stars_v3.py | ContactProgram.focus_research | never true: "deep_space_listening" in self.technologies || data
+legacy_of_stars_v3.py | ContactProgram.research_tech | never false: prereq_id in self.technologies || data
+legacy_of_stars_v3.py | ContactProgram.research_tech | never true: prereq_id not in self.technologies || data
+legacy_of_stars_v3.py | Technology.__init__ | never false: doctrine_choice.get("options") || data
+legacy_of_stars_v3.py | habitability_weight | never false: core || data
+philosophical_events.py | PhilosophicalEvents._initialize_events.<locals>.<lambda> | never false: "neural_interface" in game.technologies and game.technologies["neural_interface"].researched || data
+text event.system_discovered_untyped || data
+text message.doctrine.adopted || data
+text message.doctrine.funding || data
+text message.effect.cloaking || data
+text message.effect.integration_60 || data
+wow_signal_event.py | create_wow_source_system | always None: existing is not None || data
+
+# data: the eight nearest stars, which a game begins among, are all nearer
+legacy_of_stars_v3.py | _selection_has_early_sky_promise | never true: system.distance > _GUARANTEE_MAX_DISTANCE_LY || data
+
+# default: the callers always give the value, and it is never empty
+civ_timeline.py | CivTimeline.has_swan_song | never false: event.value or {} || default
+content.py | ContentBank._params | never false: ctx or {} || default
+content.py | ContentBank.alien_reply | never false: ctx or {} || default
+content.py | ContentBank.compose | never false: request.intent or "" || default
+content.py | ContentBank.director_message | never false: ctx or {} || default
+content.py | ContentBank.fill | never false: ctx or {} || default
+content.py | ContentBank.special | never false: ctx or {} || default
+content.py | ContentBank.swan_song | never false: ctx or {} || default
+content.py | ContentBank.wow_friendly | never false: ctx or {} || default
+legacy_of_stars_v3.py | ContactProgram.compose_director_message | never false: traits.lower() or "hopeful" || default
+legacy_of_stars_v3.py | ContactProgram.generate_director | never false: [n for n in first_names if n != previous_first] or first_names || default
+legacy_of_stars_v3.py | ContactProgram.generate_director | never false: [n for n in last_names if n != previous_last] or last_names || default
+legacy_of_stars_v3.py | ContactProgram.tech_level | never false: getattr(self, "technologies", None) or {} || default
+swan_song_messages.py | SwanSong.ensure_message | never false: content or ContentBank() || default
+swan_song_messages.py | SwanSongManager.__init__ | never false: content or ContentBank() || default
+web_api.py | GameSession.perform | never false: program.message or "" || default
+
+# files: what happens when a data file is missing or broken; the new core carries its data inside
+content.py | ContentBank._load | except (OSError, json.JSONDecodeError) as exc: || files
+content.py | _known_person_keys | except (OSError, json.JSONDecodeError) as exc: || files
+demo_scenario.py | load | except (OSError, json.JSONDecodeError) as exc: || files
+demo_scenario.py | load | never true: spec.get("scenario") != scenario || files
+demo_scenario.py | new_program | always None: data_dir is not None || files
+demo_scenario.py | reference_actions | never true: len(play["generations"]) < generation - 1 || files
+legacy_of_stars_v3.py | ContactProgram.__init__ | always None: data_dir is None || files
+legacy_of_stars_v3.py | ContactProgram.generate_star_systems | never false: catalog || files
+legacy_of_stars_v3.py | ContactProgram.load_tech_tree | except Exception as e: || files
+legacy_of_stars_v3.py | ContactProgram.load_tech_tree | never false: path.exists() || files
+legacy_of_stars_v3.py | load_star_catalog | except (OSError, json.JSONDecodeError) as exc: || files
+web_api.py | GameSession.__init__ | always None: data_dir is not None || files
+web_api.py | GameSession._do_demo_replay | always None: self.data_dir is not None || files
+
+# last case: the code asks for the last possible case by name; there is no other
+civ_timeline.py | _apply | never false: event.kind == "extinct" || last case
+content.py | ContentBank.compose | never false: request.kind == SPECIAL || last case
+legacy_of_stars_v3.py | ContactProgram._apply_tech_special_effect | never false: tech.special == "hybrid_civilization_complete" || last case
+legacy_of_stars_v3.py | ContactProgram._sky_change_text | never false: change == "activity" || last case
+passive_leakage.py | PassiveLeakageSystem.calculate_travel_time | never false: attack_type == "fusion" || last case
+text event.sky_change.other || last case
+
+# log only: the words go to the log file, never into an answer
+text fermi.reason.attack_struck || log only
+text fermi.reason.diplomacy || log only
+text fermi.reason.swan_song || log only
+text fermi.reason.transition || log only
+
+# never set: no rule destroys a colony
+demo_scenario.py | still_in_flight | never true: world["is_destroyed"] || never set
+genesis_project.py | GenesisProject.advance_generation | never true: world.is_destroyed || never set
+
+# online: a text written by a language model; the new core has the written texts only
+ai_manager.py | AIManager.__init__ | never false: bool(offline) or os.getenv("LOS_OFFLINE") == "1" || online
+ai_manager.py | AIManager.__init__ | never true: provider_alias or os.getenv("AI_PROVIDER") or self.config.get("default_provider") || online
+ai_manager.py | AIManager._api_key | never called || online
+ai_manager.py | AIManager._auth_headers | never called || online
+ai_manager.py | AIManager._call_anthropic | never called || online
+ai_manager.py | AIManager._call_ollama | never called || online
+ai_manager.py | AIManager._call_openai | never called || online
+ai_manager.py | AIManager._post_json | never called || online
+ai_manager.py | AIManager._probe | never called || online
+ai_manager.py | AIManager.describe | never false: self.offline || online
+ai_manager.py | AIManager.generate_text | never called || online
+ai_manager.py | AIManager.get_provider | if self.config: || online
+ai_manager.py | AIManager.get_provider | never false: alias || online
+ai_manager.py | AIManager.get_provider | never false: provider.get("alias") == alias || online
+ai_manager.py | AIManager.is_available | if self._available is None: || online
+ai_manager.py | AIManager.is_available | never false: self.offline || online
+ai_manager.py | AIManager.load_config | except FileNotFoundError: || online
+ai_manager.py | AIManager.load_config | return {} || online
+ai_manager.py | load_dotenv | for raw in lines: || online
+ai_strategic_advisor.py | AIStrategicAdvisor._build_context | never called || online
+ai_strategic_advisor.py | AIStrategicAdvisor._format_advice | never called || online
+ai_strategic_advisor.py | AIStrategicAdvisor.analyze_game_state | except Exception as exc: # noqa: BLE001 - advisor must always answer || online
+ai_strategic_advisor.py | AIStrategicAdvisor.analyze_game_state | never None: self.ai_manager is not None || online
+ai_strategic_advisor.py | AIStrategicAdvisor.analyze_game_state | never true: self.ai_manager.is_available() || online
+content.py | ContentBank.__init__ | always None: provider is not None || online
+legacy_of_stars_v3.py | ContactProgram.__init__ | never None: offline is None || online
+legacy_of_stars_v3.py | ContactProgram.__init__ | never false: bool(offline) or os.getenv("LOS_OFFLINE") == "1" || online
+legacy_of_stars_v3.py | ContactProgram._ai_text | except Exception as exc: # noqa: BLE001 - flavour text must never break the game || online
+legacy_of_stars_v3.py | ContactProgram._ai_text | never true: self.ai_available() || online
+legacy_of_stars_v3.py | ContactProgram._build_tech_context | never false: legacy || online
+legacy_of_stars_v3.py | ContactProgram._build_tech_context | never false: researched || online
+legacy_of_stars_v3.py | ContactProgram._compose_alien_reply | never true: text || online
+legacy_of_stars_v3.py | ContactProgram.ai_available | never false: self.offline || online
+legacy_of_stars_v3.py | ContactProgram.compose_director_message | never true: text || online
+legacy_of_stars_v3.py | ContactProgram.compose_wow_response | never true: text || online
+swan_song_messages.py | SwanSong._prompt | never called || online
+swan_song_messages.py | SwanSong.ensure_message | never None: ai is not None || online
+swan_song_messages.py | SwanSong.ensure_message | never true: ai.is_available() || online
+swan_song_messages.py | SwanSong.ensure_message | never true: text || online
+text_provider.py | TextProvider.compose | never called || online
+
+# read once: it was read before the watching began, and is kept
+discoveries.py | register | never called || read once
+
+# words: the refusal quotes the error of Python itself; the new core says the same in its own words
+save_manager.py | deserialize | except (KeyError, TypeError, ValueError) as exc: || words
+save_manager.py | deserialize | except json.JSONDecodeError as exc: || words

@@ -29,7 +29,7 @@ Pyodide needs a server.
 | `npm run dev` | engine.zip, then Vite with live reload on port 5173 |
 | `npm run typecheck` | `tsc --noEmit`, strict |
 | `npm run unit` | Vitest: `tests/unit/**`, pure modules, no browser |
-| `npm run parity` | The TypeScript core (`src/core/`) against games the Python engine plays and records; about a minute, needs Python |
+| `npm run parity` | The TypeScript core (`src/core/`) against games the Python engine plays and records; about a minute, needs Python. Fails on any way through the engine no game takes, unless `scripts/parity_gaps.txt` says why |
 | `npm test` | Playwright: builds, serves on port 4173, runs `tests/**/*.spec.ts` |
 | `npm run shot -- --params "demo=1&gen=3&lang=ru" --out a.png` | one frame of the game |
 | `npm run shot:store` | the store frames in every language, into `store-frames/` |

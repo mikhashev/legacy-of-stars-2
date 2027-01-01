@@ -75,7 +75,8 @@ describe("every recorded game", () => {
   it("dates every letter and every ark as the core does", () => {
     let letters = 0;
     let arks = 0;
-    for (const { name } of games) {
+    // The scenes and the old saves hold letters and arks put there by hand.
+    for (const { name } of games.filter((game) => !/^(scene|save)-/.test(game.name))) {
       let last: Json = null;
       for (const step of readGame(name).steps) last = step.save;
       const save = plain(last) as SavedGame;
