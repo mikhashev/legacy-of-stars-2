@@ -51,10 +51,17 @@ export function fixed(x: number, digits: number, signed = false): string {
 /** `f"{x:.1%}"`. */
 export const percent = (x: number, digits: number): string => `${fixed(x * 100, digits)}%`;
 
-/** `round(x, digits)`, and without digits `round(x)`: half to even, where `Math.round` goes up. */
-export function round(x: number, digits = 0): number {
-  return Number.isFinite(x) ? Number(fixed(x, digits)) : x;
+/** A whole number of Python has no minus zero, which JavaScript makes of -0.4. */
+const whole = (x: number): number => x + 0;
+
+/** `round(x, digits)`, and without digits the integer `round(x)`: half to even, where `Math.round` goes up. */
+export function round(x: number, digits?: number): number {
+  if (!Number.isFinite(x)) return x;
+  return digits === undefined ? whole(Number(fixed(x, 0))) : Number(fixed(x, digits));
 }
+
+/** `int(x)`: towards zero. */
+export const int = (x: number): number => whole(Math.trunc(x));
 
 /**
  * `sum(...)`. From 3.12 on Python keeps what each addition of floats loses and adds it at the

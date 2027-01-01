@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from scripts import timeline_table
+from scripts import star_table, timeline_table
 from tests import core_reference
 
 
@@ -14,6 +14,9 @@ class CoreReferenceTest(unittest.TestCase):
     def test_the_histories_are_what_python_rolls(self):
         self.assertEqual(timeline_table.SMALL.read_text(encoding="utf-8"), timeline_table.text(timeline_table.FEW),
                          "run scripts/timeline_table.py")
+
+    def test_the_stars_are_what_python_makes(self):
+        self.assertEqual(star_table.SMALL.read_text(encoding="utf-8"), star_table.text(star_table.SEEDS), "run scripts/star_table.py")
 
 
 if __name__ == "__main__":

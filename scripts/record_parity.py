@@ -43,7 +43,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
-from scripts import auto_playtest, timeline_table  # noqa: E402
+from scripts import auto_playtest, star_table, timeline_table  # noqa: E402
 from scripts.parity_paths import GAPS, NOT_MOVED, Paths, gaps  # noqa: E402
 from scripts.parity_scenes import NO_GAME, SAVES, RELEASES, SCENES, STREAMS, bury, neighbour_of, saved  # noqa: E402
 from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, textkeys, web_api  # noqa: E402
@@ -853,6 +853,16 @@ def record(name: str, out: Path) -> Dict[str, Any]:
             "end": str(end.game_over_reason) if end.game_over else "", "met": dict(game.met), "paths": taken}
 
 
+#: What is compared apart from games, for many more seeds than the small tables in git have.
+TABLES: Dict[str, Callable[[], str]] = {"timelines": lambda: timeline_table.text(range(1000)), "stars": lambda: star_table.text(range(1, 151))}
+
+
+def write_table(name: str, out: Path) -> None:
+    logging.disable(logging.CRITICAL)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{name}.json.gz").write_bytes(gzip.compress(TABLES[name]().encode("utf-8"), 5, mtime=0))
+
+
 def written_texts() -> List[str]:
     """The key of every text the engine writes: the first argument of each `textkeys.text("...", ...)`."""
     found = set()
@@ -912,7 +922,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         (args.out / "manifest.json").unlink()
     names.sort(key=lambda name: not name.startswith("long"))          # the slow ones first
     with ProcessPoolExecutor(args.jobs) as pool:
+        tables = [] if args.only else [pool.submit(write_table, name, args.out) for name in TABLES]
         played = list(pool.map(record, names, [args.out] * len(names)))
+        for table in tables:
+            table.result()
     seen = {way for row in played for way in row.pop("paths")}
     met = sum((Counter(row.pop("met")) for row in played), Counter())
     if not args.only:
@@ -920,7 +933,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             {"fingerprint": fingerprint(), "games": sorted(played, key=lambda row: row["name"]),
              "mistakes": {family: shown_in for family, (shown_in, _) in MISTAKES.items()}, "met": dict(sorted(met.items()))},
             ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
-        (args.out / "timelines.json.gz").write_bytes(gzip.compress(timeline_table.text(range(1000)).encode("utf-8"), 5, mtime=0))
     missing = [] if args.only else gap_report(met, seen)
     sys.stdout.write(f"{len(played)} games, {sum(row['steps'] for row in played)} steps\n"
                      + "".join(f"{row}\n" for row in missing))

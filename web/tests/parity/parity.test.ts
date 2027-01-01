@@ -10,12 +10,16 @@ import { describe, expect, it } from "vitest";
 import { PyRandom, type RandomState } from "../../src/core/random";
 import { helpText } from "../../src/core/help";
 import { repr } from "../../src/core/python";
-import { arkGenerations, centiLightYears, oneWayGenerations } from "../../src/core/time";
+import { refreshObservation } from "../../src/core/observed";
+import { readStar, writeStar, type SavedStar } from "../../src/core/starSave";
+import { starView } from "../../src/core/starView";
+import { arkGenerations, centiLightYears, oneWayGenerations, yearOfGeneration } from "../../src/core/time";
+import { gameInTypeScript, ratesInTypeScript } from "../unit/core/starTable";
 import { againInTypeScript } from "../unit/core/timelineTable";
 import { differs, firstDifference, plain } from "./compare";
-import { floatsOf, manifest, pythonSource, readGame, readMistake, readTimelines, type Json, type Step } from "./games";
+import { floatsOf, manifest, pythonSource, readGame, readMistake, readStarTable, readTimelines, type Json, type Step } from "./games";
 
-const { games, mistakes } = manifest();
+const { games, mistakes, met } = manifest();
 /** Of `src/legacy_of_stars_v3.py`; the core has it from step 7 on. */
 const CONTACT_VICTORY_GOAL = Number(/^CONTACT_VICTORY_GOAL = (\d+)/m.exec(pythonSource("legacy_of_stars_v3.py"))![1]);
 
@@ -73,7 +77,9 @@ function drawAgain(steps: Iterable<Step>): void {
 }
 
 interface SavedGame {
-  star_systems: { name: string; distance: number; messages_sent: { generation: number; arrival_gen: number }[] }[];
+  state: { generation: number };
+  star_systems: SavedStar[];
+  wow_signal: { outcome: string | null };
   genesis: { worlds: { system_name: string; seed_gen: number; arrival_gen: number }[] };
 }
 
@@ -105,6 +111,57 @@ describe("every recorded game", () => {
     expect([...met].sort()).toEqual(["L to LR", "LA to LR", "LB to LBA", "LB to LR", "LR to L", "LR to LA", "LR to LB", "attitude", "extinct", "stage"]);
   });
 
+  it("makes the same stars in 150 games, and sees the same of them", () => {
+    const { games: rolled, ...rates } = readStarTable();
+    expect(differs(rates, ratesInTypeScript({ games: [], ...rates }))).toBeNull();
+    for (const game of rolled) expect(differs(game, gameInTypeScript(game)), `seed ${game.seed}`).toBeNull();
+    expect(rolled.length).toBe(150);
+  });
+
+  const looked = { stars: 0, fromFirstSave: 0, texts: new Set<string>() };
+  it.each(games.map((game) => game.name))("%s: every star is saved, and shown to the player, the same", (name) => {
+    const game = readGame(name);
+    // A star nothing was done to is the same object from step to step, and is looked at once a year.
+    const seen = new Map<Json, number>();
+    let first = game.start.save !== undefined;
+    for (const step of game.steps) {
+      if (step.save === null) continue;
+      const stars = (step.save as { star_systems: Json[] }).star_systems;
+      const shown = (step.view as { systems: Json[] }).systems;
+      const save = step.save as unknown as SavedGame;
+      const { generation } = plain(save.state as unknown as Json) as SavedGame["state"];
+      if (first) {
+        // From the save the game was begun with, as old as it may be.
+        const begun = (plain(game.start.save!) as SavedGame).star_systems;
+        begun.forEach((star, at) => {
+          const read = readStar(star);
+          refreshObservation(read, yearOfGeneration(generation));
+          looked.fromFirstSave += 1;
+          expect(differs(stars[at], writeStar(read)), `${star.name}, read from the first save`).toBeNull();
+        });
+        first = false;
+      }
+      stars.forEach((saved, at) => {
+        if (seen.get(saved) === generation) return;
+        seen.set(saved, generation);
+        const star = readStar(plain(saved) as SavedStar);
+        expect(differs(saved, writeStar(star)), `${star.name}, ${JSON.stringify(step.action)}`).toBeNull();
+        const view = starView(star, at + 1, { generation, wowSettled: save.wow_signal.outcome !== null });
+        looked.stars += 1;
+        looked.texts.add(String(view.description_key));
+        expect(differs(shown[at], view), `${star.name}, ${JSON.stringify(step.action)}`).toBeNull();
+      });
+    }
+  });
+
+  it("has looked at enough stars, and at every kind of text about one", () => {
+    expect(looked.stars).toBeGreaterThan(30_000);
+    expect(looked.fromFirstSave).toBeGreaterThan(200);
+    const dossier = Object.keys(met).flatMap((name) => /^text (dossier\.(?!obs\.).*)/.exec(name)?.[1] ?? []);
+    expect([...looked.texts].filter((key) => key !== "undefined").sort()).toEqual(dossier.sort());
+    expect(dossier.length).toBeGreaterThan(8);
+  });
+
   it("gives the same help", () => {
     const help = [...readGame("before-a-game").steps].find((step) => step.action?.[0] === "help")!;
     expect((help.result as { message: string }).message).toBe(helpText(CONTACT_VICTORY_GOAL));
@@ -120,7 +177,7 @@ describe("every recorded game", () => {
       const save = plain(last) as SavedGame;
       const distance = new Map(save.star_systems.map((star) => [star.name, star.distance]));
       for (const star of save.star_systems)
-        for (const letter of star.messages_sent) {
+        for (const letter of star.messages_sent as { generation: number; arrival_gen: number }[]) {
           expect(letter.arrival_gen - letter.generation, `${name}: a letter to ${star.name}`).toBe(oneWayGenerations(centiLightYears(star.distance)));
           letters += 1;
         }
