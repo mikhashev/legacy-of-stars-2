@@ -33,8 +33,11 @@ class GameSession:
 - `offline` — defaults to `True`; the browser build has no `urllib`, so the engine uses its written
   content bank instead of an LLM.
 - `state()` and `save()` raise `RuntimeError` before `new_game()`/`load()`. `load()` raises
-  `save_manager.SaveError` for text that is not a save of format version 1. `perform()` never
-  raises: every failure comes back as `ok: false`.
+  `save_manager.SaveError` for text that is not a save of format version 1; its text is one of
+  three keyed ones (`message.save.not_a_save`, `.other_version`, `.damaged`), and the game in
+  progress, its undo and its random stream stay as they were. In the browser the worker answers
+  `{"refused": {key, params}, "message"}` instead and `EngineBridge.load` rejects with
+  `SaveRefused`. `perform()` never raises: every failure comes back as `ok: false`.
 - `new_game()` and `load()` discard any events queued during construction, so the event stream a
   front-end sees comes only from `perform()`.
 - Saves are byte-compatible with the console's `saves/*.json`.

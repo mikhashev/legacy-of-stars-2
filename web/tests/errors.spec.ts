@@ -134,3 +134,19 @@ test("the debug parameters: scene only, reduced effects, mute, a selected star",
   await expect(page.locator(`[data-testid="region-dossier"][data-system=${JSON.stringify(nearest.name)}]`)).toBeVisible();
   await expect(app).not.toHaveAttribute("data-ui", "0");
 });
+
+test("a file that is no save is refused in the player's language, and the game goes on", async ({ page, lang }) => {
+  await open(page, "", lang);
+  await newGame(page, 7);
+  const before = await state(page);
+  const say = (text: string) => page.evaluate((save) => window.__los!.load(save).then(() => "loaded", (e: Error) => e.message), text);
+  expect(await say("{")).toBe("this is not a Legacy of Stars save file");
+  expect(await say('{"format_version": 1, "program": {}}')).toBe("the save file is damaged");
+  expect(await state(page)).toEqual(before);
+
+  await open(page, "", lang);
+  await byId(page, "start-import").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{") });
+  const words = lang === "ru" ? "это не файл сохранения игры." : "this is not a Legacy of Stars save file.";
+  await expect(page.locator("#app")).toContainText(words);
+  await expect(page.locator("#app")).not.toContainText("Traceback");
+});

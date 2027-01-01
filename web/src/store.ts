@@ -9,7 +9,7 @@
  * `PerformResult` the engine produced (bridge.ts / docs/reference/web_contract.md).
  */
 import { useEffect, useState } from "preact/hooks";
-import { EngineBridge } from "./bridge";
+import { EngineBridge, SaveRefused } from "./bridge";
 import { publish } from "./bus";
 import { DEFAULT_VOLUME, setVolume as setAudioVolume } from "./audio/index";
 import { DEMO_SCENARIO, type DebugParams, debugParams, reportError } from "./debug";
@@ -316,7 +316,7 @@ export class Store {
     try {
       await this.loadSave(text);
     } catch (error) {
-      this.showToast("toast.load_failed", { reason: describe(error) });
+      this.showToast("toast.load_failed", { reason: error instanceof SaveRefused ? error.reason : describe(error) });
     }
   }
 

@@ -14,6 +14,7 @@ import type {
   PerformResultOf,
   ProgressMessage,
   ReadyMessage,
+  TextRef,
   ViewState,
   WorkerMessage,
   WorkerResponse,
@@ -22,6 +23,16 @@ import type {
 /** Where `engine.zip` and `pyodide/` are served from; honours Vite's `base`. */
 function baseUrl(): string {
   return new URL(import.meta.env.BASE_URL, location.href).href;
+}
+
+/** The engine will not take this save file; `reason` is its answer to the player. */
+export class SaveRefused extends Error {
+  constructor(
+    message: string,
+    readonly reason: TextRef,
+  ) {
+    super(message);
+  }
 }
 
 export interface BridgeOptions {
@@ -106,9 +117,11 @@ export class EngineBridge {
     return this.json<ViewState>(await this.send("new_game", seedText, scenario ?? ""));
   }
 
-  /** Restore a save produced by `save()` (or by the console build). */
+  /** Restore a save produced by `save()` (or by the console build); rejects with `SaveRefused`. */
   async load(saveJson: string): Promise<ViewState> {
-    return this.json<ViewState>(await this.send("load", saveJson));
+    const answer = this.json<ViewState | { refused: TextRef; message: string }>(await this.send("load", saveJson));
+    if ("refused" in answer) throw new SaveRefused(answer.message, answer.refused);
+    return answer;
   }
 
   /** The save file for this session, as JSON text - store it, do not parse it. */

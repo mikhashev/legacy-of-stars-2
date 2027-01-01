@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
-from src import save_manager  # noqa: E402
+from src import save_manager, textkeys  # noqa: E402
 from src.game_interface import GameInterface, start_menu  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
 from tests.light import see_launches  # noqa: E402
@@ -133,6 +133,46 @@ class FileLayerTest(unittest.TestCase):
             save_manager.deserialize("not json at all")
         with self.assertRaises(save_manager.SaveError):
             save_manager.deserialize(json.dumps({"hello": "world"}))
+
+    def test_a_bad_file_is_refused_in_the_words_of_the_game(self):
+        def key(text):
+            with self.assertLogs(level="WARNING") if text in noisy else contextlib.nullcontext():
+                with self.assertRaises(save_manager.SaveError) as caught:
+                    save_manager.deserialize(text, offline=True)
+            self.assertIsInstance(caught.exception.args[0], textkeys.Text)
+            return caught.exception.args[0].key
+        whole = save_manager.serialize(busy_program())
+        broken = [json.dumps({"format_version": 1, "program": program})
+                  for program in ({}, 5, None, "x", {"state": {"generation": "x"}}, {"seed": 7, "state": 5},
+                                  {"seed": 7, "state": {"generation": 5}, "star_systems": [5]})]
+        cut = [whole[:len(whole) // 2], "", "{", "[" * 100_000]
+        noisy = broken + cut
+        for text in cut + ["{}", "[]", "5", '{"hello": "world"}']:
+            self.assertEqual(key(text), "message.save.not_a_save", text[:40])
+        for version in (0, 2, "1", None, [1]):
+            self.assertEqual(key(json.dumps({"format_version": version, "program": {}})), "message.save.other_version", version)
+        for text in broken:
+            self.assertEqual(key(text), "message.save.damaged", text)
+
+    def test_saves_of_every_published_version_load_and_play_on(self):
+        files = sorted((Path(__file__).parent / "data" / "saves").glob("*.json"))
+        self.assertGreaterEqual(len(files), 15)
+        for file in files:
+            with self.subTest(file.name):
+                text = file.read_text(encoding="utf-8")
+                program = save_manager.deserialize(text, offline=True)
+                written = json.loads(text)
+                self.assertEqual((program.generation, program.current_year), (written["generation"], written["year"]))
+                self.assertEqual([s.name for s in program.star_systems.values()],
+                                 [s["name"] for s in written["program"]["star_systems"]])
+                again = save_manager.deserialize(save_manager.serialize(program), offline=True)
+                self.assertEqual(again.to_dict(), program.to_dict())
+                for _ in range(3):
+                    if program.pending_philosophical_event:
+                        program.handle_philosophical_event_choice(0)
+                    program.advance_generation()
+                    program.view_state()
+                self.assertTrue(program.game_over or program.generation == written["generation"] + 3)
 
     def test_save_load_list_and_autosave(self):
         p = busy_program()

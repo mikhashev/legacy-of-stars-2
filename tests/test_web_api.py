@@ -17,7 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
-from src import save_manager  # noqa: E402
+from src import legacy_of_stars_v3 as engine, save_manager  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, ContactProgram  # noqa: E402
 from src.web_api import GameSession, action_ids  # noqa: E402
 from tests.light import see_launches  # noqa: E402
@@ -507,6 +507,23 @@ class SaveLoadTest(unittest.TestCase):
         session = GameSession()
         with self.assertRaises(save_manager.SaveError):
             session.load('{"hello": "world"}')
+
+    def test_a_refused_save_leaves_the_game_and_its_undo_alone(self):
+        session = GameSession()
+        session.new_game(83)
+        call(session, "public_outreach")
+        before, chance = session.state(), random.getstate()
+        unshowable = json.loads(session.save())
+        star = unshowable["program"]["star_systems"][0]
+        star.clear()
+        star.update(name="Nowhere", distance=9, has_civilization=True, civilization_stage=None, knowledge=100)
+        unshowable["program"]["civ_seed_base"] = 84
+        for text in ("{", '{"format_version": 1, "program": {}}', json.dumps(unshowable)):
+            with self.assertLogs(level="WARNING"), self.assertRaises(save_manager.SaveError):
+                session.load(text)
+            self.assertEqual(session.state(), before)
+            self.assertEqual((random.getstate(), engine.CIV_SEED_BASE), (chance, 83), "what comes next would be another game")
+        self.assertTrue(call(session, "undo")["ok"])
 
     def test_console_saves_load_into_the_session(self):
         program = ContactProgram(seed=81, offline=True)

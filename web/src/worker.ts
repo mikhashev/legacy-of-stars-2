@@ -31,6 +31,8 @@ if "/engine" not in sys.path:
     sys.path.insert(0, "/engine")
 os.environ["LOS_OFFLINE"] = "1"   # no urllib in the browser: the engine uses its content bank
 
+from src import textkeys
+from src.save_manager import SaveError
 from src.web_api import GameSession
 
 _session = GameSession(offline=True)
@@ -41,7 +43,10 @@ def los_call(method, a="", b=""):
     if method == "new_game":
         return _session.new_game(int(a) if a else None, b or None)
     if method == "load":
-        return _session.load(a)
+        try:
+            return _session.load(a)
+        except SaveError as error:   # raised on, it would reach the player as a Python traceback
+            return json.dumps({"refused": textkeys.ref(error.args[0]), "message": str(error)})
     if method == "save":
         return _session.save()
     if method == "state":

@@ -8,12 +8,14 @@ Two layers:
 """
 import datetime
 import json
+import logging
 import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
+from . import textkeys
 from .legacy_of_stars_v3 import ContactProgram
 
 FORMAT_VERSION = 1
@@ -22,7 +24,10 @@ AUTOSAVE_NAME = "autosave"
 
 
 class SaveError(Exception):
-    """A save file could not be read or does not match this version of the game."""
+    """A save file could not be read or does not match this version of the game.
+
+    Its text is for the player, in the game's own words; what Python had to say goes to the log.
+    """
 
 
 @dataclass
@@ -51,20 +56,28 @@ def serialize(program: ContactProgram, label: Optional[str] = None) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
+def damaged() -> SaveError:
+    return SaveError(textkeys.text("message.save.damaged", "the save file is damaged"))
+
+
 def deserialize(text: str, offline: Optional[bool] = None, data_dir: Optional[Path] = None) -> ContactProgram:
     try:
         payload = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise SaveError(f"not a valid save file ({exc.msg})") from exc
+    except (ValueError, RecursionError) as exc:
+        logging.warning("save file is not JSON: %s", exc)
+        payload = None
     if not isinstance(payload, dict) or "program" not in payload:
-        raise SaveError("not a Legacy of Stars save file")
-    version = payload.get("format_version")
-    if version != FORMAT_VERSION:
-        raise SaveError(f"save format {version} is not supported by this version (expected {FORMAT_VERSION})")
+        raise SaveError(textkeys.text("message.save.not_a_save", "this is not a Legacy of Stars save file"))
+    if payload.get("format_version") != FORMAT_VERSION:
+        raise SaveError(textkeys.text("message.save.other_version", "the save file is of a version this game cannot read"))
     try:
-        return ContactProgram.from_dict(payload["program"], offline=offline, data_dir=data_dir)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise SaveError(f"save file is damaged: {exc!r}") from exc
+        program = ContactProgram.from_dict(payload["program"], offline=offline, data_dir=data_dir)
+        if not program.star_systems:
+            raise ValueError("no stars")
+        return program
+    except Exception as exc:  # whatever is wrong in the file, the player hears the same
+        logging.warning("save file is damaged: %r", exc)
+        raise damaged() from exc
 
 
 # ------------------------------------------------------------------ file layer

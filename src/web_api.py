@@ -12,12 +12,13 @@ arguments, and returns whatever the engine put in `program.message`.  The two
 deliberate differences from the console are documented on `perform`.
 """
 import json
+import logging
 import random
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import demo_scenario, save_manager, textkeys
-from .legacy_of_stars_v3 import ContactProgram
+from .legacy_of_stars_v3 import ContactProgram, set_civ_seed_base
 from .summary import build_summary, compute_score, score_breakdown
 from .ui_text import HELP_TEXT
 from .wow_signal_event import DEFAULT_REPLY_MESSAGE, WOW_ARRIVAL_GENERATION
@@ -188,13 +189,26 @@ class GameSession:
     def load(self, save_json: str) -> str:
         """Restore a save produced by `save()` (or by the console) and return `view_state`.
 
-        Raises `save_manager.SaveError` when the text is not a save this version can read.
+        Raises `save_manager.SaveError` when the text is not a save this version can read; the
+        game in progress, and its undo, are then as they were.
         """
-        program = save_manager.deserialize(save_json, offline=self.offline, data_dir=self.data_dir)
-        program.drain_events()
-        self.program = program
+        before, chance = self.program, random.getstate()
+        try:
+            self.program = save_manager.deserialize(save_json, offline=self.offline, data_dir=self.data_dir)
+            self.program.drain_events()
+            view = self.state()
+        except Exception as exc:
+            # Reading has drawn random numbers and pointed the skies at the seed of the file.
+            self.program = before
+            random.setstate(chance)
+            if before is not None:
+                set_civ_seed_base(before.civ_seed_base)
+            if isinstance(exc, save_manager.SaveError):
+                raise
+            logging.warning("save file is damaged: %r", exc)  # it was read, but no game can be shown from it
+            raise save_manager.damaged() from exc
         self._undo_stack.clear()
-        return self.state()
+        return view
 
     def save(self) -> str:
         """The save file for this session (identical to the console's saves/*.json)."""
