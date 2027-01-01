@@ -43,7 +43,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
-from scripts import auto_playtest  # noqa: E402
+from scripts import auto_playtest, timeline_table  # noqa: E402
 from scripts.parity_paths import GAPS, NOT_MOVED, Paths, gaps  # noqa: E402
 from scripts.parity_scenes import NO_GAME, SAVES, RELEASES, SCENES, STREAMS, bury, neighbour_of, saved  # noqa: E402
 from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, textkeys, web_api  # noqa: E402
@@ -219,6 +219,7 @@ class Game:
         self.lines: List[Dict[str, Any]] = [{"start": start}]
         self.paths = paths()
         self._answer: Any = None
+        self._file: Optional[str] = None
         self._view: Any = None
         self._save: Any = None
         self.met: Counter = Counter()
@@ -278,8 +279,9 @@ class Game:
             with mock.patch.object(save_manager, "datetime", CLOCK):
                 text = self.session.save()
             self._seen(self.session.load(text))
-            # The whole file, its indents and its order of keys included.
-            return {"ok": True, "file": hashlib.sha512(text.encode("utf-8")).hexdigest()[:16]}
+            # The whole file, its indents and its order of keys included: for Python against Python.
+            self._file = hashlib.sha512(text.encode("utf-8")).hexdigest()[:16]
+            return {"ok": True}
         except (RuntimeError, save_manager.SaveError, demo_scenario.ScenarioError) as error:
             said = error.args[0]
             return {"ok": False, "message": str(error), **({"message_key": said.key} if isinstance(said, textkeys.Text) else {})}
@@ -303,7 +305,9 @@ class Game:
             if self._answer is None and self.program:
                 self._seen(self.session.state())
             view, save = encode(self._answer), encode(self.program.to_dict() if self.program else None)
-        self._answer = None
+        if self._file:
+            line["file"] = self._file
+        self._answer = self._file = None
         if self.stream.draws:
             raise AssertionError("looking at the game drew random numbers")
         line["view"], line["save"] = list(changes(self._view, view)), list(changes(self._save, save))
@@ -916,6 +920,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             {"fingerprint": fingerprint(), "games": sorted(played, key=lambda row: row["name"]),
              "mistakes": {family: shown_in for family, (shown_in, _) in MISTAKES.items()}, "met": dict(sorted(met.items()))},
             ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+        (args.out / "timelines.json.gz").write_bytes(gzip.compress(timeline_table.text(range(1000)).encode("utf-8"), 5, mtime=0))
     missing = [] if args.only else gap_report(met, seen)
     sys.stdout.write(f"{len(played)} games, {sum(row['steps'] for row in played)} steps\n"
                      + "".join(f"{row}\n" for row in missing))

@@ -71,6 +71,18 @@ export function sum(values: Iterable<number>): number {
   return lost && Number.isFinite(lost) ? total + lost : total;
 }
 
+/**
+ * JSON as it leaves the core. Python stops at a division by zero, where JavaScript goes on with
+ * `Infinity` or `NaN` and would write them as `null`: here the core stops too.
+ */
+export function toJson(value: unknown, indent?: number): string {
+  const checked = (key: string, item: unknown): unknown => {
+    if (typeof item === "number" && !Number.isFinite(item)) throw new RangeError(`${key || "the value"} is ${item}`);
+    return item;
+  };
+  return JSON.stringify(value, checked, indent);
+}
+
 /** What `str.strip()` takes for a space: not the byte order mark `trim` takes, but the separators it leaves. */
 const SPACE = "[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]+";
 const TRAILING = new RegExp(`${SPACE}$`);

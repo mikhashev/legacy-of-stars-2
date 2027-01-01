@@ -11,8 +11,9 @@ import { PyRandom, type RandomState } from "../../src/core/random";
 import { helpText } from "../../src/core/help";
 import { repr } from "../../src/core/python";
 import { arkGenerations, centiLightYears, oneWayGenerations } from "../../src/core/time";
+import { againInTypeScript } from "../unit/core/timelineTable";
 import { differs, firstDifference, plain } from "./compare";
-import { floatsOf, manifest, pythonSource, readGame, readMistake, type Json, type Step } from "./games";
+import { floatsOf, manifest, pythonSource, readGame, readMistake, readTimelines, type Json, type Step } from "./games";
 
 const { games, mistakes } = manifest();
 /** Of `src/legacy_of_stars_v3.py`; the core has it from step 7 on. */
@@ -86,6 +87,22 @@ describe("every recorded game", () => {
     for (const { name } of games) for (const float of floatsOf(name)) written.add(float);
     expect(written.size).toBeGreaterThan(10_000);
     expect([...written].filter((float) => repr(Number(float)) !== float)).toEqual([]);
+  });
+
+  it("rolls the same histories for the stars of a thousand games", () => {
+    const rows = readTimelines();
+    const met = new Set<string>();
+    for (const row of rows) {
+      const found = differs(row, againInTypeScript(row));
+      expect(found, JSON.stringify(row.rolled)).toBeNull();
+      let strategy = row.timeline.initial.strategy;
+      for (const event of row.timeline.events) {
+        met.add(event.kind === "strategy" ? `${strategy} to ${event.value}` : event.kind);
+        if (event.kind === "strategy") strategy = event.value;
+      }
+    }
+    expect(rows.length).toBeGreaterThan(15_000);
+    expect([...met].sort()).toEqual(["L to LR", "LA to LR", "LB to LBA", "LB to LR", "LR to L", "LR to LA", "LR to LB", "attitude", "extinct", "stage"]);
   });
 
   it("gives the same help", () => {

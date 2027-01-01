@@ -1,7 +1,7 @@
 /** Python's numbers and strings in TypeScript, against the table Python prints (`scripts/number_table.py`). */
 import { describe, expect, it } from "vitest";
 import table from "../../../../tests/data/numbers.json";
-import { first, fixed, length, percent, repr, round, rstrip, strip, sum } from "../../../src/core/python";
+import { first, fixed, length, percent, repr, round, rstrip, strip, sum, toJson } from "../../../src/core/python";
 
 const WRITTEN: Record<string, (x: number) => string> = {
   repr,
@@ -35,6 +35,11 @@ describe("Python's numbers", () => {
   it("writes what is no number", () => {
     expect([NaN, Infinity, -Infinity].map(repr)).toEqual(["nan", "inf", "-inf"]);
     expect(fixed(Infinity, 1, true)).toBe("+inf");
+  });
+
+  it("lets no number out of the core that Python could not have", () => {
+    expect(toJson({ a: [1, 0.5, null, "x"] })).toBe('{"a":[1,0.5,null,"x"]}');
+    for (const number of [1 / 0, -1 / 0, 0 / 0]) expect(() => toJson({ star: [{ distance: number }] })).toThrow(/^distance is/);
   });
 });
 

@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { gunzipSync } from "node:zlib";
+import type { TimelineRow } from "../unit/core/timelineTable";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const RECORDED = join(import.meta.dirname, "recorded");
@@ -120,6 +121,10 @@ export function floatsOf(name: string): Set<string> {
 }
 
 export const pythonSource = (file: string): string => readFileSync(join(ROOT, "src", file), "utf8");
+
+/** Histories of civilizations from a thousand games (`scripts/timeline_table.py`). */
+export const readTimelines = (): TimelineRow[] =>
+  JSON.parse(gunzipSync(readFileSync(join(RECORDED, "timelines.json.gz"))).toString("utf8")) as TimelineRow[];
 
 export const readGame = (name: string): Game => read(name, join(RECORDED, `${name}.jsonl.gz`));
 /** The same game played by the engine with one rule of that family broken on purpose. */
