@@ -52,6 +52,7 @@ const RULES: Rule[] = [
   { name: "audio never imports ui", from: ["audio"], forbidden: isUi },
   { name: "audio never imports scene", from: ["audio"], forbidden: isLayer("scene") },
   { name: "ui never imports three", from: ["ui"], forbidden: isThree },
+  { name: "the game core imports nothing but itself", from: ["core"], forbidden: (path) => !isLayer("core")(path) },
   {
     name: "the foundation imports no layer built on it",
     from: ["types.ts", "bus.ts", "debug.ts", "bridge.ts", "worker.ts", "i18n/index.ts"],

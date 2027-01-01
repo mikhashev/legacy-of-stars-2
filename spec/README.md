@@ -14,6 +14,10 @@ planets' light times are drawn by the front end, so `web/tests/unit/scene/home/s
 compares those. It also checks that everything `rules.json` names
 exists, and, where Lean is installed, that the table is what the specification prints today.
 
+The TypeScript core that is to replace the Python engine one day (`web/src/core/`, a trial so far;
+the game does not use it) is held to the same two tables by `web/tests/unit/core/time.test.ts`, and
+its random generator to numbers Python prints (`tests/core_reference.py`).
+
 After changing a rule: edit `TimeSpec.lean`, regenerate, run the tests.
 
     lean --run spec/TimeSpec.lean > spec/time_table.csv
