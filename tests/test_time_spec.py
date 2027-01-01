@@ -15,13 +15,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
-from src.genesis_project import ark_arrival_generation  # noqa: E402
+from src.genesis_project import ark_arrival_generation, fleet_travel_generations  # noqa: E402
 from src.legacy_of_stars_v3 import START_YEAR, ContactProgram, StarSystem  # noqa: E402
+from src.passive_leakage import BASE_DETECTION, PassiveLeakageSystem  # noqa: E402
 from src.wow_signal_event import (WOW_ARRIVAL_GENERATION, WOW_RESPONSE_GENERATION,  # noqa: E402
                                   WOW_SOURCE_DISTANCE)
 
 SPEC = ROOT / "spec" / "TimeSpec.lean"
 TABLE = ROOT / "spec" / "time_table.csv"
+SIGNAL_SPEC = ROOT / "spec" / "SignalSpec.lean"
+SIGNAL_TABLE = ROOT / "spec" / "signal_table.csv"
 RULES = json.loads((ROOT / "spec" / "rules.json").read_text(encoding="utf-8"))
 FIRST, LAST = 100, 180_000      # hundredths of a light-year: 1 LY to the WOW! source
 
@@ -37,6 +40,7 @@ class TimeTableTest(unittest.TestCase):
         program = ContactProgram(seed=1, offline=True)
         program.generation = 0
         system = StarSystem("Test", 1.0)
+        leakage = PassiveLeakageSystem()
         engine = {
             "round_trip": lambda: system.get_round_trip_time(),
             "one_way": lambda: system.one_way_generations(),
@@ -44,6 +48,9 @@ class TimeTableTest(unittest.TestCase):
             "ark": lambda: ark_arrival_generation(0, system.distance),
             "launch_seen": lambda: system.launch_seen_years(),
             "all_clear": lambda: program.all_clear_years(system),
+            "sail": lambda: leakage.calculate_travel_time(system.distance, "laser_sail"),
+            "fusion": lambda: leakage.calculate_travel_time(system.distance, "fusion"),
+            "slow_fleet": lambda: fleet_travel_generations(system.distance),
         }
         self.assertEqual(set(engine), {rule["column"] for rule in RULES if rule["column"]})
         self.assertEqual(set(engine), set(rows[0]) - {"from_centi_ly"})
@@ -75,6 +82,34 @@ class TimeTableTest(unittest.TestCase):
         self.assertEqual(run.stdout.split(), TABLE.read_text(encoding="utf-8").split())
 
 
+class SignalTableTest(unittest.TestCase):
+    """Earth's radio leakage against `spec/SignalSpec.lean`; the planets' light times are compared
+    by the front end that draws them (`web/tests/unit/scene/home/scale.test.ts`)."""
+
+    def _rows(self, rule):
+        with SIGNAL_TABLE.open(encoding="utf-8", newline="") as handle:
+            rows = [(int(row["at"]), int(row["value"])) for row in csv.DictReader(handle) if row["rule"] == rule]
+        self.assertTrue(rows, rule)
+        return rows
+
+    def test_the_leakage_front(self):
+        leakage = PassiveLeakageSystem()
+        for year, light_years in self._rows("front"):
+            self.assertEqual(leakage.leakage_front(year), light_years, year)
+
+    def test_the_signal_fades_with_distance(self):
+        leakage = PassiveLeakageSystem()
+        for distance, faint in self._rows("faint"):
+            chance = leakage.calculate_detection_probability(distance, 1977, 1.0)
+            self.assertAlmostEqual(chance * faint, BASE_DETECTION * 100, places=9, msg=distance)
+
+    @unittest.skipUnless(shutil.which("lean"), "Lean is not installed")
+    def test_the_signal_table_is_what_the_specification_prints(self):
+        run = subprocess.run(["lean", "--run", str(SIGNAL_SPEC)], capture_output=True, text=True, timeout=300)
+        self.assertEqual(run.returncode, 0, run.stderr + run.stdout[:500])
+        self.assertEqual(run.stdout.split(), SIGNAL_TABLE.read_text(encoding="utf-8").split())
+
+
 class RegistryTest(unittest.TestCase):
     @staticmethod
     def _resolve(reference):
@@ -85,12 +120,13 @@ class RegistryTest(unittest.TestCase):
         return target
 
     def test_everything_the_registry_names_exists(self):
-        source = SPEC.read_text(encoding="utf-8")
+        source = SPEC.read_text(encoding="utf-8") + SIGNAL_SPEC.read_text(encoding="utf-8")
         proved = set(re.findall(r"^theorem (\w+)", source, re.M))
         self.assertNotRegex(source, r"\b(sorry|axiom|admit|native_decide)\b")
         for rule in RULES:
             with self.subTest(rule=rule["rule"]):
-                self.assertTrue(callable(self._resolve(rule["engine"])))
+                if rule["engine"]:      # the map's arithmetic lives in the front end
+                    self.assertTrue(callable(self._resolve(rule["engine"])))
                 self.assertTrue(callable(self._resolve(rule["test"])))
                 self.assertLessEqual(set(rule["theorems"]), proved)
         self.assertEqual({t for rule in RULES for t in rule["theorems"]}, proved,

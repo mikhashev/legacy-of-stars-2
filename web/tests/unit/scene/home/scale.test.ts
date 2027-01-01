@@ -1,8 +1,10 @@
 /**
  * Unit tests for the Home view's arithmetic and data (run with `npm run unit`): orbit radii
- * are logarithmic in the semi-major axis, light times are 499.005 s per astronomical unit, and
+ * are logarithmic in the semi-major axis, light times are 499.0048 s per astronomical unit, and
  * every body drawn says where its distance was read.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AU_MILLION_KM, HOME_BODIES, drawableBodies } from "../../../../src/scene/home/bodies";
 import {
@@ -74,9 +76,23 @@ describe("orbit radii", () => {
 });
 
 describe("light times", () => {
-  it("are 499.005 seconds for every astronomical unit", () => {
+  it("are 499.0048 seconds for every astronomical unit", () => {
     expect(lightSeconds(1)).toBe(LIGHT_SECONDS_PER_AU);
-    for (const body of HOME_BODIES) expect(lightSeconds(body.semiMajorAxisAu)).toBe(499.005 * body.semiMajorAxisAu);
+    for (const body of HOME_BODIES) expect(lightSeconds(body.semiMajorAxisAu)).toBe(LIGHT_SECONDS_PER_AU * body.semiMajorAxisAu);
+    expect(LIGHT_SECONDS_PER_AU).toBeCloseTo(499.0048, 4);
+  });
+
+  it("match the table the Lean specification prints, to the millisecond it rounds up to", () => {
+    const rows = readFileSync(resolve(import.meta.dirname, "../../../../../spec/signal_table.csv"), "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.startsWith("light_ms,"))
+      .map((line) => line.split(",").map(Number) as [number, number, number]);
+    expect(rows.length).toBe(800);
+    for (const [, millionKm, ms] of rows) {
+      const shown = lightSeconds(millionKm / AU_MILLION_KM) * 1000;
+      expect(shown, `${millionKm} million km`).toBeLessThanOrEqual(ms + 1e-6);
+      expect(shown, `${millionKm} million km`).toBeGreaterThan(ms - 1 - 1e-6);
+    }
   });
 
   it("are shown within the rounding of the smaller unit shown", () => {

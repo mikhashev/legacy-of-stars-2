@@ -43,8 +43,10 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       # A failed proof stops Lean; a changed rule makes the table differ.
-      - name: Lean proves the travel-time rules and prints the recorded table
-        run: lean --run spec/TimeSpec.lean | diff --strip-trailing-cr - spec/time_table.csv
+      - name: Lean proves the rules and prints the recorded tables
+        run: |
+          lean --run spec/TimeSpec.lean | diff --strip-trailing-cr - spec/time_table.csv
+          lean --run spec/SignalSpec.lean | diff --strip-trailing-cr - spec/signal_table.csv
 
       # The checks of the interface's texts parse the front end with its own packages;
       # without them those tests are skipped.

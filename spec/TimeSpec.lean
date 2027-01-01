@@ -15,6 +15,12 @@ def oneWay (c : Nat) : Nat := max 1 (ceilDiv c lightGen)
 def fleet (c : Nat) : Nat := max 2 (ceilDiv (11 * c) lightGen)
 /-- Generations an ark needs at 0.12c: three light-years each. -/
 def ark (c : Nat) : Nat := ceilDiv c 300
+/-- Generations a light-sail probe needs at 0.175c, from its launch: 4.375 light-years each. -/
+def sailProbe (c : Nat) : Nat := max 1 (ceilDiv (2 * c) 875)
+/-- Generations a fusion-driven strike needs at 0.12c, from its launch. -/
+def fusionStrike (c : Nat) : Nat := max 1 (ceilDiv c 300)
+/-- Generations a fleet needs at 0.1c, from its launch: two and a half light-years each. -/
+def slowFleet (c : Nat) : Nat := max 1 (ceilDiv c 250)
 /-- Whole years from a launch at a star to Earth seeing its light: the light-time, rounded up. -/
 def launchSeenYears (c : Nat) : Nat := ceilDiv c 100
 /-- Whole years from our transmission to the landing of a fleet launched on reading it. -/
@@ -48,14 +54,30 @@ theorem reply_launch_seen_by_its_generation (c : Nat) : ceilDiv (2 * c) 100 ≤ 
   simp only [roundTrip, ceilDiv, lightGen]; omega
 
 def row (c : Nat) : List Nat :=
-  [roundTrip c, oneWay c, fleet c, ark c, launchSeenYears c, allClearYears c]
+  [roundTrip c, oneWay c, fleet c, ark c, launchSeenYears c, allClearYears c,
+   sailProbe c, fusionStrike c, slowFleet c]
+
+/-- No craft beats its own stated speed: in `g` generations it covers at most `g` steps. -/
+theorem sail_not_before_its_speed (c : Nat) : 2 * c ≤ 875 * sailProbe c := by
+  simp only [sailProbe, ceilDiv]; omega
+theorem fusion_not_before_its_speed (c : Nat) : c ≤ 300 * fusionStrike c := by
+  simp only [fusionStrike, ceilDiv]; omega
+theorem slow_fleet_not_before_its_speed (c : Nat) : c ≤ 250 * slowFleet c := by
+  simp only [slowFleet, ceilDiv]; omega
+/-- And none lands before the light of its own launch. -/
+theorem sail_not_before_launch_light (c : Nat) : oneWay c ≤ sailProbe c := by
+  simp only [oneWay, sailProbe, ceilDiv, lightGen]; omega
+theorem fusion_not_before_launch_light (c : Nat) : oneWay c ≤ fusionStrike c := by
+  simp only [oneWay, fusionStrike, ceilDiv, lightGen]; omega
+theorem slow_fleet_not_before_launch_light (c : Nat) : oneWay c ≤ slowFleet c := by
+  simp only [oneWay, slowFleet, ceilDiv, lightGen]; omega
 
 end TimeSpec
 
 open TimeSpec in
 /-- One line per distance at which any answer changes; it holds until the next line. -/
 def main : IO Unit := do
-  IO.println "from_centi_ly,round_trip,one_way,fleet,ark,launch_seen,all_clear"
+  IO.println "from_centi_ly,round_trip,one_way,fleet,ark,launch_seen,all_clear,sail,fusion,slow_fleet"
   let mut last : List Nat := []
   for c in (List.range 180001).drop 100 do
     if row c != last then

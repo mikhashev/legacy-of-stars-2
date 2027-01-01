@@ -34,6 +34,11 @@ def ark_arrival_generation(seed_gen: int, distance: float) -> int:
     return seed_gen + math.ceil((float(distance) / FUSION_SPEED_C) / 25)
 
 
+def fleet_travel_generations(distance: float) -> int:
+    """Generations a seeded world's fleet needs to cross `distance` light-years at 0.1c, rounded up."""
+    return max(1, math.ceil((float(distance) / FLEET_SPEED_C) / 25))
+
+
 class SeededWorld:
     """Represents a world seeded by Earth"""
 
@@ -254,7 +259,7 @@ class GenesisProject:
         if hostile:
             system.true_strategy = "LA"
             system.civilization_attitude = 0.1
-            travel = max(1, int(system.distance / FLEET_SPEED_C / 25))
+            travel = fleet_travel_generations(system.distance)
             text = game.content.special("genesis_hostile", ctx)
             game.emit("genesis", textkeys.text("event.genesis.hostile", f"⚠️ GENESIS CRISIS: {text}", news=text),
                       system=system.name, outcome="hostile")

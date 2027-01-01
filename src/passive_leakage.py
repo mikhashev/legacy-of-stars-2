@@ -185,5 +185,7 @@ class PassiveLeakageSystem:
             raise ValueError(f"Unknown attack type for travel calculation: {attack_type}")
 
         # Convert years to generations (25 years each)
-        travel_gens = math.ceil(travel_years / 25)
+        # 43.75 / 0.175 is 250.00000000000003 in floating point: without the rounding a probe
+        # that needs exactly ten generations would be given eleven.
+        travel_gens = math.ceil(round(travel_years, 6) / 25)
         return max(1, travel_gens)  # At least 1 generation

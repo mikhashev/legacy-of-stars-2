@@ -5,6 +5,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -103,6 +104,17 @@ class GenesisProjectTest(unittest.TestCase):
         # 12 LY at 0.12c is 100 years, four generations of flight.
         self.assertEqual(ark_arrival_generation(10, 12.0), 14)
         self.assertEqual(ark_arrival_generation(1, 4.2), 3)
+
+    def test_a_hostile_worlds_fleet_keeps_to_a_tenth_of_light_speed(self):
+        """4.9 light-years are 49 years at 0.1c, two generations; it used to arrive after one."""
+        game = self.program
+        name, system = next(iter(game.star_systems.items()))
+        system.distance = 4.9
+        world = SeededWorld(name, 1)
+        with patch("src.genesis_project.random.random", return_value=0.0):
+            game.genesis._resolve(world, game)
+        fleet = [w for w in game.pending_attack_warnings if w.attack_type == "genesis_fleet"][0]
+        self.assertEqual(fleet.arrival_gen - game.generation - game.warning_time_bonus, 2)
 
     def test_world_evolution_stages(self):
         genesis = GenesisProject()

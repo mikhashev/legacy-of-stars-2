@@ -42,6 +42,27 @@
     "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
   },
   {
+    "rule": "A light-sail probe keeps to 0.175c and never lands before the light of its launch",
+    "engine": "src.passive_leakage:PassiveLeakageSystem.calculate_travel_time",
+    "column": "sail",
+    "theorems": ["sail_not_before_its_speed", "sail_not_before_launch_light"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
+    "rule": "A fusion strike keeps to 0.12c and never lands before the light of its launch",
+    "engine": "src.passive_leakage:PassiveLeakageSystem.calculate_travel_time",
+    "column": "fusion",
+    "theorems": ["fusion_not_before_its_speed", "fusion_not_before_launch_light"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
+    "rule": "A fleet of a world we seeded keeps to 0.1c and never lands before the light of its launch",
+    "engine": "src.genesis_project:fleet_travel_generations",
+    "column": "slow_fleet",
+    "theorems": ["slow_fleet_not_before_its_speed", "slow_fleet_not_before_launch_light"],
+    "test": "tests.test_time_spec:TimeTableTest.test_the_engine_matches_the_proved_table"
+  },
+  {
     "rule": "What the player sees after a message does not depend on who is there until a reply could arrive",
     "engine": "src.legacy_of_stars_v3:ContactProgram.send_message",
     "column": null,
@@ -54,5 +75,26 @@
     "column": null,
     "theorems": [],
     "test": "tests.test_two_worlds:TwoWorldsTest.test_a_launch_provoked_by_leakage_is_unknown_until_its_light_arrives"
+  },
+  {
+    "rule": "Nobody hears Earth before its radio has reached them",
+    "engine": "src.passive_leakage:PassiveLeakageSystem.leakage_front",
+    "column": null,
+    "theorems": ["nobody_hears_before_light", "front_moves_at_light_speed"],
+    "test": "tests.test_time_spec:SignalTableTest.test_the_leakage_front"
+  },
+  {
+    "rule": "Beyond ten light-years, twice as far is four times as faint",
+    "engine": "src.passive_leakage:PassiveLeakageSystem.calculate_detection_probability",
+    "column": null,
+    "theorems": ["farther_is_never_louder", "twice_as_far_four_times_fainter"],
+    "test": "tests.test_time_spec:SignalTableTest.test_the_signal_fades_with_distance"
+  },
+  {
+    "rule": "Light to the planets takes exactly as long as it needs (drawn by web/src/scene/home/scale.ts, compared in web/tests/unit/scene/home/scale.test.ts)",
+    "engine": null,
+    "column": null,
+    "theorems": ["light_ms_not_before_light", "light_ms_tight"],
+    "test": "tests.test_time_spec:SignalTableTest.test_the_signal_table_is_what_the_specification_prints"
   }
 ]

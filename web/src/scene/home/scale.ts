@@ -7,8 +7,8 @@
  * inner four would be one dot.
  */
 
-/** One-way light time across one astronomical unit: the defined AU over the defined speed of light. */
-export const LIGHT_SECONDS_PER_AU = 499.005;
+/** One-way light time across one astronomical unit, 499.0048 s: both lengths are exact by definition. */
+export const LIGHT_SECONDS_PER_AU = 149_597_870.7 / 299_792.458;
 
 /** The distances that map to the centre and to the rim of the drawing, in astronomical units. */
 export const INNER_AU = 0.2;
