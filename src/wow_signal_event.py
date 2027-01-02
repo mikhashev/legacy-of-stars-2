@@ -34,8 +34,8 @@ WOW_SOURCE_DISTANCE = 1800.0
 WOW_ARRIVAL_GENERATION = 1 + math.ceil(WOW_SOURCE_DISTANCE / 25)
 WOW_RESPONSE_GENERATION = 1 + math.ceil(2 * WOW_SOURCE_DISTANCE / 25)
 WOW_SOURCE_SPECTRAL_TYPE = "G2V? (candidate 2MASS 19281982-2640123)"
-WOW_SOURCE_RA = 293.7    # J2000, degrees
-WOW_SOURCE_DEC = -27.0   # J2000, degrees
+WOW_SOURCE_RA = 292.08   # J2000, degrees
+WOW_SOURCE_DEC = -26.67  # J2000, degrees
 WOW_SOURCE_CIV_CHANCE = 0.5  # the other half of the outcomes: the burst was a natural transient
 WOW_EMISSION_ATTEMPTS = 64   # re-rolls allowed to find a civilization that could have sent the burst
 

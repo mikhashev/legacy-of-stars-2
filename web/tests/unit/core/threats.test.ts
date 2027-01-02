@@ -31,10 +31,10 @@ describe("our radio", () => {
     expect(noticeChance(5, 1977, 0)).toBe(0);
   });
 
-  it("is heard by nobody it has not reached, and by nobody who is friendly, dead, or has an answer of their own", () => {
+  it("is heard by nobody it has not reached, and by nobody who is friendly, dead, without radio, or has an answer of their own", () => {
     // In generation 1, in 1977, it has come 42 light-years.
     expect([42, 42.01].map((distance) => mayOverhear(hostile(distance), 1))).toEqual([true, false]);
-    for (const more of [{ true_strategy: "LB" }, { is_extinct: true }, { has_civilization: false }, { is_wow_source: true }, { has_detected_earth: true }])
+    for (const more of [{ true_strategy: "LB" }, { is_extinct: true }, { civilization_stage: "PRE_RADIO" }, { has_civilization: false }, { is_wow_source: true }, { has_detected_earth: true }])
       expect(mayOverhear(hostile(5, more), 1), JSON.stringify(more)).toBe(false);
   });
 

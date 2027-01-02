@@ -2678,6 +2678,8 @@ or seek the answer to the ultimate question.
             now = system.timeline_state(year)
             if not now.alive or now.strategy not in ("LA", "LBA"):
                 continue
+            if now.stage is CivilizationStage.PRE_RADIO:
+                continue  # nobody without radio can overhear radio
             if system.is_wow_source:
                 continue  # the WOW! source has its own scripted answer (`WOWSignalEvent.resolve_response`)
             if system.distance > self.broadcast_radius or system.has_detected_earth:

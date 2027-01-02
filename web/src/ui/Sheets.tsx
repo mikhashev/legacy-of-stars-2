@@ -706,7 +706,7 @@ function DiscoveriesSheet({ view, store }: { view: ViewState; store: Store }) {
 /* ---------------------------------------------------------------- help */
 
 const HELP_HINTS = ["observed", "reply_window", "handover", "silence"] as const;
-const HELP_SIMPLIFIED = ["quiet", "speeds", "forest", "lean"] as const;
+const HELP_SIMPLIFIED = ["quiet", "hunters", "speeds", "forest", "risk", "lean"] as const;
 
 /** What the universe of this game assumes about our neighbours: one line for each world. */
 export const assumptionOf = (world: WorldName): string => (world === "crowded" ? "assumption.line" : `assumption.world.${world}`);

@@ -215,6 +215,14 @@ class SilenceTravelsTest(unittest.TestCase):
 
 
 class FrontGatesDetectionTest(unittest.TestCase):
+    def test_nobody_without_radio_overhears_it(self):
+        for stage, heard in ((CivilizationStage.PRE_RADIO, 0), (CivilizationStage.EARLY_RADIO, 1)):
+            p, target = hostile_program(distance=5.0)
+            target.civilization_stage = stage
+            with mock.patch(RANDOM, return_value=0.0):
+                p._process_passive_leakage()
+            self.assertEqual(p.stats["passive_detections"], heard, stage)
+
     def test_a_system_beyond_the_front_is_never_detected(self):
         p, target = hostile_program(100.0)  # front in 1977 is only 42 LY
         with mock.patch(RANDOM, return_value=0.0):

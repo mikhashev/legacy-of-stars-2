@@ -1794,12 +1794,12 @@
  "wow.ts SOURCE": [
   {
    "values": [
-    293.7,
-    27
+    292.08,
+    26.67
    ],
    "kind": "measured",
    "what": "where the signal came from",
-   "source": "Gray and Marvel 2001, ApJ 546, 1171; the position of one of the two beams"
+   "source": "the candidate star's own name, 2MASS 19281982-2640123, is its position; it lies by one of the two beams (Caballero 2020, arXiv:2011.06090)"
   },
   {
    "values": [

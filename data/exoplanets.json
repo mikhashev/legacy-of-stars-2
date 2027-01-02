@@ -1,12 +1,14 @@
 {
  "source": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars)",
  "url": "https://exoplanetarchive.ipac.caltech.edu/",
- "retrieved": "2027-01-01",
+ "retrieved": "2027-01-02",
  "stars": {
   "Proxima Centauri": [{"letter": "d", "year": 2025, "au": 0.0288, "disputed": false}, {"letter": "b", "year": 2016, "au": 0.0485, "disputed": false}],
   "Barnard's Star": [{"letter": "d", "year": 2025, "au": 0.0188, "disputed": false}, {"letter": "b", "year": 2024, "au": 0.0229, "disputed": false}, {"letter": "c", "year": 2025, "au": 0.0274, "disputed": false}, {"letter": "e", "year": 2025, "au": 0.0381, "disputed": false}],
   "Epsilon Eridani": [{"letter": "b", "year": 2000, "au": 3.53, "disputed": false}],
   "Lacaille 9352": [{"letter": "e", "year": 2026, "au": 0.0417, "disputed": false}, {"letter": "b", "year": 2020, "au": 0.0683, "disputed": false}, {"letter": "c", "year": 2020, "au": 0.121, "disputed": false}, {"letter": "d", "year": 2026, "au": 0.212, "disputed": false}],
+  "Lalande 21185": [{"letter": "b", "year": 2019, "au": 0.0788, "disputed": false}, {"letter": "c", "year": 2021, "au": 2.94, "disputed": false}],
+  "Luyten's Star": [{"letter": "c", "year": 2017, "au": 0.0365, "disputed": false}, {"letter": "b", "year": 2017, "au": 0.0911, "disputed": false}],
   "Ross 128": [{"letter": "b", "year": 2017, "au": 0.0496, "disputed": false}],
   "Struve 2398": [{"letter": "b", "year": 2025, "au": 0.068, "disputed": false}],
   "Groombridge 34": [{"letter": "b", "year": 2014, "au": 0.072, "disputed": true}, {"letter": "c", "year": 2018, "au": 5.4, "disputed": false}],

@@ -310,6 +310,8 @@ const strings: Record<string, string> = {
   "help.assumed.quiet": "Going quiet lowers the [[leakage|radio leakage]] only, and nobody can hide completely. The change travels at the speed of light: a listener ten light-years away notices it ten years later.",
   "help.assumed.speeds": "[[fleet|Fleets]] and [[ark|arks]] fly at about a tenth of the [[speed_of_light|speed of light]] and stop on arrival. No published design we found does both, so these speeds are an assumption.",
   "help.assumed.forest": "The [[dark_forest|dark forest]] is a hypothesis from a novel and a few models, not an established result.",
+  "help.assumed.risk": "How humanity may destroy itself is invented: the risk, its growth with every generation, and that joining biology with technology lowers it. In our test games it ended far more programmes than anything that came from the stars.",
+  "help.assumed.hunters": "The hostile neighbours in this game find us by radio only. A large telescope could also see industry in our air from a few dozen light-years.",
   "help.assumed.lean": "The rules of travel time, in whole years and never faster than light, are written as a formal specification, and a test compares the game with it.",
   "help.saves": "Saves",
   "saves.where": "Saves live in this browser. Clearing its data, or opening the game in another browser, loses them: keep a game that matters as a file.",

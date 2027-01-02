@@ -19,7 +19,7 @@ SERVICE = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 #: The game's star -> the archive's `hostname`.
 HOSTS = {
     "Proxima Centauri": "Proxima Cen", "Barnard's Star": "Barnard's star", "Epsilon Eridani": "eps Eri",
-    "Lacaille 9352": "GJ 887", "Ross 128": "Ross 128", "Struve 2398": "Gl 725 A", "Groombridge 34": "GJ 15 A",
+    "Lacaille 9352": "GJ 887", "Lalande 21185": "GJ 411", "Luyten's Star": "GJ 273", "Ross 128": "Ross 128", "Struve 2398": "Gl 725 A", "Groombridge 34": "GJ 15 A",
     "Epsilon Indi": "eps Ind A", "Tau Ceti": "tau Cet", "GJ 1061": "GJ 1061", "YZ Ceti": "YZ Cet",
     "Teegarden's Star": "Teegarden's Star", "Kapteyn's Star": "Kapteyn", "Wolf 1061": "Wolf 1061",
     "TZ Arietis": "GJ 9066", "Gliese 687": "GJ 687", "Gliese 674": "GJ 674", "Gliese 876": "GJ 876",

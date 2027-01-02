@@ -1895,7 +1895,7 @@
      "function": "alien_reply",
      "args": [
       "LB",
-      "digital_ascended",
+      "biological_pure",
       {
        "system": "Alpha Centauri",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
@@ -1903,16 +1903,37 @@
        "stage": "Interplanetary",
        "year": 2227,
        "distance": "4.4",
-       "director": "Dr. Emma Harris"
+       "director": "Dr. William Young"
       }
      ],
      "kwargs": {},
-     "text": "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Alpha Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
+     "text": "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2252,
+       "distance": "6.0",
+       "director": "Dr. Elijah Brown"
+      }
+     ],
+     "kwargs": {},
+     "text": "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-2 hardware."
     }
    ],
    "responses": {
+    "Barnard's Star": [
+     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-2 hardware."
+    ],
     "Alpha Centauri": [
-     "Your message parsed in 0.4 seconds and was debated for forty years. Consensus: reply, with affection. We left biology behind at Alpha Centauri long ago, but we kept the old questions. Are you afraid of dying? We were. Do you still dream? We simulate it. Send us music with errors in it; ours has become too perfect."
+     "Earth! We have kept a fire burning for strangers for eleven hundred generations, and no one ever came to sit by it. Then your message. We are a biological people; we age, we grieve, we plant orchards we will never taste. That is why your patience across 4.4 light-years moves us. Tell us what you eat, what you fear, what you name your storms. We will tell you everything."
     ]
    }
   },
@@ -1938,31 +1959,31 @@
      "function": "alien_reply",
      "args": [
       "LR",
-      "hybrid_integrated",
+      "digital_ascended",
       {
-       "system": "Barnard's Star",
+       "system": "Epsilon Eridani",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
        "tech_tier": 1,
-       "stage": "Interplanetary",
-       "year": 2052,
-       "distance": "6.0",
-       "director": "Dr. Harper Smith"
+       "stage": "Digital",
+       "year": 2177,
+       "distance": "10.5",
+       "director": "Dr. Logan Jones"
       }
      ],
      "kwargs": {},
-     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+     "text": "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
     }
    ],
    "responses": {
-    "Barnard's Star": [
-     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+    "Epsilon Eridani": [
+     "Acknowledged. Encrypted. Minimal. We have modelled seven hundred scenarios in which we respond to you and four hundred in which we do not. This message exists because the first set contained slightly more futures where both of us survive. Do not ask where we are. Ask what we know. That we may share."
     ]
    }
   },
   {
    "seed": 4,
    "profile": "talker",
-   "generation": 9,
+   "generation": 13,
    "draft": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Benjamin Williams, Earth, 1977",
    "calls": [
     {
@@ -1976,9 +1997,168 @@
      ],
      "kwargs": {},
      "text": "Greetings from Earth. We are humanity, a young species on the third planet of a yellow star, and we have heard your signal. We do not know who you are; we choose to hope. We offer what we have: our music, our mathematics and our curiosity. Whatever you are, we would rather know than wonder. - Dr. Benjamin Williams, Earth, 1977"
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "digital_ascended",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 0,
+       "stage": "Interplanetary",
+       "year": 2002,
+       "distance": "4.4",
+       "director": "Dr. Ava Young"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth: your message contains 'Greetings from Earth. We seek peaceful contact.'. We parsed the intent as curiosity and the risk as considerable. We are digital; we have time to be careful and so should you. This reply is routed through relays that reveal nothing about Alpha Centauri. Learn to do the same, then write again."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2077,
+       "distance": "6.0",
+       "director": "Dr. Elijah Taylor"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2077,
+       "distance": "6.0",
+       "director": "Dr. Elijah Taylor"
+      }
+     ],
+     "kwargs": {},
+     "text": "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 1,
+       "stage": "Interplanetary",
+       "year": 2152,
+       "distance": "6.0",
+       "director": "Dr. Harper Davis"
+      }
+     ],
+     "kwargs": {},
+     "text": "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "hybrid_integrated",
+      {
+       "system": "Epsilon Eridani",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2202,
+       "distance": "10.5",
+       "director": "Dr. Elijah Brown"
+      }
+     ],
+     "kwargs": {},
+     "text": "Received, understood, cherished. Around Epsilon Eridani we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-2 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "digital_ascended",
+      {
+       "system": "Alpha Centauri",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2252,
+       "distance": "4.4",
+       "director": "Dr. Noah Lee"
+      }
+     ],
+     "kwargs": {},
+     "text": "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Alpha Centauri. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-2 signal is very loud. Reduce it. Then we may speak of larger things."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "hybrid_integrated",
+      {
+       "system": "Barnard's Star",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2252,
+       "distance": "6.0",
+       "director": "Dr. Noah Lee"
+      }
+     ],
+     "kwargs": {},
+     "text": "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LB",
+      "hybrid_integrated",
+      {
+       "system": "Epsilon Eridani",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Interplanetary",
+       "year": 2252,
+       "distance": "10.5",
+       "director": "Dr. Noah Lee"
+      }
+     ],
+     "kwargs": {},
+     "text": "Friends on Earth: we received your call at Epsilon Eridani and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
     }
    ],
-   "responses": {}
+   "responses": {
+    "Barnard's Star": [
+     "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next.",
+     "We heard you, and we hesitated, and we chose to answer with both caution and warmth. We are a merged people near Barnard's Star, and we have buried neighbours who trusted too soon. Tell us what you intend. Do not tell us where you are - we already suspect, and that is enough danger for now. If your next message is as honest as your first, there may be a third.",
+     "Received your transmission. We respond because refusing felt like a small death, and we have had enough of those. Keep your position hidden, keep your instruments quiet between messages, and tell us what you hope contact will make of you. We will judge your intentions by that, not by your tier-1 hardware.",
+     "Earth, this is Barnard's Star. Our biological half wanted to run to you; our integrated half counted the risks. The compromise is this letter: sincere, guarded, unsigned by coordinates. You asked, in effect, whether you are alone. You are not. Whether that is good news depends on what you do next."
+    ],
+    "Alpha Centauri": [
+     "Earth: your message contains 'Greetings from Earth. We seek peaceful contact.'. We parsed the intent as curiosity and the risk as considerable. We are digital; we have time to be careful and so should you. This reply is routed through relays that reveal nothing about Alpha Centauri. Learn to do the same, then write again.",
+     "Probability that your transmission is genuine: high. Probability that answering is wise: contested. We answer anyway, in bounded form. We are the uploaded minds of Alpha Centauri. We do not fear death but we fear erasure, and loud neighbours attract erasers. Your tier-2 signal is very loud. Reduce it. Then we may speak of larger things."
+    ],
+    "Epsilon Eridani": [
+     "Received, understood, cherished. Around Epsilon Eridani we grow our instruments as living things and think our thoughts in shared light, but our word for stranger still means 'one who might become family'. Your tier-2 technology is young; so were we. Consider this the first of many letters. We are patient in a way that only a merged people can be.",
+     "Friends on Earth: we received your call at Epsilon Eridani and we recognised the moment you are living through. We were once two peoples in one body - the slow flesh and the fast thought - and we chose to become one. Your message, 'Greetings from Earth. We seek peaceful contact.', sounds like the beginning of that same choice. You are not alone in it. We are sending everything we learned, in the order we wish we had learned it."
+    ]
+   }
   },
   {
    "seed": 5,
@@ -2914,7 +3094,7 @@
   {
    "seed": 8,
    "profile": "balanced",
-   "generation": 13,
+   "generation": 8,
    "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Walker",
    "calls": [
     {
@@ -2935,7 +3115,7 @@
   {
    "seed": 8,
    "profile": "talker",
-   "generation": 9,
+   "generation": 7,
    "draft": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Olivia Walker",
    "calls": [
     {
@@ -5025,9 +5205,31 @@
      ],
      "kwargs": {},
      "text": "This is Earth. We heard something on August 15th, 1977, and we could not stay quiet. We are a species that still argues with itself about whether to speak, and this message is the argument's outcome. We come with questions rather than claims. If you are listening: we are here, we are few, and we are trying to be worth talking to. - Dr. Sophia Lee"
+    },
+    {
+     "function": "alien_reply",
+     "args": [
+      "LR",
+      "biological_pure",
+      {
+       "system": "Lalande 21185",
+       "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+       "tech_tier": 2,
+       "stage": "Digital",
+       "year": 2252,
+       "distance": "8.3",
+       "director": "Dr. Logan Hall"
+      }
+     ],
+     "kwargs": {},
+     "text": "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now."
     }
    ],
-   "responses": {}
+   "responses": {
+    "Lalande 21185": [
+     "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 8.3 light-years of dark between us and we intend to keep it that way for now."
+    ]
+   }
   },
   {
    "seed": 15,
@@ -5059,7 +5261,7 @@
        "stage": "Digital",
        "year": 2002,
        "distance": "8.3",
-       "director": "Dr. Harper Hall"
+       "director": "Dr. James Hall"
       }
      ],
      "kwargs": {},
@@ -5073,7 +5275,7 @@
       {
        "system": "Lalande 21185",
        "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
-       "tech_tier": 0,
+       "tech_tier": 1,
        "stage": "Digital",
        "year": 2027,
        "distance": "8.3",

@@ -69,9 +69,9 @@ export interface Overheard {
 export function mayOverhear(star: Star, generation: number): boolean {
   const year = yearOfGeneration(generation);
   if (!star.has_civilization) return false;
-  const { alive, strategy } = stateIn(star, year);
-  // The Wow! source has an answer of its own.
-  return alive && (strategy === "LA" || strategy === "LBA") && !star.is_wow_source && star.distance <= leakageFront(year) && !star.has_detected_earth;
+  const { alive, strategy, stage } = stateIn(star, year);
+  // Nobody without radio can overhear radio; the Wow! source has an answer of its own.
+  return alive && stage !== "PRE_RADIO" && (strategy === "LA" || strategy === "LBA") && !star.is_wow_source && star.distance <= leakageFront(year) && !star.has_detected_earth;
 }
 
 /** One generation of listening. Marks the star when it has noticed us; the caller sends off what comes. */

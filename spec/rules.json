@@ -126,6 +126,13 @@
     "test": "tests.test_time_spec:SignalTableTest.test_the_leakage_front"
   },
   {
+    "rule": "Nobody without radio can overhear it",
+    "engine": "src.legacy_of_stars_v3:ContactProgram._process_passive_leakage",
+    "column": null,
+    "theorems": [],
+    "test": "tests.test_passive_leakage:FrontGatesDetectionTest.test_nobody_without_radio_overhears_it"
+  },
+  {
     "rule": "Beyond ten light-years, twice as far is four times as faint",
     "engine": "src.passive_leakage:PassiveLeakageSystem.calculate_detection_probability",
     "column": null,

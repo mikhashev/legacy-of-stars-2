@@ -25,7 +25,7 @@ export const STANDARD_REPLY = text(
 );
 
 /** The Chi Sagittarii region; of Sun-like stars there this one is named most often, and its distance is disputed. */
-const SOURCE = { name: "Wow! source (Chi Sagittarii)", distance: 1800, spectral_type: "G2V? (candidate 2MASS 19281982-2640123)", ra: 293.7, dec: -27 };
+const SOURCE = { name: "Wow! source (Chi Sagittarii)", distance: 1800, spectral_type: "G2V? (candidate 2MASS 19281982-2640123)", ra: 292.08, dec: -26.67 };
 const CENTI = centiLightYears(SOURCE.distance);
 /** Our answer leaves in Generation 1. */
 export const WOW_ARRIVAL_GENERATION = 1 + oneWayGenerations(CENTI);

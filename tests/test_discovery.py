@@ -222,8 +222,8 @@ class WowSourceSystemTest(unittest.TestCase):
         self.assertEqual(source.distance, 1800.0)
         self.assertTrue(source.is_wow_source)
         self.assertIn("G2V", source.spectral_type)
-        self.assertAlmostEqual(source.ra, 293.7)
-        self.assertAlmostEqual(source.dec, -27.0)
+        self.assertAlmostEqual(source.ra, 292.08)
+        self.assertAlmostEqual(source.dec, -26.67)
         # 1,800 LY out and back is exactly the 144 generations the event waits.
         self.assertEqual(source.get_round_trip_time(), 144)
         # It is not a catalog star, so discovery and mirror contact can never pick it.
