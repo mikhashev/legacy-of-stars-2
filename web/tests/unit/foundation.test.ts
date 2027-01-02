@@ -72,6 +72,7 @@ describe("debug parameters", () => {
   it("ignores values it does not know", () => {
     const params = parseDebugParams("?seed=abc&lang=de&gen=1.5&ui=1&select=");
     expect(params.seed).toBeNull();
+    expect(parseDebugParams("?seed=9007199254740993").seed).toBeNull();
     expect(params.lang).toBeNull();
     expect(params.gen).toBeNull();
     expect(params.select).toBeNull();

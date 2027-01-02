@@ -141,7 +141,7 @@ def play(stream: one.Stream, kind: str, seed: int, given: tuple) -> one.Game:
         game.do("choose_doctrine", {"tech": given[0], "choice": given[1]})
     elif kind == "attack":
         game.do("defend", {"threat": 0, "defense": given[1]})
-    for _ in range(4):
+    for _ in range(14 if kind == "attack" else 4):          # a strike lands up to 11 generations on
         if not game.over:
             one.play_offered(game, rng)
         one.pass_generation(game, rng)

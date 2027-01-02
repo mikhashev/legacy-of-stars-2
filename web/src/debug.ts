@@ -48,7 +48,9 @@ const LANGS: readonly DebugLang[] = ["en", "ru", "xx"];
 
 function wholeNumber(text: string | null): number | null {
   if (text === null || !/^-?\d+$/.test(text.trim())) return null;
-  return Number(text.trim());
+  // Past 2^53 a number in JavaScript is no longer the one that was written.
+  const number = Number(text.trim());
+  return Number.isSafeInteger(number) ? number : null;
 }
 
 /** Pure: the same query string always gives the same parameters. */

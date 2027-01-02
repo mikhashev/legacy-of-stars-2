@@ -63,8 +63,9 @@ jobs:
 
       # The site plays on the TypeScript core: it has to be the engine the tests above are about.
       - name: The TypeScript core repeats the Python engine
-        run: npm run parity
-        working-directory: web
+        run: |
+          python scripts/record_parity.py --jobs 4
+          cd web && npx --no-install vitest run --config vitest.parity.config.ts
 
   build:
     runs-on: ubuntu-latest
