@@ -9,6 +9,11 @@
 - [NeighbourSpec.lean](NeighbourSpec.lean) does it for the neighbours: the living are the births of a year
   times the mean lifetime, and a talk takes two crossings;
   [neighbour_table.csv](neighbour_table.csv) is its table. The three worlds are held to it.
+- [ScaleSpec.lean](ScaleSpec.lean) does it for the two scales of a civilization: Kardashev's, how much power
+  it commands (by Sagan's rule), and Barrow's, how small it can build, with the two laws under the second:
+  light that shows a smaller size comes in dearer quanta, and forgetting a bit gives off heat.
+  [scale_table.csv](scale_table.csv) is its table; `src/scales.py` and `web/src/core/scales.ts` are held to
+  it by `tests/test_time_spec.py` and `web/tests/unit/core/scales.test.ts`. No rule of the game uses them yet.
 - [rules.json](rules.json) lists every rule with its engine function, its theorems and its test.
 - [numbers.json](numbers.json) lists every number the TypeScript core writes: what it is, whether it is
   `measured`, follows from `physics`, comes from a published `model`, is `invented` by us or only
@@ -28,6 +33,7 @@ After changing a rule: edit `TimeSpec.lean`, regenerate, run the tests.
     lean --run spec/TimeSpec.lean > spec/time_table.csv
     lean --run spec/SignalSpec.lean > spec/signal_table.csv
     lean --run spec/NeighbourSpec.lean > spec/neighbour_table.csv
+    lean --run spec/ScaleSpec.lean > spec/scale_table.csv
     python -m unittest tests.test_time_spec
 
 On GitHub every push to `main` runs the proofs, the table and the engine's tests before the site is

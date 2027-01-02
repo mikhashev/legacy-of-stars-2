@@ -21,6 +21,7 @@ from src.legacy_of_stars_v3 import (BASE_CIV_CHANCE, EXTINCT_AT_CREATION_CHANCE,
                                     ContactProgram, StarSystem, distance_prior, habitability_weight,
                                     load_star_catalog)
 from src.passive_leakage import BASE_DETECTION, PassiveLeakageSystem  # noqa: E402
+from src import scales  # noqa: E402
 from src.worlds import REMEMBERED_YEARS, world_named  # noqa: E402
 from src.wow_signal_event import (WOW_ARRIVAL_GENERATION, WOW_RESPONSE_GENERATION,  # noqa: E402
                                   WOW_SOURCE_DISTANCE)
@@ -31,6 +32,8 @@ SIGNAL_SPEC = ROOT / "spec" / "SignalSpec.lean"
 SIGNAL_TABLE = ROOT / "spec" / "signal_table.csv"
 NEIGHBOUR_SPEC = ROOT / "spec" / "NeighbourSpec.lean"
 NEIGHBOUR_TABLE = ROOT / "spec" / "neighbour_table.csv"
+SCALE_SPEC = ROOT / "spec" / "ScaleSpec.lean"
+SCALE_TABLE = ROOT / "spec" / "scale_table.csv"
 RULES = json.loads((ROOT / "spec" / "rules.json").read_text(encoding="utf-8"))
 FIRST, LAST = 100, 180_000      # hundredths of a light-year: 1 LY to the WOW! source
 
@@ -170,6 +173,66 @@ class NeighbourTableTest(unittest.TestCase):
         self.assertEqual(run.stdout.split(), NEIGHBOUR_TABLE.read_text(encoding="utf-8").split())
 
 
+class ScaleTableTest(unittest.TestCase):
+    """The two scales against `spec/ScaleSpec.lean`. No rule of the game uses them yet, so this
+    comparison and the one in `web/tests/unit/core/scales.test.ts` are all that holds them."""
+
+    COMPARED = {"rung_size", "quantum", "rung", "type_power", "kardashev", "heat"}
+
+    def _rows(self, rule):
+        self.assertIn(rule, self.COMPARED)
+        with SCALE_TABLE.open(encoding="utf-8", newline="") as handle:
+            rows = [(int(row["a"]), int(row["b"]), int(row["value"]))
+                    for row in csv.DictReader(handle) if row["rule"] == rule]
+        self.assertTrue(rows, rule)
+        return rows
+
+    def test_the_energy_of_a_quantum(self):
+        for size, _, energy in self._rows("quantum"):
+            self.assertEqual(scales.quantum_energy(size), energy, size)
+
+    def test_barrows_rungs(self):
+        self.assertEqual([(number, size) for number, _, size in self._rows("rung_size")],
+                         [(number, size) for number, (_, size) in enumerate(scales.BARROW_RUNGS, 1)])
+        for size, _, rung in self._rows("rung"):
+            self.assertEqual(scales.barrow_rung(size), rung, size)
+
+    def test_the_powers_of_kardashevs_types(self):
+        for tenths, _, watts in self._rows("type_power"):
+            self.assertEqual(scales.type_power(tenths), watts, tenths)
+
+    def test_kardashevs_type_of_a_power(self):
+        for watts, _, hundredths in self._rows("kardashev"):
+            self.assertEqual(scales.kardashev_type(watts), hundredths, watts)
+
+    def test_the_heat_of_thinking(self):
+        for bits, milli_kelvin, heat in self._rows("heat"):
+            self.assertEqual(scales.landauer_heat(bits, milli_kelvin), heat, (bits, milli_kelvin))
+
+    def test_no_rule_of_the_table_is_left_out(self):
+        with SCALE_TABLE.open(encoding="utf-8", newline="") as handle:
+            self.assertEqual({row["rule"] for row in csv.DictReader(handle)}, self.COMPARED)
+
+    def test_only_whole_numbers_are_taken(self):
+        """Python and JavaScript divide alike only where nothing is negative, and a size is above nothing."""
+        for wrong in (0, -1, 1.5, True, "16", None):
+            for rule in (scales.quantum_energy, scales.barrow_rung):
+                with self.subTest(rule=rule.__name__, wrong=wrong), self.assertRaises(ValueError):
+                    rule(wrong)
+        for wrong in (-1, 1.5, True, "16", None):
+            for rule in (scales.type_power, scales.kardashev_type, lambda value: scales.landauer_heat(value, 300_000),
+                         lambda value: scales.landauer_heat(1, value)):
+                with self.subTest(rule=rule.__name__, wrong=wrong), self.assertRaises(ValueError):
+                    rule(wrong)
+        self.assertEqual((scales.kardashev_type(0), scales.landauer_heat(0, 0)), (0, 0))
+
+    @unittest.skipUnless(shutil.which("lean"), "Lean is not installed")
+    def test_the_scale_table_is_what_the_specification_prints(self):
+        run = subprocess.run(["lean", "--run", str(SCALE_SPEC)], capture_output=True, text=True, timeout=300)
+        self.assertEqual(run.returncode, 0, run.stderr + run.stdout[:500])
+        self.assertEqual(run.stdout.split(), SCALE_TABLE.read_text(encoding="utf-8").split())
+
+
 class RegistryTest(unittest.TestCase):
     @staticmethod
     def _resolve(reference):
@@ -180,7 +243,7 @@ class RegistryTest(unittest.TestCase):
         return target
 
     def test_everything_the_registry_names_exists(self):
-        source = "".join(spec.read_text(encoding="utf-8") for spec in (SPEC, SIGNAL_SPEC, NEIGHBOUR_SPEC))
+        source = "".join(spec.read_text(encoding="utf-8") for spec in (SPEC, SIGNAL_SPEC, NEIGHBOUR_SPEC, SCALE_SPEC))
         proved = set(re.findall(r"^theorem (\w+)", source, re.M))
         self.assertNotRegex(source, r"\b(sorry|axiom|admit|native_decide)\b")
         for rule in RULES:

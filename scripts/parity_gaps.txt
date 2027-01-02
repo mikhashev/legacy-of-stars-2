@@ -303,6 +303,14 @@ text fermi.reason.transition || log only
 demo_scenario.py | still_in_flight | never true: world["is_destroyed"] || never set
 genesis_project.py | GenesisProject.advance_generation | never true: world.is_destroyed || never set
 
+# not a rule yet: the two scales of spec/ScaleSpec.lean; the tests hold both engines to the table Lean prints, and no game calls them
+scales.py | _whole | never called || not a rule yet
+scales.py | barrow_rung | never called || not a rule yet
+scales.py | kardashev_type | never called || not a rule yet
+scales.py | landauer_heat | never called || not a rule yet
+scales.py | quantum_energy | never called || not a rule yet
+scales.py | type_power | never called || not a rule yet
+
 # online: a text written by a language model; the new core has the written texts only
 ai_manager.py | AIManager.__init__ | never false: bool(offline) or os.getenv("LOS_OFFLINE") == "1" || online
 ai_manager.py | AIManager.__init__ | never true: provider_alias or os.getenv("AI_PROVIDER") or self.config.get("default_provider") || online

@@ -879,6 +879,126 @@
    "what": "per cent"
   }
  ],
+ "scales.ts TEN": [
+  {
+   "values": [
+    10
+   ],
+   "kind": "technical",
+   "what": "ten, of which all these rules take powers"
+  }
+ ],
+ "scales.ts PLANCK": [
+  {
+   "values": [
+    662607015
+   ],
+   "kind": "physics",
+   "what": "Planck's constant in units of 10^-42 J s",
+   "source": "SI Brochure, 9th edition (2019): exact, the SI is defined by it"
+  }
+ ],
+ "scales.ts LIGHT": [
+  {
+   "values": [
+    299792458
+   ],
+   "kind": "physics",
+   "what": "speed of light in metres per second",
+   "source": "SI Brochure, 9th edition (2019): exact, the SI is defined by it"
+  }
+ ],
+ "scales.ts BOLTZMANN": [
+  {
+   "values": [
+    1380649
+   ],
+   "kind": "physics",
+   "what": "Boltzmann's constant in units of 10^-29 J/K",
+   "source": "SI Brochure, 9th edition (2019): exact, the SI is defined by it"
+  }
+ ],
+ "scales.ts LN2": [
+  {
+   "values": [
+    693147
+   ],
+   "kind": "physics",
+   "what": "millionths: the natural logarithm of two, rounded down so that no heat is overstated",
+   "source": "spec/ScaleSpec.lean: exponential_of_ln2_is_below_two, one_millionth_more_is_above_two"
+  }
+ ],
+ "scales.ts METRE": [
+  {
+   "values": [
+    36
+   ],
+   "kind": "technical",
+   "what": "the unit of sizes is 10^-36 m, in which the Planck length is a whole number"
+  }
+ ],
+ "scales.ts BARROW_RUNGS": [
+  {
+   "values": [
+    8,
+    9,
+    10,
+    15,
+    18
+   ],
+   "kind": "model",
+   "what": "Barrow's rungs as powers of ten below a metre: genes, molecules, single atoms, the nucleus, quarks and leptons",
+   "source": "Barrow, Impossibility, Oxford University Press 1998, p. 133, as retold by others: the book was not opened, the figures are still to be checked against the page"
+  },
+  {
+   "values": [
+    16
+   ],
+   "kind": "measured",
+   "what": "the Planck length in units of 10^-36 m, to two digits: the last rung, space and time",
+   "source": "CODATA 2018: 1.616255(18)e-35 m. That Barrow ends his scale there: Barrow, Impossibility, Oxford University Press 1998, p. 133, as retold by others: the book was not opened, the figures are still to be checked against the page"
+  }
+ ],
+ "scales.ts quantumEnergy": [
+  {
+   "values": [
+    24
+   ],
+   "kind": "physics",
+   "what": "units: E = h c / size with h in 10^-42 J s, sizes in 10^-36 m and energies in 10^-30 J",
+   "source": "spec/ScaleSpec.lean"
+  }
+ ],
+ "scales.ts typePower": [
+  {
+   "values": [
+    6
+   ],
+   "kind": "model",
+   "what": "Sagan's rule for Kardashev's types: type 0 is a megawatt, 10^6 W, and every tenth of a type ten times more",
+   "source": "Sagan 1973, The Cosmic Connection: K = (log10 P - 6) / 10 (as quoted by others, the book was not opened); spec/ScaleSpec.lean"
+  }
+ ],
+ "scales.ts kardashevType": [
+  {
+   "values": [
+    61
+   ],
+   "kind": "model",
+   "what": "Sagan's rule in whole numbers: the digits of the tenth power of the watts, less one and less sixty, are the type in hundredths",
+   "source": "Sagan 1973, The Cosmic Connection: K = (log10 P - 6) / 10 (as quoted by others, the book was not opened); spec/ScaleSpec.lean"
+  }
+ ],
+ "scales.ts landauerHeat": [
+  {
+   "values": [
+    8
+   ],
+   "kind": "physics",
+   "what": "units: k T ln 2 with k in 10^-29 J/K, T in thousandths of a kelvin, ln 2 in millionths and heat in 10^-30 J",
+   "source": "Landauer 1961, IBM Journal of Research and Development 5, 183 (not opened for this row); spec/ScaleSpec.lean"
+  }
+ ],
  "scans.ts LINE": [
   {
    "values": [
