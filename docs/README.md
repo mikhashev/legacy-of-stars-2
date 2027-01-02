@@ -41,7 +41,7 @@ or deleting it.
 | File | Description | Status |
 |------|-------------|--------|
 | [reference/web_contract.md](reference/web_contract.md) | The JSON protocol between `src/web_api.py` and the browser front-end (`view_state`, events, `perform`); the specification the TypeScript types are hand-written from. | Living — kept in sync with the code and `tests/test_web_api.py` |
-| [../spec/README.md](../spec/README.md) | The travel-time rules proved in Lean, the answer table they print, and the registry that ties each rule to its engine function and test. | Living |
+| [../spec/README.md](../spec/README.md) | The travel-time and signal rules proved in Lean, the answer tables they print, and the registry that ties each rule to its engine function and test. | Living |
 
 ## History
 

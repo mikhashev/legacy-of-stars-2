@@ -49,6 +49,7 @@ Pyodide needs a server.
 | Path | What is there |
 |---|---|
 | `src/store.ts` | the one application state; only the store calls the engine |
+| `src/core/` | the rules of the game in TypeScript, moved from `src/` of the folder above; the game does not use them yet |
 | `src/types.ts` | the contract with the engine, typed by hand |
 | `src/bus.ts` | engine events for the scene and the sound |
 | `src/saves.ts` | saves in `localStorage`, export and import |

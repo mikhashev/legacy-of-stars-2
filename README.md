@@ -28,7 +28,8 @@ August 15, 1977 - the night of the WOW! signal - and asks whether Earth should r
   opens the Solar System, and a star opens its known planets: each appears in the year it was found
   (NASA Exoplanet Archive).
 - **Science you can check.** Every technology says what is known today, what the game assumes, and
-  which papers that comes from.
+  which papers that comes from. New discoveries have a register of their own, with what each means
+  for the game.
 - The first visit downloads the engine and can take some seconds; after it the game also works offline.
 
 The web version is the same game and the same Python engine (`src/`), run in the browser
@@ -85,7 +86,9 @@ director). Research Points accumulate from funding and from the instruments you 
 
 - **Light-speed contact.** Replies travel at light speed; a system 12 light-years away answers a
   generation later. Hostile fleets are far slower, which is the only reason Earth gets time to prepare.
-  The travel-time rules are [proved in Lean](spec/README.md), and the engine is tested against them.
+  News obeys the same limit: a launch, a death or an answer to your peace offer is seen only when its
+  light arrives. The travel-time rules are [proved in Lean](spec/README.md), and the engine is tested
+  against them.
 - **Hidden strategies.** Every civilization secretly listens only, broadcasts and befriends,
   answers cautiously, attacks in silence, or baits you with warmth before the fleet. Silence and
   questions about your position are the tells.
@@ -115,12 +118,19 @@ Ollama or LM Studio locally, or set an Anthropic/OpenAI API key. See
 ```bash
 python -m unittest discover -s tests -t . -v          # unit and end-to-end tests (offline)
 lean --run spec/TimeSpec.lean | diff --strip-trailing-cr - spec/time_table.csv   # the travel-time proofs
+lean --run spec/SignalSpec.lean | diff --strip-trailing-cr - spec/signal_table.csv   # how far a signal is heard
 LOS_SLOW=1 python -m unittest tests.test_balance -v   # statistical balance checks over whole games
 python scripts/auto_playtest.py --runs 5 --seed 1     # headless playtest report
+cd web && npm run parity                              # the TypeScript core against the Python engine
 ```
 
 Every push to `main` runs the engine's tests, the Lean proofs and the front end's unit tests
 ([web.yml](.github/workflows/web.yml)); the site is updated only if all of them pass.
+
+**The rules are being moved to TypeScript** (`web/src/core/`), so that the browser version will not
+have to download Python. The move goes module by module, and each one has to repeat what the Python
+engine does exactly: the same random numbers, texts and saves. Until the move is finished the game
+runs on the Python engine, and a change of a rule starts there.
 
 ```
 legacy-of-stars-2/
@@ -141,6 +151,7 @@ legacy-of-stars-2/
 │   ├── integration_progress.py  # the biological-technological transition
 │   ├── philosophical_events.py  # mid-game crises with lasting choices
 │   ├── genesis_project.py       # seeding sterile worlds
+│   ├── discoveries.py           # new science: what each discovery means for the game
 │   ├── civ_timeline.py          # how alien civilizations change over the centuries
 │   ├── demo_scenario.py         # the twelve-generation demo
 │   ├── textkeys.py, text_provider.py  # texts by key, for translation
@@ -150,6 +161,7 @@ legacy-of-stars-2/
 │   ├── tech_tree.json           # 45 technologies in 6 tiers, 1977 onward
 │   ├── tech_sources.json        # the papers and pages behind each technology's text
 │   ├── star_catalog.json        # 94 stars, mostly nearby, with distances and coordinates
+│   ├── discoveries.json         # the register of discoveries, with sources
 │   ├── exoplanets.json          # their known planets (NASA Exoplanet Archive)
 │   ├── i18n/                    # the engine's texts in English and Russian
 │   ├── scenarios/               # the twelve-generation demo
@@ -159,10 +171,11 @@ legacy-of-stars-2/
 │   ├── auto_playtest.py         # headless harness used by the tests
 │   ├── build_web_engine.py      # packs src/ + data/ into web/public/engine.zip
 │   └── make_web_fixtures.py     # builds web/tests/fixtures/*.json (fleet/reply/Genesis showcase saves)
-├── spec/                        # travel-time rules proved in Lean, and the table they print
+├── spec/                        # travel-time and signal rules proved in Lean, and the tables they print
 ├── tools/                       # text checks (i18n), the exoplanet download
 ├── tests/                       # unittest suites
-├── web/                         # browser front-end: Pyodide + Three.js + Preact (web/README.md)
+├── web/                         # browser front-end: Pyodide + Three.js + Preact (web/README.md);
+│                                #   src/core/ is the TypeScript core being written
 ├── docs/                        # design notes, plans, reference and history (docs/README.md)
 ```
 
