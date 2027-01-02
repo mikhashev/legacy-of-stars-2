@@ -61,7 +61,7 @@ def rung (size : Nat) : Nat := (sizes.filter (size ≤ ·)).length
 theorem each_rung_is_smaller : sizes.Pairwise (· > ·) := by decide
 /-- So each takes a dearer quantum than the one before. -/
 theorem each_rung_takes_a_dearer_quantum : (sizes.map quantum).Pairwise (· < ·) := by decide
-/-- Working smaller never puts one on a higher rung. -/
+/-- Working smaller never leaves one fewer rungs down. -/
 theorem smaller_is_never_a_higher_rung (a b : Nat) (smaller : a ≤ b) : rung b ≤ rung a := by
   simp only [rung]
   generalize sizes = list
@@ -222,14 +222,16 @@ def bracket (x n : Nat) (rest : Nat × Nat) : Nat × Nat := (10 ^ 6 * n * rest.2
 /-- Twelve brackets around `rest`. -/
 def series (x : Nat) (rest : Nat × Nat) : Nat × Nat := (List.range 12).foldr (bracket x <| · + 1) rest
 
-/-- The exponential of `ln2` stays below two, even with two for all the terms left out. -/
+/-- The exponential of `ln2` stays below two, even with two for the whole last bracket, which stands
+for all the terms left out. -/
 theorem exponential_of_ln2_is_below_two : (series ln2 (2, 1)).1 < 2 * (series ln2 (2, 1)).2 := by decide
 /-- One millionth more and it is above two, even with nothing for the terms left out. -/
 theorem one_millionth_more_is_above_two : 2 * (series (ln2 + 1) (1, 1)).2 < (series (ln2 + 1) (1, 1)).1 := by
   decide
 
 /-- With all the power of Type I, 10³⁷ bits a second cannot be forgotten at room temperature,
-300 K: the law asks for more heat than that. At 3 K it asks for less. -/
+300 K: the law asks for more heat than that. At 3 K it asks for
+less: about a thirty-fifth of that power, far more room than `heat` loses by rounding down. -/
 theorem cold_thinks_more_on_the_same_power :
     typePower 10 * watt < heat (10 ^ 37) 300000 ∧ heat (10 ^ 37) 3000 < typePower 10 * watt := by decide
 
