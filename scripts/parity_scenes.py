@@ -212,7 +212,7 @@ def overwhelmed(saved_by: str) -> Callable[[Program], List[Call]]:
     def arrange(program: Program) -> List[Call]:
         near = hostile_neighbour(program, Stage.INTERSTELLAR)
         program.has_backup_colonies, program.ultimate_survival = saved_by == "colonies", saved_by == "evacuation"
-        program._schedule_attack(near, 14, note=engine.LEAKAGE_NOTE, announce=False)
+        program._schedule_attack(near, 14, note=engine.LEAKAGE_NOTE)
         defence = [("defend", {"threat": 0, "defense": "emergency"})] if saved_by == "defenses" else []
         return [*defence, ON, ON, ("summary", {}), ON, ("summary", {}), ("public_outreach", {})]
     return arrange
@@ -221,14 +221,14 @@ def overwhelmed(saved_by: str) -> Callable[[Program], List[Call]]:
 def shut_down(program: Program) -> List[Call]:
     near = hostile_neighbour(program)
     program.funding = program.public_support = 30
-    program._schedule_attack(near, 13, announce=False)
+    program._schedule_attack(near, 13)
     return [ON, ("summary", {})]
 
 
 def defences_refused(program: Program) -> List[Call]:
     near = hostile_neighbour(program)
-    program._schedule_attack(near, 12, announce=False)          # it is here already
-    program._schedule_attack(near, 16, "laser_sail_probe", announce=False)
+    program._schedule_attack(near, 12)          # it is here already
+    program._schedule_attack(near, 16, "laser_sail_probe")
     program.von_neumann_defense_bonus = 0.7
     late = [("defend", {"threat": 0, "defense": defense}) for defense in web_api.DEFENSES]
     numbers = [("defend", {"threat": number, "defense": "evacuate"}) for number in NUMBERS]
@@ -238,14 +238,17 @@ def defences_refused(program: Program) -> List[Call]:
 
 
 def diplomacy(program: Program) -> List[Call]:
-    """A fleet that can be talked back, and now and then is."""
+    """A fleet that can be talked back, and now and then is; one too near to be overtaken."""
     near = hostile_neighbour(program, strategy="LBA", deception=0.1)
+    far = program.add_star_system(next(row for row in program.catalog if row["distance"] > 60), announce=False)
+    settle(far, "LBA")
     calls: List[Call] = []
     for _ in range(6):
-        program._schedule_attack(near, 30, announce=False)
+        program._schedule_attack(near, 30)
         calls.append(("defend", {"threat": 0, "defense": "diplomacy"}))
         calls.append(("defend", {"threat": 1, "defense": "diplomacy"}))
-    return [*calls[:6], ON, *calls[6:]]
+    program._schedule_attack(far, 14)
+    return [*calls[:6], ("defend", {"threat": 6, "defense": "diplomacy"}), ("@reload", {}), ON, *calls[6:], ON, ON]
 
 
 def information_attack(source: str, support: int = 90, funding: int = 90) -> Callable[[Program], List[Call]]:
@@ -375,7 +378,18 @@ def mirror_without_a_star(program: Program) -> List[Call]:
         tech.researched = tech.researched and tech.category != "Detection"
     event.has_triggered, program.pending_philosophical_event = True, event
     choice = next(index for index, row in enumerate(event.choices) if row["effects"].get("special") == "mirror_contact_attempt")
-    return [("respond_event", {"choice": choice}), ("undo", {}), ("respond_event", {"choice": choice}), ON, ON]
+    return [("respond_event", {"choice": choice}), ("undo", {}), ("respond_event", {"choice": choice}), ("@reload", {}), ON, ON, ON, ON]
+
+
+def hostile_mirror(save: Dict[str, Any]) -> int:
+    for number in range(100):
+        session = web_api.GameSession()
+        random.seed(number)
+        session.load(json.dumps({"format_version": 1, "program": save}))
+        session.perform("respond_event", json.dumps({"choice": 0}))
+        if session.program.pending_launches:
+            return number
+    raise AssertionError("no stream makes the mirror an enemy")
 
 
 def nobody_decides(program: Program) -> List[Call]:
@@ -410,7 +424,7 @@ def both_victories(program: Program) -> List[Call]:
     near = hostile_neighbour(program)
     program.victory, program.fermi_evidence["great_filter_evidence"] = True, 14
     program.funding = program.public_support = 30
-    program._schedule_attack(near, 14, announce=False)
+    program._schedule_attack(near, 14)
     return [ON, ("summary", {}), ON, ("summary", {})]
 
 
@@ -419,7 +433,7 @@ def one_victory(field: str) -> Callable[[Program], List[Call]]:
         near = hostile_neighbour(program)
         setattr(program, field, True)
         program.funding = program.public_support = 30
-        program._schedule_attack(near, 13, announce=False)
+        program._schedule_attack(near, 13)
         return [ON, ("summary", {})]
     return arrange
 
@@ -438,6 +452,7 @@ SCENES: Dict[str, Arrange] = {
     "arks-refused": arks_refused, "ark-without-points": ark_too_dear(research_points=100), "ark-without-funding": ark_too_dear(funding=10),
     "ark-without-actions": ark_too_dear(action_points=0),
     "grown-colony": grown_colony, "ark-in-the-demo": ark_in_the_demo, "mirror-without-a-star": mirror_without_a_star,
+    "hostile-mirror": mirror_without_a_star,
     "mirror-behind-a-giant": mirror_behind_a_giant, "unregistered": unregistered,
     "nobody-decides": nobody_decides, "crisis-waits": crisis_waits, "many-steps-back": many_steps_back, "won-twice": both_victories,
     "won-contact": one_victory("victory"), "won-fermi": one_victory("philosophical_victory"),
@@ -445,7 +460,7 @@ SCENES: Dict[str, Arrange] = {
 }
 #: Scenes whose stream has to be looked for, instead of the number all others begin with.
 STREAMS: Dict[str, Callable[[Dict[str, Any]], int]] = {
-    "grown-colony": friendly_colony,
+    "grown-colony": friendly_colony, "hostile-mirror": hostile_mirror,
     **{f"overheard-{kind}": chosen_weapon(kind) for kind in ("laser_sail_probe", "fusion_strike")}}
 
 
@@ -463,7 +478,7 @@ def _played() -> Dict[str, Any]:
     program._observe_system(far[0])
     session.perform("send_message", json.dumps({"system": far[1].name, "text": "one"}))
     session.perform("focus_research", json.dumps({"system": far[1].name}))
-    program._schedule_attack(near, 20, announce=False)
+    program._schedule_attack(near, 20)
     program.pending_launches = [{"system": near.name, "detect_gen": 14, "arrival_gen": 18, "source_stage": "DIGITAL",
                                  "attack_type": "fleet", "note": engine.MESSAGE_NOTE, "launch_year": 2270}]
     program.genesis.unlocked = True

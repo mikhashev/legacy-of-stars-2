@@ -216,6 +216,11 @@ function ThreatSection({ threat }: { threat: Threat }) {
         <li>
           <WithYear k="dossier.fleet_arrives" year={threat.arrival_year} /> {t("dossier.fleet_eta", { generations: threat.eta })}
         </li>
+        {typeof threat.peace_answer_year === "number" && (
+          <li data-testid="peace-offered">
+            <WithYear k="dossier.peace_offered" year={threat.peace_answer_year} />
+          </li>
+        )}
         <li>
           {t("dossier.fleet_type")} {threatType(threat)}
           {stage && <> &middot; {t("dossier.fleet_stage", { stage })}</>}

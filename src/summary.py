@@ -90,9 +90,12 @@ def build_summary(program) -> str:
     out.append(f"CONTACTS ({len(contacted)})")
     if contacted:
         for system in contacted:
-            stage = system.civilization_stage.name.title() if system.civilization_stage else "unknown stage"
-            strategy = STRATEGY_REVEAL.get(system.true_strategy, "unknown")
-            out.append(f"  - {system.name}: {len(system.received_messages)} reply(ies), {stage}, revealed as {strategy}")
+            # While the program runs it knows what its telescopes show; the rest is told at the end.
+            known = system.civilization_stage if program.game_over else system.observed(year).stage
+            stage = known.name.title() if known else "unknown stage"
+            strategy = (f"revealed as {STRATEGY_REVEAL.get(system.true_strategy, 'unknown')}" if program.game_over
+                        else "intentions unknown")
+            out.append(f"  - {system.name}: {len(system.received_messages)} reply(ies), {stage}, {strategy}")
     else:
         out.append("  No civilization ever answered.")
     out.append("")

@@ -78,7 +78,7 @@ content.py | _traits_reference | never false: isinstance(value, str) || cannot b
 content.py | _traits_reference | never false: value || cannot be
 demo_scenario.py | still_in_flight | never false: WOW_ARRIVAL_GENERATION > generation || cannot be
 demo_scenario.py | still_in_flight | never false: any(system["name"] == WOW_SOURCE_NAME for system in view["systems"]) || cannot be
-genesis_project.py | GenesisProject.advance_generation | never None: world.greeting_arrival_gen is not None || cannot be
+genesis_project.py | GenesisProject.deliver_news | never None: world.greeting_arrival_gen is not None || cannot be
 genesis_project.py | GenesisProject.seed_world | never None: stats is not None || cannot be
 genesis_project.py | GenesisProject.seed_world | never false: callable(note) || cannot be
 genesis_project.py | GenesisProject.seed_world | never true: getattr(system, "is_seeded", False) || cannot be
@@ -127,7 +127,7 @@ passive_leakage.py | PassiveLeakageSystem.calculate_detection_probability | neve
 philosophical_events.py | PhilosophicalEvents._initialize_events.<locals>.<lambda> | never false: game.generation >= 35 and len([s for s in game.star_systems.values() if s.knowledge > 50]) >= 2 || cannot be
 philosophical_events.py | PhilosophicalEvents.apply_choice_effects | never false: hasattr(game, "resolve_mirror_contact") || cannot be
 save_manager.py | serialize | never false: program.current_director || cannot be
-summary.py | build_summary | never false: system.civilization_stage || cannot be
+summary.py | build_summary | never false: known || cannot be
 textkeys.py | _plain | never None: value is None || cannot be
 textkeys.py | _plain | never None: value.key is not None || cannot be
 textkeys.py | _plain | never false: isinstance(value, dict) || cannot be
@@ -298,7 +298,6 @@ text event.sky_change.other || last case
 
 # log only: the words go to the log file, never into an answer
 text fermi.reason.attack_struck || log only
-text fermi.reason.diplomacy || log only
 text fermi.reason.swan_song || log only
 text fermi.reason.transition || log only
 

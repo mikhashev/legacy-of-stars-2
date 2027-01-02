@@ -180,8 +180,8 @@ export type LaunchCause = "message" | "trap" | "leakage" | "genesis" | "none";
 
 export type GameEvent =
   | GameEventBase<"generation_start", { year: number }>
-  | GameEventBase<"crisis", Record<string, never>>
-  | GameEventBase<"bonus", Record<string, never>>
+  | GameEventBase<"crisis", { system?: string }>
+  | GameEventBase<"bonus", { system?: string }>
   | GameEventBase<
       "response_received",
       { system: string; text: string; first: boolean; knowledge_gain?: number; template_id?: string; params?: TextParams }
@@ -396,6 +396,9 @@ export interface Threat {
    * minus speed x years since `launch_year`, never below 0. Inferred, not seen.
    */
   inferred_distance_ly?: number;
+  /** While an offer of peace is on its way: when the fleet would be seen to turn; null otherwise. */
+  peace_answer_gen?: number | null;
+  peace_answer_year?: number | null;
 }
 
 export interface Technology extends Keyed {

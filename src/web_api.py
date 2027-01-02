@@ -490,9 +490,7 @@ class GameSession:
         {"emergency": program.defend_emergency,
          "evacuate": program.defend_evacuate,
          "diplomacy": program.defend_diplomacy}[defense](index)
-        applied = (warning not in program.pending_attack_warnings
-                   or len(warning.defensive_actions_taken) > taken_before)
-        return _Result(applied)
+        return _Result(len(warning.defensive_actions_taken) > taken_before)
 
     def _do_consult_advisor(self, params: Dict[str, Any]) -> _Result:
         program = self.program

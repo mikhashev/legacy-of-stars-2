@@ -9,8 +9,7 @@ The engine's own random draws for hidden decisions are the one thing kept out of
 whether a civilization rolled for an answer shifts the shared random stream, which would rename
 the next director without telling the player anything. `World` puts the stream back after them.
 
-Leaks we know about and have not closed are `expectedFailure` in `KnownLeaksTest`. The WOW!
-source, Genesis colonies and the mirror civilization are not covered here.
+The WOW! source is not covered here.
 """
 import json
 import os
@@ -27,6 +26,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src import textkeys  # noqa: E402
 from src.civ_timeline import CivEvent, CivilizationStage, CivState, CivTimeline  # noqa: E402
+from src.genesis_project import SPACEFLIGHT_AGE, SeededWorld  # noqa: E402
 from src.legacy_of_stars_v3 import ContactProgram, StarSystem  # noqa: E402
 from src.summary import build_summary  # noqa: E402
 
@@ -294,31 +294,159 @@ class LightDoesArriveTest(unittest.TestCase):
                     self.assertGreaterEqual(threats[0]["eta"], 1)
 
 
-class KnownLeaksTest(unittest.TestCase):
-    """Open leaks. When one is closed its test passes, and this file has to be updated."""
+class PeaceOfferTest(unittest.TestCase):
+    """An offer of peace goes there at the speed of light, and so does the sight of a fleet turning."""
 
-    def _seen_fleet(self, strategy, deception):
-        world = World(20.0, strategy, deception=deception)
+    @staticmethod
+    def _offered(distance, strategy, deception=0.0, roll=0.0):
+        world = World(distance, strategy, deception=deception)
         world.send()
         while not world.program.pending_attack_warnings:
             world.advance()
+        world.public()                                  # drains what happened on the way
         world.program.calculate_ap()
-        with mock.patch(RANDOM, return_value=0.99):
+        with mock.patch(RANDOM, return_value=roll):
             world.program.defend_diplomacy(0)
-        return world.program.message
+        return world
 
-    @unittest.expectedFailure
-    def test_a_peace_offer_is_not_answered_the_moment_it_is_sent(self):
-        self.assertEqual(self._seen_fleet("LA", 0.0), self._seen_fleet("LBA", 0.3))
+    def test_an_offer_says_nothing_before_its_answer_could_be_seen(self):
+        for distance in DISTANCES:
+            for name, options in {"agree": {"deception": 0.3}, "could have agreed": {"deception": 0.3, "roll": 0.99},
+                                  "would never": {"deception": 0.5}}.items():
+                with self.subTest(distance=distance, makers=name):
+                    first = self._offered(distance, "LA")
+                    second = self._offered(distance, "LBA", **options)
+                    light_year = first.program.current_year + 2 * distance
+                    self.assertEqual(differences(first.public(), second.public()), [])
+                    while first.program.current_year + 25 < light_year:
+                        first.advance()
+                        second.advance()
+                        self.assertEqual(differences(first.public(), second.public()), [],
+                                         f"year {first.program.current_year}, light at {light_year}")
+                    first.advance()
+                    second.advance()
+                    # Listed still, or landed in this very generation (4.2 light-years).
+                    came = [len(w.program.pending_attack_warnings) + w.program.stats["attacks_landed"]
+                            for w in (first, second)]
+                    self.assertEqual(came, [1, 0 if name == "agree" else 1])
+                    seen, kept = second.public(), first.public()
+                    self.assertEqual(differences(seen, kept) == [], name != "agree")
 
-    @unittest.expectedFailure
-    def test_the_report_of_a_running_game_does_not_name_strategies(self):
-        reports = []
-        for strategy in ("LR", "LB"):
-            world = World(20.0, strategy)
-            world.system.received_messages.append("Hello")
-            reports.append(build_summary(world.program))
-        self.assertEqual(*reports)
+    def test_until_it_is_seen_to_turn_the_fleet_keeps_coming_in_a_straight_line(self):
+        world = self._offered(80.0, "LBA", 0.3)
+        threats = [world.public()["view"]["threats"][0]]
+        while world.program.generation + 1 < threats[0]["peace_answer_gen"]:
+            world.advance()
+            threats.append(world.public()["view"]["threats"][0])
+        self.assertGreater(len(threats), 3)
+        steps = {round(a["inferred_distance_ly"] - b["inferred_distance_ly"], 1) for a, b in zip(threats, threats[1:])}
+        self.assertEqual(steps, {2.5})                  # 25 years at a tenth of the speed of light
+
+
+class ReportOfARunningGameTest(unittest.TestCase):
+    def _report(self, strategy, **options):
+        world = World(20.0, strategy, **options)
+        world.system.received_messages.append("Hello")
+        return world
+
+    def test_it_does_not_name_strategies(self):
+        cautious, open_handed = self._report("LR"), self._report("LB")
+        self.assertEqual(build_summary(cautious.program), build_summary(open_handed.program))
+        cautious.program.game_over = open_handed.program.game_over = True
+        self.assertIn("cautious responder", build_summary(cautious.program))
+        self.assertIn("friendly and open", build_summary(open_handed.program))
+
+    def test_it_knows_their_stage_only_as_far_as_light_has_come(self):
+        grown = CivEvent(1977 + (START_GENERATION - 1) * 25 - 5, "stage", CivilizationStage.INTERPLANETARY)
+        before, after = self._report("LB"), self._report("LB", events=[grown])
+        after.system.civilization_stage = CivilizationStage.INTERPLANETARY
+        self.assertEqual(build_summary(before.program), build_summary(after.program))
+
+
+class OurOwnCreationTest(unittest.TestCase):
+    """A colony we planted comes of age: friend or foe is known once its light is here."""
+
+    @staticmethod
+    def _grown(distance, roll):
+        world = World(distance, None)
+        program = world.program
+        program.genesis.unlocked = world.system.is_seeded = True
+        colony = SeededWorld(NAME, 0, program.generation + 1 - SPACEFLIGHT_AGE)
+        colony.evolution_stage = 3
+        program.genesis.seeded_worlds[NAME] = colony
+        with mock.patch("src.genesis_project.random.random", return_value=roll):
+            world.advance()
+        return world
+
+    def test_friend_or_foe_is_unknown_until_light_arrives(self):
+        for distance in (4.2, 20.0, 25.4, 37.0, 80.0):
+            with self.subTest(distance=distance):
+                foe, friend = self._grown(distance, 0.1), self._grown(distance, 0.9)
+                light_year = foe.program.current_year + distance
+                self.assertEqual(differences(foe.public(), friend.public()), [])
+                while foe.program.current_year + 25 < light_year:
+                    foe.advance()
+                    friend.advance()
+                    self.assertEqual(differences(foe.public(), friend.public()), [],
+                                     f"year {foe.program.current_year}, light at {light_year}")
+                self.assertEqual(foe.program.pending_attack_warnings, [])
+                foe.advance()
+                friend.advance()
+                seen = foe.public()
+                self.assertEqual([t["attack_type"] for t in seen["view"]["threats"]], ["genesis_fleet"])
+                self.assertEqual(seen["view"]["genesis"]["worlds"][0]["outcome"], "hostile")
+                kinds = [(kind, (ref or {}).get("key")) for kind, _text, ref, _data in seen["events"]]
+                self.assertLess(kinds.index(("genesis", "event.genesis.hostile")),
+                                kinds.index(("attack_warning", "event.attack_warning")))
+                self.assertEqual(friend.public()["view"]["genesis"]["worlds"][0]["outcome"], "ally")
+
+
+class MirrorTest(unittest.TestCase):
+    """We write to somebody like us: how they take it is known when their light is back."""
+
+    @staticmethod
+    def _written(distance, roll):
+        world = World(37.0, "L")
+        program = world.program
+        program.undiscovered = ["Mirror"]
+        entry = {"name": "Mirror", "distance": distance, "spectral_type": "G2V"}
+        random.setstate(world.stream)
+        with mock.patch.object(program, "_pending_catalog_entries", lambda: [entry]), \
+                mock.patch.object(program, "detection_reach_ly", lambda: 1000.0):
+            mirror = program._spawn_mirror_system()
+        with mock.patch.object(program, "_spawn_mirror_system", lambda: mirror), mock.patch(RANDOM, return_value=roll):
+            program.message = program.resolve_mirror_contact()
+        world.stream = random.getstate()
+        return world
+
+    def test_their_answer_is_unknown_until_light_has_been_there_and_back(self):
+        for distance in (4.2, 12.5, 20.0, 25.4, 80.0):
+            with self.subTest(distance=distance):
+                friend, foe = self._written(distance, 0.1), self._written(distance, 0.9)
+                light_year = foe.program.current_year + 2 * distance
+                self.assertEqual(differences(friend.public(), foe.public()), [])
+                while foe.program.current_year + 25 < light_year:
+                    friend.advance()
+                    foe.advance()
+                    self.assertEqual(differences(friend.public(), foe.public()), [],
+                                     f"year {foe.program.current_year}, light at {light_year}")
+                friend.advance()
+                foe.advance()
+                self.assertEqual(len(friend.program.star_systems["Mirror"].received_messages), 1)
+                seen = foe.public()
+                threat = seen["view"]["threats"][0]
+                self.assertEqual(threat["attack_type"], "mirror_fleet")
+                self.assertGreaterEqual(threat["launch_seen_year"], light_year)
+                self.assertGreaterEqual(threat["eta"], 1)
+                self.assertIn("event.mirror.hostile", [(ref or {}).get("key") for _k, _t, ref, _d in seen["events"]])
+
+    def test_what_is_on_its_way_survives_a_save(self):
+        world = self._written(20.0, 0.9)
+        loaded = ContactProgram.from_dict(json.loads(json.dumps(world.program.to_dict())), offline=True)
+        self.assertEqual(loaded.pending_launches, world.program.pending_launches)
+        self.assertEqual(textkeys.ref(loaded.pending_launches[0]["news"]),
+                         textkeys.ref(world.program.pending_launches[0]["news"]))
+        self.assertIsNotNone(textkeys.ref(loaded.pending_launches[0]["news"]))
 
 
 if __name__ == "__main__":

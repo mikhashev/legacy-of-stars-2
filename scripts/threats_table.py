@@ -83,6 +83,8 @@ def landed(program: engine.ContactProgram, seed: int) -> Dict[str, Any]:
         {"emergency": warning.apply_emergency_defense, "evacuate": warning.apply_evacuation, "diplomacy": warning.apply_diplomatic_attempt}[name]()
     if rng.random() < 0.05:
         warning.defensive_actions_taken.append("The Old Way: Hiding")
+    if "diplomacy" in defenses and rng.random() < 0.7:
+        warning.peace_offer = {"answer_gen": detected + star.get_round_trip_time(), "accepted": rng.random() < 0.5, "director": "Dr. Ada Young", "skill": 71}
     saved, views = warning.to_dict(), []
     program.pending_attack_warnings = [warning]
     for program.generation in sorted({detected, (detected + warning.arrival_gen) // 2, warning.arrival_gen, warning.arrival_gen + 1}):

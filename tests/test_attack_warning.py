@@ -1,6 +1,7 @@
 """
 Attack Early Warning System: warnings, defensive actions, resolution and diplomacy.
 """
+import json
 import os
 import sys
 import unittest
@@ -109,8 +110,16 @@ class AttackWarningTest(unittest.TestCase):
         self.p.calculate_ap()
         with mock.patch(RANDOM, return_value=0.0):
             self.p.defend_diplomacy(0)
+        self.assertEqual(len(self.p.pending_attack_warnings), 1)        # the offer has only just left
+        self.assertNotIn("Diplomatic Breakthrough", self.p.achievements)
+        answer = self.p.generation + self.hostile.get_round_trip_time()
+        support = self.p.public_support
+        for self.p.generation in range(self.p.generation, answer + 1):
+            self.assertEqual(len(self.p.pending_attack_warnings), 1)
+            self.p._deliver_peace_answers()
         self.assertEqual(self.p.pending_attack_warnings, [])
-        self.assertIn("DIPLOMATIC BREAKTHROUGH", self.p.message)
+        self.assertEqual(self.p.public_support, min(100, support + 30))
+        self.assertTrue(any("DIPLOMATIC BREAKTHROUGH" in e.text for e in self.p.drain_events()))
         self.assertEqual(self.p.fermi_evidence["cooperation_evidence"], 1)
         self.assertIn("Diplomatic Breakthrough", self.p.achievements)
 
@@ -120,9 +129,44 @@ class AttackWarningTest(unittest.TestCase):
         self.p.calculate_ap()
         with mock.patch(RANDOM, return_value=0.0):
             self.p.defend_diplomacy(0)
-        self.assertEqual(len(self.p.pending_attack_warnings), 1)
-        self.assertIn("Unlikely to work", self.p.message)
         self.assertIn("Diplomatic Contact", self.p.pending_attack_warnings[0].defensive_actions_taken)
+        self.p.drain_events()
+        self.p.generation += self.hostile.get_round_trip_time()
+        self.p._deliver_peace_answers()
+        self.p._deliver_peace_answers()                                 # said once
+        self.assertEqual(len(self.p.pending_attack_warnings), 1)
+        self.assertEqual(["It has not turned" in e.text for e in self.p.drain_events()], [True])
+
+    def _tracked(self, distance, eta):
+        self.hostile.distance = distance
+        self.hostile.true_strategy, self.hostile.deception_level = "LBA", 0.3
+        self.p.pending_attack_warnings = [AttackWarning(self.hostile, self.p.generation + eta, self.p.generation)]
+        self.p.calculate_ap()
+        with mock.patch(RANDOM, return_value=0.0):
+            self.p.defend_diplomacy(0)
+        return self.p.pending_attack_warnings[0]
+
+    def test_an_offer_that_could_not_overtake_the_fleet_is_refused_for_free(self):
+        before = self._tracked(50.0, 3)                                 # light there and back: 4 generations
+        self.assertIsNone(before.peace_offer)
+        self.assertEqual(before.defensive_actions_taken, [])
+        self.assertEqual(self.p.action_points, self.p.max_action_points)
+        self.assertIn("Too late for an offer of peace", self.p.message)
+
+    def test_a_fleet_turned_at_the_last_moment_does_not_strike(self):
+        self.assertIsNotNone(self._tracked(50.0, 4).peace_offer)
+        with mock.patch(RANDOM, return_value=0.99):
+            for _ in range(4):
+                self.p.advance_generation()
+        self.assertEqual((self.p.pending_attack_warnings, self.p.stats["attacks_landed"]), ([], 0))
+
+    def test_an_offer_on_its_way_survives_a_save(self):
+        offer = self._tracked(50.0, 9).peace_offer
+        self.assertTrue(offer["accepted"])
+        data = json.loads(json.dumps(self.p.to_dict()))
+        self.assertEqual(ContactProgram.from_dict(data, offline=True).pending_attack_warnings[0].peace_offer, offer)
+        del data["pending_attack_warnings"][0]["peace_offer"]           # a save of an older version
+        self.assertIsNone(ContactProgram.from_dict(data, offline=True).pending_attack_warnings[0].peace_offer)
 
     def test_too_late_to_defend_after_arrival(self):
         warning = AttackWarning(self.hostile, self.p.generation, self.p.generation)

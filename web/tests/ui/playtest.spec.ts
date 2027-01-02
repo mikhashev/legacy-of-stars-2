@@ -4,6 +4,7 @@
  * star to its system, as far as astronomy knows it in the year on the clock.
  */
 import { expect, type Page, test } from "@playwright/test";
+import { selectStar } from "../../scripts/e2e/driver";
 import { LANGS, atRest, byId, loadFixture, newGame, open, pageErrors, preview, state } from "./helpers";
 
 /** The name over the open system: a star's own, "" for the Solar System; null with none open. */
@@ -30,6 +31,25 @@ for (const lang of LANGS) {
     await page.keyboard.press("]");
     await byId(page, "budget-undo").click();
     await expect(byId(page, "budget")).toHaveAttribute("data-left", String(before.status.action_points));
+    expect(await pageErrors(page)).toEqual([]);
+  });
+
+  test(`${lang}: an offer of peace is sent, and the star says in which year its effect could be seen`, async ({ page }) => {
+    await open(page, `seed=1&lang=${lang}`);
+    await loadFixture(page, "threat");
+    const source = (await state(page)).threats[0]!.source;
+    await selectStar(page, source);
+    await expect(byId(page, "peace-offered")).toHaveCount(0);
+    await byId(page, "action-defend").click();
+    await byId(page, "dialog-option").first().click({ timeout: 10_000 });
+    await page.locator('[data-testid="dialog-option"][data-value="diplomacy"]').click({ timeout: 10_000 });
+    await expect(byId(page, "peace-offered")).toBeVisible();
+    const view = await state(page);
+    const threat = view.threats.find((one) => one.source === source)!;
+    const distance = view.systems.find((one) => one.name === source)!.distance;
+    expect(threat.peace_answer_year).toBeGreaterThanOrEqual(view.year + 2 * distance);
+    await expect(byId(page, "peace-offered")).toContainText(String(threat.peace_answer_year));
+    if (process.env["LOS_SHOT"]) await page.screenshot({ path: `${process.env["LOS_SHOT"]}-${lang}.png` });
     expect(await pageErrors(page)).toEqual([]);
   });
 

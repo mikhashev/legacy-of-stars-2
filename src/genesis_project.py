@@ -52,7 +52,8 @@ class SeededWorld:
         self.is_destroyed = False
         self.resolved = False     # reached spaceflight and chose a side
         self.outcome: Optional[str] = None  # "ally" | "hostile"
-        # An ally's greeting crosses the gap at light speed: its text, and when Earth hears it.
+        # What it has to tell its makers crosses the gap at light speed: an ally's greeting, or
+        # the news that it has turned on us. Its text, and when Earth hears it.
         self.pending_greeting: Optional[str] = None
         self.greeting_arrival_gen: Optional[int] = None
 
@@ -82,11 +83,11 @@ class SeededWorld:
         return data
 
     def public_dict(self) -> Dict:
-        """The world as the player may see it: a greeting still in flight has not been heard."""
+        """The world as the player may see it: what is still in flight has not been heard."""
         data = self.to_dict()
         if data.pop("pending_greeting", None) is not None:
             del data["pending_greeting_ref"], data["greeting_arrival_gen"]
-            data["resolved"], data["outcome"] = False, None
+            data["resolved"], data["outcome"], data["is_hostile"] = False, None, False
         return data
 
     @classmethod
@@ -196,10 +197,8 @@ class GenesisProject:
     def advance_generation(self, game) -> None:
         """Update seeded worlds"""
         self.seeds_this_gen = 0
+        self.deliver_news(game)
         for world in list(self.seeded_worlds.values()):
-            if (world.pending_greeting is not None and world.greeting_arrival_gen is not None
-                    and game.generation >= world.greeting_arrival_gen):
-                self._deliver_greeting(world, game)
             if world.is_destroyed or world.resolved:
                 continue
             age = world.get_age_since_arrival(game.generation)
@@ -232,8 +231,19 @@ class GenesisProject:
                 logging.info(f"GENESIS: {world.system_name} achieved Spaceflight")
                 self._resolve(world, game)
 
+    def deliver_news(self, game) -> None:
+        """What grown colonies had to say, heard once its light is here."""
+        for world in list(self.seeded_worlds.values()):
+            if (world.pending_greeting is not None and world.greeting_arrival_gen is not None
+                    and game.generation >= world.greeting_arrival_gen):
+                self._deliver(world, game)
+
     def _resolve(self, world: SeededWorld, game) -> None:
-        """A spacefaring creation decides what its makers are to it."""
+        """A spacefaring creation decides what its makers are to it.
+
+        Earth learns of it one light-time later, whichever way it went: until then nothing the
+        player can see depends on the choice.
+        """
         from .legacy_of_stars_v3 import CivilizationStage  # local import avoids a circular dependency
 
         world.resolved = True
@@ -255,40 +265,43 @@ class GenesisProject:
         system.deception_level = 0.0
         system.knowledge = max(system.knowledge, 60)
         ctx = {"system": system.name, "year": game.start_year + (game.generation - 1) * 25}
+        heard_gen = game.generation + max(1, math.ceil(system.distance / 25))
 
         if hostile:
             system.true_strategy = "LA"
             system.civilization_attitude = 0.1
-            travel = fleet_travel_generations(system.distance)
-            text = game.content.special("genesis_hostile", ctx)
-            game.emit("genesis", textkeys.text("event.genesis.hostile", f"⚠️ GENESIS CRISIS: {text}", news=text),
-                      system=system.name, outcome="hostile")
-            game._schedule_attack(system, game.generation + travel, "genesis_fleet",
-                                  note=" Our own creation has turned against us.")
-            game.add_fermi_evidence("dark_forest_evidence", 2,
-                                    textkeys.text("fermi.reason.creation_hostile",
-                                                  f"our creation on {system.name} turned hostile", system=system.name))
+            world.pending_greeting = game.content.special("genesis_hostile", ctx)
+            game._launch_fleet(system, game.generation + fleet_travel_generations(system.distance), heard_gen,
+                               "genesis_fleet", note=" Our own creation has turned against us.",
+                               source_stage=system.civilization_stage.name, launch_year=ctx["year"])
         else:
             system.true_strategy = "LB"
             system.civilization_attitude = 0.9
-            # They greet us now; we hear it, and everything that follows from it, a light-time later.
             world.pending_greeting = game.content.genesis_greeting(ctx)
-            world.greeting_arrival_gen = game.generation + max(1, math.ceil(system.distance / 25))
-            logging.info(f"GENESIS: greeting from {system.name} in flight, "
-                         f"arrival Gen {world.greeting_arrival_gen}")
+        world.greeting_arrival_gen = heard_gen
+        logging.info(f"GENESIS: word from {system.name} in flight ({world.outcome}), arrival Gen {heard_gen}")
 
-        # A colony we planted has a known history: a static timeline from the year it was founded,
-        # so every reader can go through `state_at()` (T1) whether the civilization was rolled or
-        # written by hand.
-        system.set_static_timeline(int(ctx["year"] - system.civilization_age))
+        # A colony we planted has a known history, from the year it was founded to the year it
+        # made up its mind, so every reader can go through `state_at()` (T1) whether the
+        # civilization was rolled or written by hand.
+        system.set_deciding_timeline(int(ctx["year"] - system.civilization_age), ctx["year"],
+                                     ctx["year"] + math.ceil(system.distance))
 
-    def _deliver_greeting(self, world: SeededWorld, game) -> None:
-        """An allied colony's greeting reaches Earth: the alliance begins when we hear it."""
+    def _deliver(self, world: SeededWorld, game) -> None:
+        """Word from a grown colony reaches Earth: the alliance, or the danger, begins when we hear it."""
         greeting = world.pending_greeting
         world.pending_greeting = None
         world.greeting_arrival_gen = None
         system = game.star_systems.get(world.system_name)
         if system is None:
+            return
+
+        if world.is_hostile:
+            game.emit("genesis", textkeys.text("event.genesis.hostile", f"⚠️ GENESIS CRISIS: {greeting}", news=greeting),
+                      system=system.name, outcome="hostile")
+            game.add_fermi_evidence("dark_forest_evidence", 2,
+                                    textkeys.text("fermi.reason.creation_hostile",
+                                                  f"our creation on {system.name} turned hostile", system=system.name))
             return
 
         system.received_messages.append(greeting)

@@ -116,7 +116,7 @@ Integers may be sent as JSON numbers or as decimal strings.
 | `research_tech` | `{tech}` | the technology is now researched | Sets `needs` when the technology carries a doctrine choice (§4). Free (costs RP, not AP). |
 | `choose_doctrine` | `{tech, choice}` | a doctrine was recorded | Ungated follow-up to `research_tech`; `message` keeps the research text and appends the doctrine summary, as in the console. |
 | `advance_generation` | `{}` | the generation counter grew | Refused while `state.pending_event` is set. Emits most of the game's events. |
-| `defend` | `{threat, defense}` | a defensive action was recorded or the threat was removed | `defense` ∈ `"emergency"` (all AP, −50 %), `"evacuate"` (1 AP, −30 %), `"diplomacy"` (1 AP, may abort a low-deception trap). Diplomacy is `ok: true` even when it fails: the attempt was made and paid for. |
+| `defend` | `{threat, defense}` | a defensive action was recorded or the threat was removed | `defense` ∈ `"emergency"` (all AP, −50 %), `"evacuate"` (1 AP, −30 %), `"diplomacy"` (1 AP, may turn back a low-deception trap). Diplomacy is `ok: true` once the offer is sent; what came of it is an event one round trip of light later. Refused for free when the fleet lands before an answer could be seen. |
 | `consult_advisor` | `{}` | the advisor ran this generation | Free, once per generation; needs the AI Strategic Advisor technology. |
 | `listen_swan_song` | `{system}` | 1 AP was spent | A scan that detects nothing is still `ok: true`. The target must be studied to 20 % knowledge (see `swan_song_targets`); an unstudied system is refused for free with *"Study the system first: 20% knowledge is needed before a deep scan."*, checked **before** the extinction refusal so that message cannot leak either. |
 | `genesis_seed` | `{system}` | `GenesisProject.seed_world` returned success | Costs 1 AP + 500 RP + 20 % funding; one world per generation; the target must be studied to 20 % knowledge (see `genesis.targets`). |
@@ -174,8 +174,8 @@ keys per kind:
 | `kind` | `data` | emitted by |
 |---|---|---|
 | `generation_start` | `year` (int) | start of `advance_generation` |
-| `crisis` | *(none)* | integration crisis, ecological collapse |
-| `bonus` | *(none)* | Intuitive director's +50 RP |
+| `crisis` | *(none)*, or `system` (str) for the last two | integration crisis, ecological collapse, a fleet that did not turn back, the mirror civilization's answer |
+| `bonus` | *(none)*, or `system` (str) for a fleet | Intuitive director's +50 RP, a fleet seen to turn back |
 | `response_received` | `system` (str), `text` (str, the reply), `first` (bool), `knowledge_gain` (int, the points of knowledge the reply added), and `template_id` (str), `params` when the reply is a bank text (§8) | a reply arrives |
 | `system_discovered` | `system` (str), `distance` (float, LY) | telescopes catalogue a star |
 | `attack_warning` | `system` (str), `arrival_gen` (int), `eta` (int), `attack_type` (str), `cause` (`message`: it left when our message reached them \| `trap`: a friendly reply masked it \| `leakage`: they found us by our own leakage \| `genesis` \| `none`) | a hostile launch is detected |
@@ -307,8 +307,8 @@ the program with `ContactProgram.from_dict(...)` and restores the RNG.
   nothing is not a step worth stepping back over.
 - **Cleared** by `advance_generation`, `new_game()` and `load()`. Depth is capped at 20.
 - **The RNG is part of the snapshot.** Restoring it means redoing an undone action produces
-  exactly the same outcome, so undo cannot be used to re-roll an alien's reply or a diplomatic
-  breakthrough.
+  exactly the same outcome, so undo cannot be used to re-roll an alien's reply or the
+  answer to an offer of peace.
 - **Never saved.** `save()` serializes the program only; a save round trip starts with an empty
   stack. `state.generation_log` *is* saved - it is game state, not session state.
 
@@ -406,6 +406,7 @@ build and checked by `python tools/i18n/check.py` (L1):
 | `threats[].launch_year` | int | the year the fleet left its star, recorded when the launch is scheduled and hidden until its light arrives |
 | `threats[].launch_seen_year` | int | `launch_year` plus the light-time rounded up to a whole year (`launch_seen` in the table); never later than the current year for a listed threat, and inside the generation that first lists it |
 | `threats[].inferred_distance_ly` | float, 1 decimal | where the fleet must be now, from Earth: `source_distance` minus speed x years since `launch_year`, never below 0 |
+| `threats[].peace_answer_gen`, `.peace_answer_year` | null \| int | while an offer of peace is on its way: the generation, and its year, in which the fleet would be seen to turn, two light-times after the offer wherever the fleet is. The same whoever reads it; whether they agree is hidden until then, and the fleet stays listed |
 | `demo` | null \| object | `null` outside the scenario |
 | `demo.scenario` | str | `"first_300_years"` |
 | `demo.last_generation` | int | 12 |

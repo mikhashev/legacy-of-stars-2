@@ -534,7 +534,7 @@ class GameInterface:
         print(f"\nDefensive options for {warning.source.name}:")
         print("1. 🛡️ Emergency Defense Protocol (ALL AP, 50% reduction)")
         print("2. 🚀 Evacuate Critical Infrastructure (1 AP, 30% reduction)")
-        print("3. 📡 Attempt Diplomatic Contact (1 AP, small chance to abort)")
+        print("3. 📡 Attempt Diplomatic Contact (1 AP, small chance to abort; seen once light is back)")
         choice = read_input("\nChoose defensive action (1-3, or 0 to cancel): ")
         if choice == "1":
             self.program.defend_emergency(idx)

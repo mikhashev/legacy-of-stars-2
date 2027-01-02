@@ -15,6 +15,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 from src import textkeys  # noqa: E402
 from src.genesis_project import GenesisProject, SeededWorld, ark_arrival_generation  # noqa: E402
 from src.legacy_of_stars_v3 import ContactProgram, StarSystem, habitability_weight  # noqa: E402
+from tests.light import see_launches  # noqa: E402
 
 
 class GenesisProjectTest(unittest.TestCase):
@@ -113,8 +114,10 @@ class GenesisProjectTest(unittest.TestCase):
         world = SeededWorld(name, 1)
         with patch("src.genesis_project.random.random", return_value=0.0):
             game.genesis._resolve(world, game)
+        sent = game.generation
+        see_launches(game)
         fleet = [w for w in game.pending_attack_warnings if w.attack_type == "genesis_fleet"][0]
-        self.assertEqual(fleet.arrival_gen - game.generation - game.warning_time_bonus, 2)
+        self.assertEqual(fleet.arrival_gen - sent - game.warning_time_bonus, 2)
 
     def test_world_evolution_stages(self):
         genesis = GenesisProject()

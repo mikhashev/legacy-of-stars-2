@@ -555,7 +555,7 @@ def attack(kind: str, defenses: tuple) -> Play:
             program.action_points = program.max_action_points = 4
             source = neighbour_of(program)
             source.has_civilization, source.civilization_stage = True, civ_timeline.CivilizationStage.DIGITAL
-            program._schedule_attack(source, 15, attack_type=kind, note=engine.MESSAGE_NOTE, announce=False)
+            program._schedule_attack(source, 15, attack_type=kind, note=engine.MESSAGE_NOTE)
         game = staged(stream, arrange)
         for defense in defenses:
             game.do("defend", {"threat": 0, "defense": defense})

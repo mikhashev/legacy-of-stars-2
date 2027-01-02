@@ -3,7 +3,7 @@ import random
 import time
 import os
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Optional, Set, Tuple
 from pathlib import Path
 import logging
@@ -21,7 +21,8 @@ from .philosophical_events import PhilosophicalEvents
 from .genesis_project import GENESIS_KNOWLEDGE_REQUIRED, GenesisProject
 from .civ_timeline import (  # the timeline model; CivilizationStage lives there so the
     CivEvent, CivState, CivTimeline, CivilizationStage,  # stage thresholds cannot diverge
-    TIMELINE_HORIZON_YEARS, generate_timeline, no_civilization, stage_for_age, static_timeline)
+    TIMELINE_HORIZON_YEARS, generate_timeline, no_civilization, sort_events, stage_for_age,
+    static_timeline)
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 CATALOG_PATH = DATA_DIR / "star_catalog.json"
@@ -609,6 +610,20 @@ class StarSystem:
         self.timeline = static_timeline(origin_year, self._state_from_fields())
         return self.timeline
 
+    def set_deciding_timeline(self, origin_year: int, decided_year: int, seen_year: int) -> CivTimeline:
+        """A timeline for a civilization that has just made up its mind about us.
+
+        Its current profile holds from `decided_year`; before that it is undecided. Its mood is
+        something telescopes read (`describe_civilization`), so the change of mood is dated so
+        that its light is here in `seen_year` and no sooner: the year the news itself arrives.
+        """
+        profile = self._state_from_fields()
+        self.timeline = static_timeline(origin_year, replace(profile, strategy="L", attitude=0.5))
+        self.timeline.events = sort_events([
+            CivEvent(int(decided_year), "strategy", profile.strategy),
+            CivEvent(int(seen_year) - int(round(self.distance)), "attitude", profile.attitude)])
+        return self.timeline
+
     def _state_from_fields(self) -> CivState:
         """The cached fields as a `CivState` (what a system without a timeline looks like)."""
         if not self.has_civilization:
@@ -1102,8 +1117,8 @@ class ContactProgram:
         # Information attacks in flight: [system_name, arrival_generation]
         self.pending_info_attacks: List[List] = []
         # Fleets under way whose launch light has not reached Earth: {"system", "detect_gen",
-        # "arrival_gen", "source_stage", "attack_type", "note", "launch_year"}. Hidden until
-        # `detect_gen`.
+        # "arrival_gen", "source_stage", "attack_type", "note", "launch_year"}, and "news" where
+        # there is something to tell besides the warning. Hidden until `detect_gen`.
         self.pending_launches: List[Dict[str, Any]] = []
         self.integration = IntegrationProgress()
         # Entries of the register of discoveries this game began with, and the probes sent to
@@ -1235,7 +1250,8 @@ class ContactProgram:
             "active_doctrines": list(self.active_doctrines),
             "pending_attack_warnings": [warning.to_dict() for warning in self.pending_attack_warnings],
             "pending_info_attacks": [[name, arrival] for name, arrival in self.pending_info_attacks],
-            "pending_launches": [dict(entry) for entry in self.pending_launches],
+            "pending_launches": [{**entry, **({"news_ref": textkeys.ref(entry["news"])} if "news" in entry else {})}
+                                 for entry in self.pending_launches],
             "wow_signal": self.wow_signal.to_dict(),
             "swan_songs": self.swan_song_manager.to_dict(),
             "scanned_for_swan_song": sorted(self.scanned_for_swan_song),
@@ -1311,7 +1327,9 @@ class ContactProgram:
              "attack_type": entry.get("attack_type", "fleet"), "note": entry.get("note", TRAP_NOTE),
              # A save written before the year was kept has none; `launch_year_of` derives it
              # once the warning exists.
-             "launch_year": None if entry.get("launch_year") is None else int(entry["launch_year"])}
+             "launch_year": None if entry.get("launch_year") is None else int(entry["launch_year"]),
+             **({} if entry.get("news") is None
+                else {"news": textkeys.restore(entry["news"], entry.get("news_ref"))})}
             for entry in data.get("pending_launches", data.get("pending_trap_attacks", []))
             if entry.get("system") in program.star_systems]
 
@@ -2128,7 +2146,7 @@ class ContactProgram:
         logging.info(f"Doctrine Adopted: {option['name']} for {tech.name}")
 
     def _schedule_attack(self, system, arrival_gen: int, attack_type: str = "fleet",
-                         note: str = "", announce: bool = True,
+                         note: str = "",
                          source_stage: Optional[str] = None,
                          launch_year: Optional[int] = None) -> AttackWarning:
         """Register an incoming attack. The Early Warning Network adds preparation time.
@@ -2149,29 +2167,27 @@ class ContactProgram:
         self.stats["attacks_scheduled"] += 1
         self.add_fermi_evidence("dark_forest_evidence", 1,
                                 textkeys.text("fermi.reason.hostile_launch", f"hostile launch from {system.name}",
-                                              system=system.name),
-                                announce=announce)
+                                              system=system.name))
         eta = warning.get_etas_remaining(self.generation)
         year = self.start_year + (arrival - 1) * 25
         logging.critical(f"HOSTILE LAUNCH: {system.name} ({attack_type}) - arrival Gen {arrival} ({eta} gens to prepare)")
-        if announce:
-            english = (f"⚠️ HOSTILE LAUNCH DETECTED: {warning.type_label} from {system.name}.\n"
-                       f"ETA: Generation {arrival} (Year {year}) - {eta} generation(s) to prepare.{note}\n"
-                       "Use Defensive Actions to prepare.")
-            cause = _launch_cause(note)
-            # A note this version does not know (a hand-edited save) cannot be named by an id:
-            # the warning then goes out as words alone.
-            text = english if cause is None else textkeys.text(
-                "event.attack_warning", english, attack_type=attack_type, system=system.name,
-                generation=arrival, year=year, eta=eta, cause=cause)
-            self.emit("attack_warning", text,
-                      system=system.name, arrival_gen=arrival, eta=eta, attack_type=attack_type,
-                      **({} if cause is None else {"cause": cause}))
+        english = (f"⚠️ HOSTILE LAUNCH DETECTED: {warning.type_label} from {system.name}.\n"
+                   f"ETA: Generation {arrival} (Year {year}) - {eta} generation(s) to prepare.{note}\n"
+                   "Use Defensive Actions to prepare.")
+        cause = _launch_cause(note)
+        # A note this version does not know (a hand-edited save) cannot be named by an id:
+        # the warning then goes out as words alone.
+        text = english if cause is None else textkeys.text(
+            "event.attack_warning", english, attack_type=attack_type, system=system.name,
+            generation=arrival, year=year, eta=eta, cause=cause)
+        self.emit("attack_warning", text,
+                  system=system.name, arrival_gen=arrival, eta=eta, attack_type=attack_type,
+                  **({} if cause is None else {"cause": cause}))
         return warning
 
     def _launch_fleet(self, system, arrival_gen: int, detect_gen: int, attack_type: str = "fleet",
                       note: str = "", source_stage: Optional[str] = None,
-                      launch_year: Optional[int] = None) -> None:
+                      launch_year: Optional[int] = None, news: Optional[str] = None) -> None:
         """A fleet sets out. Nobody on Earth knows until the light of the launch gets here.
 
         `detect_gen` is when that light arrives; `_reveal_launches` turns the entry into a
@@ -2180,14 +2196,16 @@ class ContactProgram:
         launch light, so the strike is held to at least one generation after it.
 
         `launch_year` is the year it leaves its star. It stays in this hidden entry until the
-        launch light arrives, and is shown only on the warning that light raises.
+        launch light arrives, and is shown only on the warning that light raises. So does `news`,
+        what there is to tell about the launch besides the warning.
         """
         system.has_detected_earth = True
         self.pending_launches.append({
             "system": system.name, "detect_gen": detect_gen,
             "arrival_gen": max(arrival_gen, detect_gen + 1), "source_stage": source_stage,
             "attack_type": attack_type, "note": note,
-            "launch_year": None if launch_year is None else int(launch_year)})
+            "launch_year": None if launch_year is None else int(launch_year),
+            **({} if news is None else {"news": news})})
         logging.critical(f"LAUNCH (not yet visible): {system.name} ({attack_type}) - seen Gen {detect_gen}, "
                          f"arrives Gen {max(arrival_gen, detect_gen + 1)}")
 
@@ -2394,6 +2412,9 @@ YOUR CHOICE:
         # Responses arriving this generation, and the trap fleets some of them were hiding
         self._deliver_responses()
 
+        # Fleets we offered peace to: has the light of their turning come?
+        self._deliver_peace_answers()
+
         # Reports of probes whose light is here
         self._deliver_probe_reports()
 
@@ -2571,6 +2592,11 @@ or seek the answer to the ultimate question.
             source = self.star_systems.get(entry["system"])
             if source is None:
                 continue
+            if entry["attack_type"] == "genesis_fleet":
+                self.genesis.deliver_news(self)     # the same light: why they come, then that they do
+            if entry.get("news") is not None:
+                self.emit("crisis", textkeys.text("event.mirror.hostile", f"🪞 NEWS FROM {source.name}: {entry['news']}",
+                                                  system=source.name, news=entry["news"]), system=source.name)
             self._schedule_attack(source, int(entry["arrival_gen"]), entry["attack_type"],
                                   note=entry["note"], source_stage=entry.get("source_stage"),
                                   launch_year=entry.get("launch_year"))
@@ -2655,6 +2681,45 @@ or seek the answer to the ultimate question.
             self.process_information_attack(system_name)
             if self.game_over:
                 return
+
+    def peace_answer_generation(self, system) -> int:
+        """When an offer of peace sent now shows its effect: light there, and back.
+
+        They read it one light-time from now and call the fleet back; the order overtakes it on
+        the way, and the light of its turn has the rest of the way to go. Together that is two
+        light-times wherever the fleet is (`turn_seen_with_the_answer` in `spec/TimeSpec.lean`).
+        """
+        return self.generation + system.get_round_trip_time()
+
+    def _deliver_peace_answers(self) -> None:
+        """Offers whose effect would be visible by now: the fleet is seen to turn, or to come on."""
+        for warning in list(self.pending_attack_warnings):
+            offer = warning.peace_offer
+            if offer is None or offer["answer_gen"] > self.generation:
+                continue
+            warning.peace_offer = None
+            name = warning.source.name
+            if not offer["accepted"]:
+                self.emit("crisis", textkeys.text(
+                    "event.peace.refused",
+                    f"📡 NO ANSWER FROM {name}: by now we would have seen their fleet turn back. It has not turned.",
+                    system=name), system=name)
+                continue
+            self.pending_attack_warnings.remove(warning)
+            self.public_support = min(100, self.public_support + 30)
+            self._note_news()
+            self.emit("bonus", textkeys.text("event.peace.accepted", f"""🕊️ DIPLOMATIC BREAKTHROUGH! 🕊️
+
+The fleet from {name} has turned back: the light of its turn has just reached us.
+They read our offer of peace, sent by Director {offer['director']} (diplomacy {offer['skill']}%), and agreed.
+
+Even a hostile civilization can sometimes be reasoned with.
+Public support +30%.""", system=name, director=offer["director"], skill=offer["skill"], support=30), system=name)
+            self.add_fermi_evidence("cooperation_evidence", 1,
+                                    textkeys.text("fermi.reason.diplomacy", f"diplomacy turned back {name}",
+                                                  system=name))
+            self.unlock_achievement("Diplomatic Breakthrough")
+            logging.info(f"DIPLOMATIC SUCCESS: {name} attack aborted!")
 
     def _resolve_attacks(self) -> None:
         """Fleets that arrive this generation strike Earth."""
@@ -2832,34 +2897,35 @@ You have answered one of humanity's greatest questions.
         return system
 
     def resolve_mirror_contact(self) -> str:
-        """Outcome of 'Extend Contact' in the Mirror Civilization event: an equal, friend or foe."""
+        """'Extend Contact' in the Mirror Civilization event: an equal, friend or foe.
+
+        Which of the two is settled here and hidden until light has been there and back.
+        """
         system = self._spawn_mirror_system()
         round_trip = system.get_round_trip_time()
-        ctx = {"system": system.name, "year": self.start_year + (self.generation - 1) * 25}
-        intro = f"A technosignature at {system.distance:.1f} light-years has been catalogued as {system.name}."
-        if random.random() < 0.5:
-            system.true_strategy = "LB"
-            system.civilization_attitude = 0.8
-            system.set_static_timeline(system.timeline.origin_year)  # refresh: the profile is final now
-            system.pending_responses.append((self.content.mirror_reply(False, ctx), self.generation + round_trip))
-            self.public_support = min(100, self.public_support + 10)
-            logging.info(f"MIRROR CONTACT: {system.name} friendly")
-            return textkeys.text(
-                "message.mirror.friendly",
-                f"{intro} Our message is on its way; their reply, if it comes, arrives around "
-                f"Generation {self.generation + round_trip}. Public support +10%.",
-                system=system.name, distance=float(f"{system.distance:.1f}"),
-                generation=self.generation + round_trip, support=10)
-        system.true_strategy = "LA"
-        system.civilization_attitude = 0.2
-        system.set_static_timeline(system.timeline.origin_year)  # refresh: the profile is final now
-        warning = self._schedule_attack(system, self.attack_arrival_generation(system), "mirror_fleet", announce=False)
-        logging.warning(f"MIRROR CONTACT: {system.name} hostile")
-        answer = self.content.mirror_reply(True, ctx)
-        return textkeys.text("message.mirror.hostile",
-                             f"{intro} {answer} Hostile fleet ETA: Generation {warning.arrival_gen}.",
-                             system=system.name, distance=float(f"{system.distance:.1f}"),
-                             answer=answer, generation=warning.arrival_gen)
+        friendly = random.random() < 0.5
+        system.true_strategy, system.civilization_attitude = ("LB", 0.8) if friendly else ("LA", 0.2)
+        # They make up their mind on reading us, one light-time from now.
+        system.set_deciding_timeline(system.timeline.origin_year,
+                                     self.current_year + int(round(system.distance)),
+                                     self.current_year + math.ceil(2 * system.distance))
+        answer = self.content.mirror_reply(not friendly, {"system": system.name, "year": self.current_year})
+        answer_gen = self.generation + round_trip
+        if friendly:
+            system.pending_responses.append((answer, answer_gen))
+        else:
+            self._launch_fleet(system, self.attack_arrival_generation(system), answer_gen, "mirror_fleet",
+                               note=MESSAGE_NOTE, source_stage=system.civilization_stage.name,
+                               launch_year=self.launch_year_answering_message(system), news=answer)
+        logging.info(f"MIRROR CONTACT: {system.name} {'friendly' if friendly else 'hostile'}, seen Gen {answer_gen}")
+        # The same words and the same lift either way: nobody on Earth can know which it is.
+        self.public_support = min(100, self.public_support + 10)
+        return textkeys.text(
+            "message.mirror.sent",
+            f"A technosignature at {system.distance:.1f} light-years has been catalogued as {system.name}. "
+            f"Our message is on its way; their reply, if it comes, arrives around Generation {answer_gen}. "
+            "Public support +10%.",
+            system=system.name, distance=float(f"{system.distance:.1f}"), generation=answer_gen, support=10)
 
     # ------------------------------------------------------------------ public state
     def active_effects(self) -> List[str]:
@@ -3022,6 +3088,11 @@ You have answered one of humanity's greatest questions.
                 "launch_year": launch_year,
                 "launch_seen_year": launch_year + w.source.launch_seen_years(),
                 "inferred_distance_ly": self.inferred_distance_ly(w),
+                # An offer of peace on its way: when its effect would be seen. Arithmetic of when
+                # it was sent and how far it goes, the same whoever reads it.
+                "peace_answer_gen": None if w.peace_offer is None else w.peace_offer["answer_gen"],
+                "peace_answer_year": (None if w.peace_offer is None else
+                                      self.start_year + (w.peace_offer["answer_gen"] - 1) * GENERATION_YEARS),
             })
         available = [{"id": t.id, "name": t.name, "tier": t.tier, "cost": t.cost, "cost_now": self.research_price(t),
                       "description": t.description,
@@ -4059,7 +4130,7 @@ Fleet from {warning.source.name} ETA: {warning.get_etas_remaining(self.generatio
         logging.warning(f"Evacuation Protocol initiated for {warning.source.name} attack")
     
     def defend_diplomacy(self, warning_index: int):
-        """Attempt Diplomatic Contact - might work on low-deception LBA, costs 1 AP"""
+        """Offer peace: may turn back a low-deception LBA, costs 1 AP, shows only once light is back."""
         if warning_index < 0 or warning_index >= len(self.pending_attack_warnings):
             self.message = textkeys.text("message.defend.no_such_threat", "Invalid warning index.")
             return
@@ -4077,74 +4148,51 @@ Fleet from {warning.source.name} ETA: {warning.get_etas_remaining(self.generatio
             self.message = textkeys.text("message.defend.too_late", "Too late! The attack has already arrived.")
             return
         
+        # Light goes there and back before the fleet can be seen to turn. One that lands sooner
+        # cannot be called back: the order would not overtake it.
+        source = warning.source
+        answer_gen = self.peace_answer_generation(source)
+        answer_year = self.start_year + (answer_gen - 1) * GENERATION_YEARS
+        if answer_gen > warning.arrival_gen:
+            self.message = textkeys.text(
+                "message.defend.diplomacy_too_late",
+                f"Too late for an offer of peace: an answer from {source.name} could be seen no earlier than "
+                f"Generation {answer_gen} (Year {answer_year}), and the fleet lands in Generation {warning.arrival_gen}.",
+                system=source.name, generation=answer_gen, year=answer_year, arrival=warning.arrival_gen)
+            return
+
         if self.action_points < 1:
             self.message = self._no_action_points()
             return
-        
+
         # Consume 1 AP
         self.action_points -= 1
         self.note_player_action("defend",
-                                textkeys.text("log.defend.diplomacy", f"Diplomatic contact with {warning.source.name}",
-                                              system=warning.source.name),
+                                textkeys.text("log.defend.diplomacy", f"Diplomatic contact with {source.name}",
+                                              system=source.name),
                                 self._log_cost_one())
-
-        # Apply diplomatic attempt
         warning.apply_diplomatic_attempt()
-        
-        # Check if diplomacy might work (only for low-deception LBA)
-        success_chance = 0.0
-        
-        # Director Diplomacy Skill Bonus
-        diplomacy_skill = self.current_director.get_effective_skill("diplomacy")
-        skill_bonus = diplomacy_skill * 0.2 # Up to +20% chance
-        
+
         # Our peace offer travels at light speed too, so it is read `d` years from now (T2):
         # the civilization that decides whether to call the fleet back is the one that will be
-        # there then, not the one that launched it.
-        source = warning.source
+        # there then, not the one that launched it. Only a low-deception LBA ever agrees.
+        skill = self.current_director.get_effective_skill("diplomacy")
         they_answer = source.timeline_state(self.current_year + int(round(source.distance)))
-        if they_answer.strategy == "LBA" and they_answer.deception < 0.4:
-            success_chance = 0.3 + skill_bonus # Base 30% + skill
-            
-            if random.random() < success_chance:
-                # Diplomacy worked! Remove the warning
-                self.pending_attack_warnings.remove(warning)
-                breakthrough = textkeys.text("message.defend.breakthrough", f"""🕊️ DIPLOMATIC BREAKTHROUGH! 🕊️
+        willing = they_answer.strategy == "LBA" and they_answer.deception < 0.4
+        roll = random.random()      # drawn whoever they are: the stream must not tell them apart
+        warning.peace_offer = {"answer_gen": answer_gen,
+                               "accepted": willing and roll < 0.3 + skill * 0.2,
+                               "director": self.current_director.name, "skill": int(skill * 100)}
 
-Our urgent diplomatic transmission reached {warning.source.name}.
-Director {self.current_director.name}'s diplomatic skill ({int(diplomacy_skill*100)}%) was crucial!
-After intense negotiations, they have agreed to abort their attack!
+        self.message = textkeys.text("message.defend.diplomacy", f"""📡 PEACE OFFER SENT 📡
 
-This proves that even hostile civilizations can sometimes be reasoned with.
-Public support surges!
-""", system=warning.source.name, director=self.current_director.name, skill=int(diplomacy_skill*100))
-                self.public_support += 30
-                self.public_support = min(100, self.public_support)
-                self.add_fermi_evidence("cooperation_evidence", 1,
-                                        textkeys.text("fermi.reason.diplomacy",
-                                                      f"diplomacy turned back {warning.source.name}",
-                                                      system=warning.source.name),
-                                        announce=False)
-                self.message = textkeys.join(
-                    [breakthrough, textkeys.text("message.defend.breakthrough_evidence",
-                                                 "+1 Fermi Evidence (Cooperation)", n=1)], "\n")
-                self.unlock_achievement("Diplomatic Breakthrough")
-                logging.info(f"DIPLOMATIC SUCCESS: {warning.source.name} attack aborted!")
-                return
-        
-        # Diplomacy failed or not applicable
-        # The reference carries what the English shows and no more: the printed chance. (That
-        # the chance itself gives the fleet's makers away is an open leak, tests/test_two_worlds.py
-        # `KnownLeaksTest`; closing it changes the English, which this wave does not.)
-        self.message = textkeys.text("message.defend.diplomacy", f"""📡 DIPLOMATIC TRANSMISSION SENT 📡
+The offer is on its way to {source.name} at the speed of light.
+If they call their fleet back, we will see it turn in Generation {answer_gen} (Year {answer_year}), not before.
+Until then the fleet has to be counted as coming.
 
-Desperate peace offer transmitted to {warning.source.name}.
-Success probability: {int(success_chance * 100)}%
-Result: {"No response..." if success_chance > 0 else "Unlikely to work against pure LA strategy"}
-
-Fleet from {warning.source.name} ETA: {warning.get_etas_remaining(self.generation)} generations
+Fleet from {source.name} ETA: {warning.get_etas_remaining(self.generation)} generations
 Defense preparations: {warning.get_defense_percentage()}% damage reduction
-""", system=warning.source.name, chance=int(success_chance * 100), answered=success_chance > 0,
+""", system=source.name, generation=answer_gen, year=answer_year,
                                      eta=warning.get_etas_remaining(self.generation),
                                      defense=warning.get_defense_percentage())
-        logging.warning(f"Diplomatic attempt made against {warning.source.name} (failed)")
+        logging.warning(f"Peace offered to {source.name}: seen Gen {answer_gen}, accepted {warning.peace_offer['accepted']}")

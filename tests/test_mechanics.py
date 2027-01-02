@@ -228,6 +228,10 @@ class GenesisTest(unittest.TestCase):
         with mock.patch(GENESIS_RANDOM, return_value=0.1):
             p.genesis.advance_generation(p)
         self.assertEqual(target.true_strategy, "LA")
+        self.assertEqual(p.pending_attack_warnings, [])                 # the light of it is still on its way
+        self.assertEqual(p.fermi_evidence["dark_forest_evidence"], 0)
+        self.assertIsNone(p.genesis.seeded_worlds[target.name].public_dict()["outcome"])
+        see_launches(p)
         self.assertEqual(len(p.pending_attack_warnings), 1)
         self.assertEqual(p.pending_attack_warnings[0].attack_type, "genesis_fleet")
         self.assertEqual(p.fermi_evidence["dark_forest_evidence"], 3)  # +2 hostile creation, +1 launch
@@ -292,7 +296,7 @@ class AttackResolutionTest(unittest.TestCase):
         source = make_living(next(iter(p.star_systems.values())), "LA", stage)
         p.public_support = 100
         p.funding = 100
-        warning = p._schedule_attack(source, p.generation, attack_type, announce=False)
+        warning = p._schedule_attack(source, p.generation, attack_type)
         warning.defense_multiplier = defense
         p._resolve_attacks()
         return source
@@ -351,8 +355,10 @@ class MirrorContactTest(unittest.TestCase):
         p = make_program(seed=8)
         with mock.patch(RANDOM, return_value=0.9):
             text = p.resolve_mirror_contact()
+        self.assertEqual(p.pending_attack_warnings, [])
+        self.assertNotIn("fleet", text.lower())
+        see_launches(p)
         self.assertEqual(p.pending_attack_warnings[0].attack_type, "mirror_fleet")
-        self.assertIn("fleet", text.lower())
 
     def test_mirror_event_choice_triggers_contact(self):
         p = make_program(seed=8)

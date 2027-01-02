@@ -84,6 +84,27 @@
     "test": "tests.test_two_worlds:TwoWorldsTest.test_a_launch_provoked_by_leakage_is_unknown_until_its_light_arrives"
   },
   {
+    "rule": "A fleet called back is seen to turn two light-times after our offer, and only if it had not landed by then",
+    "engine": "src.legacy_of_stars_v3:ContactProgram.peace_answer_generation",
+    "column": null,
+    "theorems": ["turn_seen_with_the_answer", "turned_only_if_answer_precedes_landing"],
+    "test": "tests.test_two_worlds:PeaceOfferTest.test_an_offer_says_nothing_before_its_answer_could_be_seen"
+  },
+  {
+    "rule": "Whether a world we seeded is friend or foe is unknown until its light arrives",
+    "engine": "src.genesis_project:GenesisProject.deliver_news",
+    "column": null,
+    "theorems": [],
+    "test": "tests.test_two_worlds:OurOwnCreationTest.test_friend_or_foe_is_unknown_until_light_arrives"
+  },
+  {
+    "rule": "How a civilization like ours takes our message is unknown until light has been there and back",
+    "engine": "src.legacy_of_stars_v3:ContactProgram.resolve_mirror_contact",
+    "column": null,
+    "theorems": [],
+    "test": "tests.test_two_worlds:MirrorTest.test_their_answer_is_unknown_until_light_has_been_there_and_back"
+  },
+  {
     "rule": "Nobody hears Earth before its radio has reached them",
     "engine": "src.passive_leakage:PassiveLeakageSystem.leakage_front",
     "column": null,

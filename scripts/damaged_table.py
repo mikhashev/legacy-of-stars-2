@@ -51,7 +51,8 @@ SONGS: Dict[str, Any] = {"next_tech_discount": 0.25, "swan_songs": [
 #: Of a save older than histories: the same people, who never change.
 OLD_STAR = {**STAR, "timeline": None, "observations": [], "messages_sent": [], "pending_responses": [], "received_messages": []}
 THREAT = {"source": "Tau Ceti", "arrival_gen": 9, "detected_gen": 4, "attack_type": "fusion_strike", "source_stage_name": "INTERPLANETARY",
-          "launch_year": 2030, "defensive_actions_taken": ["Evacuation"], "defense_multiplier": 0.7}
+          "launch_year": 2030, "defensive_actions_taken": ["Evacuation"], "defense_multiplier": 0.7,
+          "peace_offer": {"answer_gen": 6, "accepted": True, "director": "Dr. Ada Young", "skill": 71}}
 #: Generations in which each change of the star is still on its way, and in which it has come.
 GENERATIONS = (1, 3, 4, 5, 6, 9, 10, 40)
 

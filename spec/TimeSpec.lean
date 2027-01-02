@@ -82,6 +82,21 @@ theorem probe_report_not_before_probe_and_light (c : Nat) :
     c ≤ lightGen * (probeReport c - sailProbe c) ∧ 2 * c ≤ 875 * sailProbe c := by
   simp only [probeReport, sailProbe, oneWay, ceilDiv, lightGen]; omega
 
+/-! An offer of peace. We transmit at year 0; they read it at year `c` and call their fleet back.
+The order overtakes the fleet `x` from their star, at year `c + x`, and the light of the turn
+has `c - x` left to go. Times are in hundredths of a year, so light covers one unit in one. -/
+
+/-- Wherever the order overtakes the fleet, Earth sees it turn two light-times after the offer. -/
+theorem turn_seen_with_the_answer (c x : Int) : (c + x) + (c - x) = 2 * c := by omega
+/-- A fleet that set out at year `s` at 0.1c, 0.12c or 0.175c is overtaken before Earth exactly
+    when, by the year the turn could be seen, it has not yet crossed the whole distance. `x` is
+    where the order meets it. -/
+theorem turned_only_if_answer_precedes_landing (c s x : Int) :
+    (10 * x = c + x - s → (x ≤ c ↔ 10 * (2 * c - s) ≤ 100 * c)) ∧
+    (100 * x = 12 * (c + x - s) → (x ≤ c ↔ 12 * (2 * c - s) ≤ 100 * c)) ∧
+    (1000 * x = 175 * (c + x - s) → (x ≤ c ↔ 175 * (2 * c - s) ≤ 1000 * c)) := by
+  omega
+
 end TimeSpec
 
 open TimeSpec in

@@ -33,6 +33,17 @@ export interface Threat {
   defensive_actions_taken: string[];
   /** The share of the damage that is left. */
   defense_multiplier: number;
+  /** An offer of peace on its way. */
+  peace_offer: PeaceOffer | null;
+}
+
+/** They answer as light travels: whether they agree is hidden until the turn of the fleet could be seen. */
+export interface PeaceOffer {
+  readonly answer_gen: number;
+  readonly accepted: boolean;
+  /** Who offered it, and how good at it they were, in per cent. */
+  readonly director: string;
+  readonly skill: number;
 }
 
 const DEFENSES = {
@@ -96,6 +107,8 @@ export function threatView(threat: Threat, index: number, generation: number): R
     launch_year: launched,
     launch_seen_year: launched + seenAfter(threat),
     inferred_distance_ly: inferredDistance(threat, yearOfGeneration(generation)),
+    peace_answer_gen: threat.peace_offer?.answer_gen ?? null,
+    peace_answer_year: threat.peace_offer ? yearOfGeneration(threat.peace_offer.answer_gen) : null,
   };
 }
 
@@ -155,6 +168,7 @@ export const writeThreat = (threat: Threat): Record<string, unknown> => ({
   ...threat,
   source: threat.source.name,
   defensive_actions_taken: [...threat.defensive_actions_taken],
+  peace_offer: threat.peace_offer && { ...threat.peace_offer },
 });
 
 /** Null for a fleet of a star the save does not have. */
@@ -177,5 +191,9 @@ export function readThreat(item: unknown, stars: ReadonlyMap<string, Star>, wher
       return action;
     }),
     defense_multiplier: saved.number("defense_multiplier", 1),
+    peace_offer: saved.orNull("peace_offer", (field) => {
+      const offer = saved.nested(field);
+      return { answer_gen: offer.whole("answer_gen"), accepted: offer.flag("accepted"), director: offer.text("director"), skill: offer.whole("skill") };
+    }),
   };
 }

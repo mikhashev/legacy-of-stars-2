@@ -51,6 +51,10 @@ class AttackWarning:
         self.launch_year = launch_year
         self.defensive_actions_taken = []
         self.defense_multiplier = 1.0  # 1.0 = no reduction, 0.5 = 50% reduction
+        # An offer of peace on its way: {"answer_gen", "accepted", "director", "skill"}. Whether
+        # they agree is settled when it is sent and stays hidden until `answer_gen`, when the
+        # light of the fleet turning round would be here.
+        self.peace_offer: Optional[Dict[str, Any]] = None
 
     @property
     def type_label(self) -> str:
@@ -95,6 +99,7 @@ class AttackWarning:
             "launch_year": self.launch_year,
             "defensive_actions_taken": list(self.defensive_actions_taken),
             "defense_multiplier": self.defense_multiplier,
+            "peace_offer": None if self.peace_offer is None else dict(self.peace_offer),
         }
 
     @classmethod
@@ -111,4 +116,9 @@ class AttackWarning:
                       launch_year=data.get("launch_year"))
         warning.defensive_actions_taken = list(data.get("defensive_actions_taken", []))
         warning.defense_multiplier = data.get("defense_multiplier", 1.0)
+        # A save written when offers were answered at once has none on its way.
+        offer = data.get("peace_offer")
+        warning.peace_offer = None if offer is None else {
+            "answer_gen": int(offer["answer_gen"]), "accepted": bool(offer.get("accepted")),
+            "director": offer["director"], "skill": int(offer["skill"])}
         return warning
