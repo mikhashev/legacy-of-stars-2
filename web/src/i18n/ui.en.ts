@@ -171,7 +171,7 @@ const strings: Record<string, string> = {
   "programme.stars": "Stars on the list",
   "programme.stars_note": "Each generation there is a {chance} % chance of resolving one more. Waiting within reach: {within}.",
   "programme.contacts": "Contacts",
-  "programme.contacts_note": "Civilizations that have answered us. Only a reply counts. With {goal} of them the game is won by contact.",
+  "programme.contacts_note": "Civilizations that have answered us. Only a reply counts. {goal, plural, =1 {One reply, not from a colony of ours, wins} one {A reply from # of them wins} other {Replies from # of them win}} the game by contact.",
   "programme.fermi": "[[fermi_evidence|Fermi evidence]]",
   "programme.fermi_note": "What we have learned about why the sky is so quiet. With {goal} points the game is won the second way.",
   "programme.self_destruct": "[[self_destruct_risk|Risk of self-destruction]]",

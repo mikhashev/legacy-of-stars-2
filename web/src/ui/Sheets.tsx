@@ -703,7 +703,7 @@ const HELP_SIMPLIFIED = ["quiet", "speeds", "forest", "lean"] as const;
 /** What the universe of this game assumes about our neighbours: one line for each world. */
 export const assumptionOf = (world: WorldName): string => (world === "crowded" ? "assumption.line" : `assumption.world.${world}`);
 
-function HelpSheet({ view, store }: { view: ViewState | null; store: Store }) {
+function HelpSheet({ view, store, world }: { view: ViewState | null; store: Store; world: WorldName }) {
   return (
     <Sheet name="help" store={store}>
       <Part title={t("help.idea")}>
@@ -756,7 +756,7 @@ function HelpSheet({ view, store }: { view: ViewState | null; store: Store }) {
       </Part>
       <Part title={t("help.assumed")}>
         <p class="sheet-text">
-          <Rich k={assumptionOf(view?.world ?? "crowded")} />
+          <Rich k={assumptionOf(view?.world ?? world)} />
         </p>
         <ul class="plain-list">
           {HELP_SIMPLIFIED.map((id) => (
@@ -776,9 +776,10 @@ function HelpSheet({ view, store }: { view: ViewState | null; store: Store }) {
 /* ---------------------------------------------------------------- the switch */
 
 /** The open sheet, if any. `view` is null on the title screen, where only three sheets exist. */
-export function Sheets({ view, store }: { view: ViewState | null; store: Store }) {
+/** `world` is the one chosen on the title, where there is no game to ask yet. */
+export function Sheets({ view, store, world = "crowded" }: { view: ViewState | null; store: Store; world?: WorldName }) {
   const name = store.state.sheet;
-  if (name === "help") return <HelpSheet view={view} store={store} />;
+  if (name === "help") return <HelpSheet view={view} store={store} world={world} />;
   if (name === "settings") return <SettingsSheet store={store} />;
   if (name === "glossary") return <GlossarySheet store={store} />;
   if (!view) return null;

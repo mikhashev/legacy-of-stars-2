@@ -130,7 +130,7 @@ export function StartScreen({ store }: { store: Store }) {
         </p>
       </div>
 
-      <Sheets view={null} store={store} />
+      <Sheets view={null} store={store} world={world} />
       {store.state.toast && <Toast notice={store.state.toast} store={store} />}
     </main>
   );

@@ -1,7 +1,7 @@
 """The three worlds a game may be played in: how many neighbours there are, and how long they live.
 
 Nobody knows the real number. `crowded` is the world of the game since its beginning, far denser
-than any published estimate we know. The other two follow from a lifetime: with the milder case of
+than the published estimates give for civilizations this young. The other two follow from a lifetime: with the milder case of
 Westby & Conselice 2020 (arXiv:2004.03968, at least 928 civilizations in the Galaxy for a lifetime
 of a century, in proportion to it) the stars within the catalogue's 159 light-years would have
 about three neighbours for a lifetime of a million years. So 5.6 million years give as many as the
