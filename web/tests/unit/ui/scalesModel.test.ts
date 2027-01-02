@@ -29,6 +29,7 @@ describe("the two scales", () => {
       const before = places[index - 1];
       if (before) expect(place.rung >= before.rung && place.type > before.type).toBe(true);
     });
+    expect(seen("EARLY_RADIO")!.type).toBe(65);
     expect(seen("INTERPLANETARY")!.planet).toEqual({ than: "same", times: 1 });
     expect(seen("INTERSTELLAR")!.planet).toEqual({ than: "more", times: 100 });
   });

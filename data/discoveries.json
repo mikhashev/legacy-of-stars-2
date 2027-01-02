@@ -90,7 +90,8 @@
   "status": "disputed",
   "sources": [
    {"cite": "Madhusudhan et al. 2025, ApJL 983, L40", "url": "https://arxiv.org/abs/2504.12267"},
-   {"cite": "Taylor 2025, Res. Notes AAS 9", "url": "https://doi.org/10.3847/2515-5172/add881"},
+   {"cite": "Luque et al. 2025, A&A 700, A284", "url": "https://doi.org/10.1051/0004-6361/202555580"},
+   {"cite": "Taylor 2025, Res. Notes AAS 9, 118", "url": "https://doi.org/10.3847/2515-5172/add881"},
    {"cite": "Welbanks et al. 2025, Nature Astronomy 10, 234", "url": "https://doi.org/10.1038/s41550-025-02730-4"}
   ]
  }
