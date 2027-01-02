@@ -10,7 +10,8 @@ so looking deeper costs more for every quantum. And forgetting one bit at the te
 off at least k T ln 2 of heat (Landauer), so whoever computes has to shed heat.
 
 The rules and their proofs are in `spec/ScaleSpec.lean`; these functions are held to the table it
-prints, as `web/src/core/scales.ts` is. No rule of the game uses them yet.
+prints, as `web/src/core/scales.ts` is. No rule of the game uses them: the interface only shows
+where a civilization stands (`web/src/ui/scalesModel.ts`).
 
 Whole numbers only. Sizes are in units of 10^-36 m, in which the Planck length is about 16;
 energies in 10^-30 J, powers in 10^-30 W or in watts as said, temperatures in thousandths of a kelvin.

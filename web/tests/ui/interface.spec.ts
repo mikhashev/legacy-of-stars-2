@@ -309,3 +309,24 @@ test("a passing notice never lies over an open sheet", async ({ page }) => {
     expect(toast.x + toast.width, `${width}x${height}`).toBeLessThanOrEqual(dossier.x);
   }
 });
+
+test("the two scales stand in the programme, and in the dossier once it names a stage", async ({ page }) => {
+  await newGame(page, "en");
+  const star = await nearestStar(page);
+  const seen = async (stage?: string): Promise<void> => {
+    const view = await state(page);
+    const systems = view.systems.map((one) => (one.name === star && stage ? { ...one, knowledge: 90, description: stage, description_key: "dossier.full", description_params: { stage } } : one));
+    await preview(page, { ...view, systems }, { select: star });
+  };
+  await seen("INTERSTELLAR");
+  await expect(byId(page, "scales-theirs")).toContainText("the nucleus of the atom");
+  await expect(byId(page, "scales-theirs")).toContainText("1.2 · 100 times what a planet takes");
+  await byId(page, "sheet-open-programme").click();
+  await expect(byId(page, "scales-ours")).toContainText("a planet takes 1,100 times more");
+  await page.keyboard.press("Escape");
+  await newGame(page, "en");
+  await page.keyboard.press("BracketRight");
+  await expect(byId(page, "dossier-title")).toBeVisible();
+  await expect(byId(page, "scales-theirs"), "nobody has studied this star yet").toHaveCount(0);
+  expect(await pageErrors(page)).toEqual([]);
+});

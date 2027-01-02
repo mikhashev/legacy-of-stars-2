@@ -594,6 +594,21 @@
     "text": "glossary.tech_tier.text"
   },
   {
+    "id": "barrow_scale",
+    "forms": {
+      "en": [
+        "Barrow scale",
+        "Deep"
+      ],
+      "ru": [
+        "шкала Барроу",
+        "Вглубь"
+      ]
+    },
+    "title": "glossary.barrow_scale.title",
+    "text": "glossary.barrow_scale.text"
+  },
+  {
     "id": "kardashev_scale",
     "forms": {
       "en": [

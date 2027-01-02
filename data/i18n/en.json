@@ -529,6 +529,8 @@
   "glossary.civilization_stage.text": "How far a civilization has come, as its light shows it: before radio, early radio, digital, interplanetary, interstellar, post-biological. You see the stage it was at when the light left.",
   "glossary.tech_tier.title": "Technology tier",
   "glossary.tech_tier.text": "A rung of our technology ladder. The wider the gap between an attacker and us, the harder a strike lands.",
+  "glossary.barrow_scale.title": "Barrow scale",
+  "glossary.barrow_scale.text": "A measure of a civilization by how small the things are it can work with: objects of everyday size, genes, molecules, atoms, the nucleus of the atom, elementary particles, and at the last space and time themselves. John Barrow proposed it in 1998.",
   "glossary.kardashev_scale.title": "Kardashev scale",
   "glossary.kardashev_scale.text": "A measure of a civilization by the energy it commands: type I uses the energy of its planet, type II of its star, type III of its galaxy. Humanity is still below type I.",
   "glossary.assumption.title": "Assumption",

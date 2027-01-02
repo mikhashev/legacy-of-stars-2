@@ -17,6 +17,8 @@ import type { ActionId, ActionSpec, SentMessage, StarSystem, TextRef, Threat, Vi
 import { Interest } from "./Interest";
 import { PROGRAMME_VERBS, SITUATIONAL_VERBS, STAR_VERBS, VERB_CODES, recommendedVerb, specOf } from "./actions";
 import { YEARS_PER_GENERATION, arrivalYear, awaitsReply, fleetListed, yearOfGeneration } from "./ribbonModel";
+import { TwoScales } from "./TwoScales";
+import { neighbourStanding } from "./scalesModel";
 import { starKindKey } from "./starKind";
 import { researchBoard } from "./techModel";
 import { EngineText, Rich, Star, Verbatim, distanceParams, firstKey, starText } from "./text";
@@ -242,6 +244,7 @@ function StarDossier({ view, system, store }: { view: ViewState; system: StarSys
   const kind = starKindKey(system.spectral_type);
   const lastChange = lastChangeObservation(system.observations);
   const threats = view.threats.filter((threat) => threat.source === system.name);
+  const standing = neighbourStanding(system);
   return (
     <>
       <header class="dossier-head">
@@ -319,6 +322,13 @@ function StarDossier({ view, system, store }: { view: ViewState; system: StarSys
       ))}
 
       <Correspondence view={view} system={system} />
+
+      {standing && (
+        <Section title={t("scales.title")}>
+          <TwoScales standing={standing} whose="theirs" />
+          <p class="dossier-aside">{t("scales.note_theirs", { year: system.observed_year })}</p>
+        </Section>
+      )}
     </>
   );
 }

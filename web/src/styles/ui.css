@@ -238,6 +238,16 @@ kbd {
 .meter-track::after { content: ""; position: absolute; left: 0; top: -1px; bottom: -1px; width: var(--p); background: var(--ink); }
 .meter-value { color: var(--ink); letter-spacing: 0.04em; }
 
+/* The two scales: a name and a value, and the divisions under them. Ours blue, theirs warm. */
+.scales { --c: var(--ours); }
+.scales[data-whose="theirs"] { --c: var(--warm); }
+.scale-row { display: grid; grid-template-columns: max-content 1fr; column-gap: calc(16 * var(--u)); align-items: baseline; margin-top: calc(12 * var(--u)); font-size: var(--body-size); line-height: 1.4; }
+.scale-row dt { color: var(--ink-dim); }
+.scale-row dd { text-align: right; }
+.scale-row .scale-ticks { grid-column: 1 / -1; display: flex; gap: calc(4 * var(--u)); margin-top: calc(7 * var(--u)); }
+.scale-ticks i { flex: 1; height: calc(7 * var(--u)); border: 1px solid var(--hair); }
+.scale-ticks i[data-filled] { border-color: var(--c); background: linear-gradient(90deg, var(--c) var(--p), transparent var(--p)); }
+
 .observations { margin-top: calc(12 * var(--u)); }
 .observations summary { cursor: pointer; font-size: calc(15 * var(--u)); color: var(--ink-dim); }
 .observations summary:hover { color: var(--ink); }

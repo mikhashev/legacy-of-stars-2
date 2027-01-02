@@ -3,7 +3,7 @@
  * how small it can build (Barrow), with the two laws under the second. `src/scales.py` explains
  * them; the rules and their proofs are in `spec/ScaleSpec.lean`. These functions are held to the
  * table it prints (tests/unit/core/scales.test.ts), as the Python ones are. No rule of the game
- * uses them yet.
+ * uses them: the interface only shows where a civilization stands (ui/scalesModel.ts).
  *
  * Whole numbers only, and many are far above 2^53: hence BigInt, which divides as Python's `//`
  * does as long as nothing is negative. Sizes are in units of 10^-36 m, in which the Planck length

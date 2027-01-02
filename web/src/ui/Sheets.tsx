@@ -19,6 +19,8 @@ import { Part, Sheet } from "./Sheet";
 import { Sources, TechnologySheet } from "./Technology";
 import { KEY_ROWS } from "./keys";
 import { yearOfGeneration } from "./ribbonModel";
+import { TwoScales } from "./TwoScales";
+import { earthStanding } from "./scalesModel";
 import { discoverySources } from "./techModel";
 import { EngineText, Person, Rich, Star, Verbatim, distanceParams, firstKey, wholeDistanceParams } from "./text";
 
@@ -258,6 +260,11 @@ function ProgrammeSheet({ view, store }: { view: ViewState; store: Store }) {
             }
           />
         </dl>
+      </Part>
+
+      <Part title={t("scales.title")}>
+        <TwoScales standing={earthStanding(view)} whose="ours" />
+        <p class="sheet-note">{t("scales.note_ours")}</p>
       </Part>
 
       <Part title={t("programme.effects")}>
