@@ -17,8 +17,11 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src.discoveries import probe_report_generations  # noqa: E402
 from src.genesis_project import ark_arrival_generation, fleet_travel_generations  # noqa: E402
-from src.legacy_of_stars_v3 import START_YEAR, ContactProgram, StarSystem  # noqa: E402
+from src.legacy_of_stars_v3 import (BASE_CIV_CHANCE, EXTINCT_AT_CREATION_CHANCE, START_YEAR,  # noqa: E402
+                                    ContactProgram, StarSystem, distance_prior, habitability_weight,
+                                    load_star_catalog)
 from src.passive_leakage import BASE_DETECTION, PassiveLeakageSystem  # noqa: E402
+from src.worlds import REMEMBERED_YEARS, world_named  # noqa: E402
 from src.wow_signal_event import (WOW_ARRIVAL_GENERATION, WOW_RESPONSE_GENERATION,  # noqa: E402
                                   WOW_SOURCE_DISTANCE)
 
@@ -26,6 +29,8 @@ SPEC = ROOT / "spec" / "TimeSpec.lean"
 TABLE = ROOT / "spec" / "time_table.csv"
 SIGNAL_SPEC = ROOT / "spec" / "SignalSpec.lean"
 SIGNAL_TABLE = ROOT / "spec" / "signal_table.csv"
+NEIGHBOUR_SPEC = ROOT / "spec" / "NeighbourSpec.lean"
+NEIGHBOUR_TABLE = ROOT / "spec" / "neighbour_table.csv"
 RULES = json.loads((ROOT / "spec" / "rules.json").read_text(encoding="utf-8"))
 FIRST, LAST = 100, 180_000      # hundredths of a light-year: 1 LY to the WOW! source
 
@@ -126,6 +131,45 @@ class SignalTableTest(unittest.TestCase):
         self.assertEqual(run.stdout.split(), SIGNAL_TABLE.read_text(encoding="utf-8").split())
 
 
+class NeighbourTableTest(unittest.TestCase):
+    """The three worlds against `spec/NeighbourSpec.lean`: what the engine rolls on average over the
+    whole catalogue, worked out rather than rolled."""
+
+    @staticmethod
+    def _arose():
+        """Civilizations the crowded world has on average, living and dead."""
+        return sum(BASE_CIV_CHANCE * habitability_weight(star.get("spectral_type")) * distance_prior(star["distance"])
+                   for star in load_star_catalog())
+
+    def test_the_quiet_worlds_have_as_many_as_births_and_lifetime_allow(self):
+        with NEIGHBOUR_TABLE.open(encoding="utf-8", newline="") as handle:
+            proved = {int(row["at"]): int(row["value"]) for row in csv.DictReader(handle) if row["rule"] == "neighbours"}
+        for name in ("ancient", "rare"):
+            with self.subTest(name):
+                world = world_named(name)
+                self.assertEqual(1000 * world.lifetime // world.birth_every, proved[world.lifetime])
+                dead = REMEMBERED_YEARS / (world.lifetime + REMEMBERED_YEARS)
+                living = self._arose() * world.share * (1 - dead)
+                self.assertAlmostEqual(living * 1000 / proved[world.lifetime], 1, delta=0.05)
+
+    def test_the_young_of_the_crowded_world_ask_for_its_births(self):
+        """Of its living a quarter of nine tenths are 10 to 90 years old (`_roll_civilization`)."""
+        ContactProgram(seed=7, offline=True)
+        stars = [StarSystem(star["name"], star["distance"], star.get("spectral_type"))
+                 for _ in range(300) for star in load_star_catalog()]
+        living = [star for star in stars if star.has_civilization and not star.is_extinct]
+        young = sum(star.civilization_age < 90 for star in living) / len(living)
+        self.assertAlmostEqual(young, 0.9 * 0.25, delta=0.02)
+        births_of_90_years = 90 / world_named("crowded").birth_every
+        self.assertAlmostEqual(self._arose() * (1 - EXTINCT_AT_CREATION_CHANCE) * 0.9 * 0.25, births_of_90_years, delta=0.2)
+
+    @unittest.skipUnless(shutil.which("lean"), "Lean is not installed")
+    def test_the_neighbour_table_is_what_the_specification_prints(self):
+        run = subprocess.run(["lean", "--run", str(NEIGHBOUR_SPEC)], capture_output=True, text=True, timeout=300)
+        self.assertEqual(run.returncode, 0, run.stderr + run.stdout[:500])
+        self.assertEqual(run.stdout.split(), NEIGHBOUR_TABLE.read_text(encoding="utf-8").split())
+
+
 class RegistryTest(unittest.TestCase):
     @staticmethod
     def _resolve(reference):
@@ -136,7 +180,7 @@ class RegistryTest(unittest.TestCase):
         return target
 
     def test_everything_the_registry_names_exists(self):
-        source = SPEC.read_text(encoding="utf-8") + SIGNAL_SPEC.read_text(encoding="utf-8")
+        source = "".join(spec.read_text(encoding="utf-8") for spec in (SPEC, SIGNAL_SPEC, NEIGHBOUR_SPEC))
         proved = set(re.findall(r"^theorem (\w+)", source, re.M))
         self.assertNotRegex(source, r"\b(sorry|axiom|admit|native_decide)\b")
         for rule in RULES:

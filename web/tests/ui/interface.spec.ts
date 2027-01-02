@@ -66,6 +66,7 @@ test("a full game starts in the world the player chose, and Help tells that worl
   await expect(byId(page, "world-rare")).toBeChecked();
   await byId(page, "sheet-open-help").click();
   await expect(byId(page, "sheet-help")).toContainText(assumption);
+  await expect(byId(page, "assumption-births")).toContainText("330,000");
   await page.keyboard.press("Escape");
 
   await byId(page, "start-seed").fill("7");

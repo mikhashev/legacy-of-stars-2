@@ -47,6 +47,7 @@ jobs:
         run: |
           lean --run spec/TimeSpec.lean | diff --strip-trailing-cr - spec/time_table.csv
           lean --run spec/SignalSpec.lean | diff --strip-trailing-cr - spec/signal_table.csv
+          lean --run spec/NeighbourSpec.lean | diff --strip-trailing-cr - spec/neighbour_table.csv
 
       # The checks of the interface's texts parse the front end with its own packages;
       # without them those tests are skipped.

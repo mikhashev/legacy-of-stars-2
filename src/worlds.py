@@ -10,6 +10,9 @@ crowded world has, and half a million years one or two.
 In a world with a lifetime everybody has the same small chance to end in every century, which makes
 the ages of the living those of a steady state: many are young compared with the mean, few are
 far older.
+
+The living are the births of a year times the mean lifetime (`spec/NeighbourSpec.lean`), so a world
+also says how often somebody has to be born among the catalogue's stars: `birth_every`.
 """
 from dataclasses import dataclass
 from typing import Optional
@@ -21,15 +24,18 @@ class World:
     share: float
     #: Mean lifetime in years; None: ages and dangers of the crowded world.
     lifetime: Optional[int]
+    #: Years between two births among the catalogue's stars. Where there is no lifetime it is the
+    #: longest they can be: the living younger than 90 cannot outnumber the births of 90 years.
+    birth_every: int
     #: Civilizations that have to answer for the contact victory.
     contacts_goal: int
 
 
 CROWDED = "crowded"
 WORLDS = {
-    CROWDED: World(share=1.0, lifetime=None, contacts_goal=5),
-    "ancient": World(share=0.85, lifetime=5_600_000, contacts_goal=5),
-    "rare": World(share=0.076, lifetime=500_000, contacts_goal=1),
+    CROWDED: World(share=1.0, lifetime=None, birth_every=25, contacts_goal=5),
+    "ancient": World(share=0.85, lifetime=5_600_000, birth_every=330_000, contacts_goal=5),
+    "rare": World(share=0.076, lifetime=500_000, birth_every=330_000, contacts_goal=1),
 }
 #: The dead whose silence began in these last years are still found.
 REMEMBERED_YEARS = 5000

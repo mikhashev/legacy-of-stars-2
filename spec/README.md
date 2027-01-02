@@ -6,6 +6,9 @@
 - [SignalSpec.lean](SignalSpec.lean) does the same for who can hear Earth (the leakage front,
   how a signal fades with distance, when a change in it is noticed) and for the time light takes to the planets;
   [signal_table.csv](signal_table.csv) is its table.
+- [NeighbourSpec.lean](NeighbourSpec.lean) does it for the neighbours: the living are the births of a year
+  times the mean lifetime, and a talk takes two crossings;
+  [neighbour_table.csv](neighbour_table.csv) is its table. The three worlds are held to it.
 - [rules.json](rules.json) lists every rule with its engine function, its theorems and its test.
 - [numbers.json](numbers.json) lists every number the TypeScript core writes: what it is, whether it is
   `measured`, follows from `physics`, comes from a published `model`, is `invented` by us or only
@@ -17,14 +20,14 @@ planets' light times are drawn by the front end, so `web/tests/unit/scene/home/s
 compares those. It also checks that everything `rules.json` names
 exists, and, where Lean is installed, that the table is what the specification prints today.
 
-The TypeScript core that is to replace the Python engine one day (`web/src/core/`, a trial so far;
-the game does not use it) is held to the same two tables by `web/tests/unit/core/time.test.ts`, and
+The TypeScript core the game plays by (`web/src/core/`) is held to the same two tables by `web/tests/unit/core/time.test.ts`, and
 its random generator to numbers Python prints (`tests/core_reference.py`).
 
 After changing a rule: edit `TimeSpec.lean`, regenerate, run the tests.
 
     lean --run spec/TimeSpec.lean > spec/time_table.csv
     lean --run spec/SignalSpec.lean > spec/signal_table.csv
+    lean --run spec/NeighbourSpec.lean > spec/neighbour_table.csv
     python -m unittest tests.test_time_spec
 
 On GitHub every push to `main` runs the proofs, the table and the engine's tests before the site is

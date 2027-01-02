@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as time from "../../../src/core/time";
+import { WORLDS } from "../../../src/core/worlds";
 
 const ROOT = resolve(import.meta.dirname, "../../../..");
 const LAST = 180_000;
@@ -56,6 +57,12 @@ describe("travel times", () => {
       seen[rule] += 1;
     }
     expect(Math.min(seen.front, seen.faint)).toBeGreaterThan(100);
+  });
+
+  it("the worlds with a lifetime have the neighbours the third table gives them", () => {
+    const proved = new Map(csv("neighbour_table.csv").filter(([rule]) => rule === "neighbours").map(([, at, value]) => [Number(at), Number(value)]));
+    for (const { lifetime, birth_every } of [WORLDS.ancient, WORLDS.rare])
+      expect(Math.floor((1000 * lifetime!) / birth_every)).toBe(proved.get(lifetime!));
   });
 
   it("every star of the catalogue has a distance these rules can take exactly", () => {

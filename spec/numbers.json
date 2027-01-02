@@ -1911,6 +1911,22 @@
    "kind": "model",
    "what": "share of the chance of the crowded world: about 17 living neighbours in the ancient one, 1.5 in the rare",
    "source": "Westby, Conselice 2020, arXiv:2004.03968, the milder case: at least 928 civilizations in the Galaxy for a lifetime of a century, in proportion to it; spread over the systems within 159 light-years (docs: src/worlds.py)"
+  },
+  {
+   "values": [
+    330000,
+    330000
+   ],
+   "kind": "model",
+   "what": "years between two births among the catalogue's stars: the living are births times lifetime (spec/NeighbourSpec.lean)",
+   "source": "Westby, Conselice 2020, arXiv:2004.03968, the milder case: at least 928 civilizations in the Galaxy for a lifetime of a century, in proportion to it; spread over the systems within 159 light-years (docs: src/worlds.py)"
+  },
+  {
+   "values": [
+    25
+   ],
+   "kind": "invented",
+   "what": "the same in the crowded world, at most: what the ages we invented for it ask for, 3.7 living younger than 90"
   }
  ],
  "worlds.ts REMEMBERED_YEARS": [

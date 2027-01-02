@@ -288,6 +288,8 @@ const strings: Record<string, string> = {
   "key.escape": "Esc",
   "help.assumed": "What is assumed and what is simplified",
   "assumption.line": "This game rests on an [[assumption|assumption]]: its civilizations are young, and yet there are far more of them than the published estimates give for ones this young. Nobody knows the real number.",
+  "assumption.births.at_least": "Almost a quarter of these neighbours are younger than 90 years. So a new civilization has to appear among the stars of our catalogue at least once in {years, number} years.",
+  "assumption.births.once": "For that, one civilization born among the stars of our catalogue every {years, number} years or so is enough: the living are always the births of a year times the years they live.",
   "assumption.world.ancient": "This game rests on an [[assumption|assumption]]: we have many neighbours because civilizations live for 5.6 million years on average. Nobody knows how long they really live.",
   "assumption.world.rare": "This game rests on an [[assumption|assumption]]: civilizations live for half a million years on average, and we have one or two neighbours. Many estimates are lower still: there may be nobody nearby. Nobody knows the real number.",
   "help.assumed.quiet": "Going quiet lowers the [[leakage|radio leakage]] only, and nobody can hide completely. The change travels at the speed of light: a listener ten light-years away notices it ten years later.",

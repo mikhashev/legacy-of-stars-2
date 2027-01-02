@@ -8,6 +8,7 @@
 import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
 import { buildDay, buildName } from "../build";
+import { WORLDS } from "../core/worlds";
 import { referenceKnown, withPeople } from "../engineText";
 import { LANGUAGES, type Lang, formatNumber, formatYear, getLang, glossaryEntries, hasKey, setLang, t } from "../i18n/index";
 import { lastChangeObservation } from "../messageFate";
@@ -704,6 +705,7 @@ const HELP_SIMPLIFIED = ["quiet", "speeds", "forest", "lean"] as const;
 export const assumptionOf = (world: WorldName): string => (world === "crowded" ? "assumption.line" : `assumption.world.${world}`);
 
 function HelpSheet({ view, store, world }: { view: ViewState | null; store: Store; world: WorldName }) {
+  const { lifetime, birth_every } = WORLDS[view?.world ?? world];
   return (
     <Sheet name="help" store={store}>
       <Part title={t("help.idea")}>
@@ -757,6 +759,9 @@ function HelpSheet({ view, store, world }: { view: ViewState | null; store: Stor
       <Part title={t("help.assumed")}>
         <p class="sheet-text">
           <Rich k={assumptionOf(view?.world ?? world)} />
+        </p>
+        <p class="sheet-text" data-testid="assumption-births">
+          {t(lifetime === null ? "assumption.births.at_least" : "assumption.births.once", { years: birth_every })}
         </p>
         <ul class="plain-list">
           {HELP_SIMPLIFIED.map((id) => (

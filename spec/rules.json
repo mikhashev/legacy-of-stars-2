@@ -145,5 +145,26 @@
     "column": null,
     "theorems": ["light_ms_not_before_light", "light_ms_tight"],
     "test": "tests.test_time_spec:SignalTableTest.test_the_signal_table_is_what_the_specification_prints"
+  },
+  {
+    "rule": "The living neighbours are the births of a year times the mean lifetime",
+    "engine": "src.worlds:world_named",
+    "column": null,
+    "theorems": ["living_nil", "living_cons", "living_is_births_times_lifetime", "living_when_all_last_alike", "many_need_long_lives_or_births", "twice_the_lifetime_twice_the_neighbours"],
+    "test": "tests.test_time_spec:NeighbourTableTest.test_the_quiet_worlds_have_as_many_as_births_and_lifetime_allow"
+  },
+  {
+    "rule": "The living younger than some years cannot outnumber the births of these years",
+    "engine": "src.worlds:world_named",
+    "column": null,
+    "theorems": ["young_are_at_most_the_births"],
+    "test": "tests.test_time_spec:NeighbourTableTest.test_the_young_of_the_crowded_world_ask_for_its_births"
+  },
+  {
+    "rule": "A talk needs them to last one crossing after our letter leaves, and us two (the engine does not show these years yet)",
+    "engine": null,
+    "column": null,
+    "theorems": ["a_talk_needs_one_crossing_of_them_and_two_of_us", "nearer_is_never_harder"],
+    "test": "tests.test_time_spec:NeighbourTableTest.test_the_neighbour_table_is_what_the_specification_prints"
   }
 ]
