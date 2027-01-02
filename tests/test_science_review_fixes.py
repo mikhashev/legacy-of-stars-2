@@ -118,8 +118,8 @@ class MirrorSpawnTest(unittest.TestCase):
         self.assertEqual(p.stats["systems_discovered"], before + 1)
 
 
-class StaleInfoAttackTest(unittest.TestCase):
-    def test_info_attack_from_a_source_that_turned_friendly_is_discarded(self):
+class InfoAttackUnderWayTest(unittest.TestCase):
+    def test_a_source_that_turned_friendly_cannot_call_its_signal_back(self):
         p = program()
         target = next(iter(p.star_systems.values()))
         target.has_civilization = True
@@ -129,7 +129,7 @@ class StaleInfoAttackTest(unittest.TestCase):
         target.true_strategy = "LB"
         p.pending_info_attacks.append([target.name, p.generation])
         p._deliver_pending_info_attacks()
-        self.assertEqual(p.stats["info_attacks"], 0)
+        self.assertEqual(p.stats["info_attacks"], 1)
         self.assertEqual(p.pending_info_attacks, [])
 
 

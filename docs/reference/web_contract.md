@@ -278,7 +278,7 @@ strategies, deception levels) ever appears here.
 | `genesis.unlocked` | bool | the ark programme is available |
 | `genesis.summary` | str | multi-line status text; with `summary_key`, `summary_params` |
 | `genesis.targets[]` | str[] | system names an ark may be launched at: studied to **20 % knowledge or more**, sterile, habitable, unseeded, not the WOW! source — the Genesis picker lists exactly these. The knowledge floor is what keeps the list from revealing where nobody lives before the player has looked; `genesis_seed` refuses an unstudied system with *"Study the system first: 20% knowledge is needed before launching an ark."*, checked **before** the has-civilization refusal so that message cannot leak either |
-| `genesis.worlds[]` | `{system_name, seed_gen, arrival_gen, evolution_stage, is_hostile, is_destroyed, resolved, outcome}` | seeded worlds (`evolution_stage` 0 = in transit … 4 = spacefaring) |
+| `genesis.worlds[]` | `{system_name, seed_gen, arrival_gen, evolution_stage, is_hostile, is_destroyed, resolved, outcome}` | seeded worlds (`evolution_stage` 0 = in transit … 4 = spacefaring, as Earth knows it: one light-time behind) |
 | `swan_song_targets[]` | str[] | system names a deep scan may be pointed at: studied to **20 % knowledge or more** (the level at which `systems[].description` says *EXTINCT*), known to be extinct, not already scanned to a null result, not already recovered - the swan-song picker lists exactly these. Whether a system holds an archive is what the scan is for, so a silent system stays listed until one scan empties it; the list never reveals which systems hold archives, nor how many exist |
 | `pending_event` | null \| `{id, name, description, choices: [{name, description}]}`, each `name` and `description` with its `_key` and `_params` | the philosophical crisis blocking `advance_generation` |
 | `public_interest` | `{news: bool, quiet_generations: int, quiet_loss: int, fade_loss: float, talks_in_a_row: int, pledge: null \| {year, found, needed}}` | what moves public support at the end of this generation. `news`: a discovery has happened (a study that crosses 20, 40, 60 or 80 % knowledge, a change in the sky, a reply, a recovered archive). `quiet_loss`: what its absence will cost. `fade_loss`: a fifth of the support above 50 wears off. Each talk with Earth in a row brings half of the one before. These rules hold in full through generation 20 and weaken evenly until generation 30, where the two losses are 0 and talks in a row bring their full gain |
@@ -433,8 +433,8 @@ a transmission whose `arrival_gen` is still ahead (the year of that generation);
 `reply_window` a message whose `fate` is `in_flight` (`expected_reply_year`); an `all_clear` a
 message whose `all_clear_year` is still ahead, unless its `fate` is `nobody` or `threats[]`
 already lists a fleet from that star, whose own date stands instead; a `fleet` a listed
-threat (`arrival_year`); an `ark` a Genesis ark with `evolution_stage` 0 (the year of its
-arrival generation); `wow_reply` the 1977 reply while no outcome is known (the year of
+threat (`arrival_year`); an `ark` a Genesis ark whose `arrival_gen` is still ahead (the year of
+that generation); `wow_reply` the 1977 reply while no outcome is known (the year of
 generation 73, `system` being the WOW! source's name). Identical triples are listed once.
 
 **The scenario.** `data/scenarios/first_300_years.json` holds the seed, the stars added to the

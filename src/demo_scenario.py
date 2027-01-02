@@ -130,7 +130,7 @@ def still_in_flight(view: Dict[str, Any]) -> List[Dict[str, Any]]:
     for threat in view["threats"]:
         found.add(("fleet", threat["source"], int(threat["arrival_year"])))
     for world in view["genesis"]["worlds"]:
-        if int(world["evolution_stage"]) == 0 and not world["is_destroyed"]:
+        if int(world["arrival_gen"]) > generation and not world["is_destroyed"]:
             found.add(("ark", world["system_name"], _year(view, world["arrival_gen"])))
     # The source is on the target list, under this name, from the moment we answer.
     if (wow_open and WOW_ARRIVAL_GENERATION > generation

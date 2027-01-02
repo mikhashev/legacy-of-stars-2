@@ -7,6 +7,7 @@ Mechanics:
 - Launching an ark costs research points, funding and one action point; one launch per generation.
 - The ark crosses at fusion speed (0.12c), so it is in transit for decades or centuries.
 - After landing the colony develops: founded -> self-sustaining -> industrial -> spaceflight.
+  Earth hears of each step when its light is here.
 - A spacefaring creation becomes a real civilization: an ally that greets its makers
   (counts as a contact), or a paranoid rival that launches a fleet at Earth (Dark Forest risk).
 """
@@ -39,6 +40,11 @@ def fleet_travel_generations(distance: float) -> int:
     return max(1, math.ceil((float(distance) / FLEET_SPEED_C) / 25))
 
 
+def news_generations(distance: float) -> int:
+    """Generations until light from `distance` light-years away is here."""
+    return max(1, math.ceil(float(distance) / 25))
+
+
 class SeededWorld:
     """Represents a world seeded by Earth"""
 
@@ -47,7 +53,8 @@ class SeededWorld:
         self.seed_gen = seed_gen
         # When the ark lands. Every developmental milestone is counted from this generation.
         self.arrival_gen = seed_gen if arrival_gen is None else arrival_gen
-        self.evolution_stage = 0  # index into STAGE_NAMES
+        # Index into STAGE_NAMES: how far along it is as Earth knows, one light-time behind the truth.
+        self.evolution_stage = 0
         self.is_hostile = False
         self.is_destroyed = False
         self.resolved = False     # reached spaceflight and chose a side
@@ -180,6 +187,7 @@ class GenesisProject:
         if stats is not None:
             stats["worlds_seeded"] = stats.get("worlds_seeded", 0) + 1
 
+        news_takes = news_generations(system.distance)
         logging.info(f"GENESIS: Ark launched toward {system.name} (Gen {game.generation}, "
                      f"arrival Gen {arrival_gen})")
         return True, text(
@@ -188,10 +196,12 @@ class GenesisProject:
             f"At 0.12c it lands in Generation {arrival_gen}; the colony is self-sustaining "
             f"~{SELF_SUSTAINING_AGE} generations after that, industrial at ~{INDUSTRIAL_AGE}, "
             f"spacefaring at ~{SPACEFLIGHT_AGE} (Generation {arrival_gen + SPACEFLIGHT_AGE}). "
+            f"News of each step takes {news_takes} generation(s) to reach us. "
             "What they think of their makers is up to them.",
             system=system.name, distance=float(f"{system.distance:.1f}"), speed=FUSION_SPEED_C,
             generation=arrival_gen, self_sustaining=SELF_SUSTAINING_AGE, industrial=INDUSTRIAL_AGE,
-            spaceflight=SPACEFLIGHT_AGE, spaceflight_generation=arrival_gen + SPACEFLIGHT_AGE)
+            spaceflight=SPACEFLIGHT_AGE, spaceflight_generation=arrival_gen + SPACEFLIGHT_AGE,
+            news_takes=news_takes)
 
     # ------------------------------------------------------------------ per generation
     def advance_generation(self, game) -> None:
@@ -199,37 +209,42 @@ class GenesisProject:
         self.seeds_this_gen = 0
         self.deliver_news(game)
         for world in list(self.seeded_worlds.values()):
-            if world.is_destroyed or world.resolved:
+            if world.is_destroyed or (world.resolved and world.pending_greeting is None):
                 continue
-            age = world.get_age_since_arrival(game.generation)
-            if world.evolution_stage == 0 and age >= 0:  # the ark has landed
-                world.evolution_stage = 1
-                logging.info(f"GENESIS: ark landed on {world.system_name}; colony founded")
-                game.emit("genesis", textkeys.text("event.genesis.landed",
-                                                     f"🚀 GENESIS UPDATE: The ark has reached {world.system_name}. "
-                                                     "The guardians report a landing, a shelter and the first thawed embryos.",
-                                                     system=world.system_name),
-                          system=world.system_name, stage=world.stage_name)
-            elif world.evolution_stage == 1 and age >= SELF_SUSTAINING_AGE:
-                world.evolution_stage = 2
-                logging.info(f"GENESIS: {world.system_name} is self-sustaining")
-                game.emit("genesis", textkeys.text("event.genesis.self_sustaining",
-                                                     f"🌱 GENESIS UPDATE: The colony on {world.system_name} feeds itself. "
-                                                     "The archive is no longer the only thing keeping them alive.",
-                                                     system=world.system_name),
-                          system=world.system_name, stage=world.stage_name)
-            elif world.evolution_stage == 2 and age >= INDUSTRIAL_AGE:
-                world.evolution_stage = 3
-                logging.info(f"GENESIS: {world.system_name} reached Industrial stage")
-                game.emit("genesis", textkeys.text("event.genesis.industrial",
-                                                     f"🏭 GENESIS UPDATE: {world.system_name} has an industrial civilization. "
-                                                     "Their first radio signals are our own genome, sung back to us.",
-                                                     system=world.system_name),
-                          system=world.system_name, stage=world.stage_name)
-            elif world.evolution_stage == 3 and age >= SPACEFLIGHT_AGE:
-                world.evolution_stage = 4
+            system = game.star_systems.get(world.system_name)
+            self._report_growth(world, game, 0 if system is None else news_generations(system.distance))
+            if not world.resolved and world.get_age_since_arrival(game.generation) >= SPACEFLIGHT_AGE:
                 logging.info(f"GENESIS: {world.system_name} achieved Spaceflight")
                 self._resolve(world, game)
+
+    @staticmethod
+    def _report_growth(world: SeededWorld, game, news_takes: int) -> None:
+        """The next step of a colony, once its light is here: at most one step a generation."""
+        age = world.get_age_since_arrival(game.generation) - news_takes
+        if world.evolution_stage == 0 and age >= 0:  # the ark has landed
+            world.evolution_stage = 1
+            logging.info(f"GENESIS: news of the landing on {world.system_name}; colony founded")
+            game.emit("genesis", textkeys.text("event.genesis.landed",
+                                                 f"🚀 GENESIS UPDATE: The ark has reached {world.system_name}. "
+                                                 "The guardians report a landing, a shelter and the first thawed embryos.",
+                                                 system=world.system_name),
+                      system=world.system_name, stage=world.stage_name)
+        elif world.evolution_stage == 1 and age >= SELF_SUSTAINING_AGE:
+            world.evolution_stage = 2
+            logging.info(f"GENESIS: news that {world.system_name} is self-sustaining")
+            game.emit("genesis", textkeys.text("event.genesis.self_sustaining",
+                                                 f"🌱 GENESIS UPDATE: The colony on {world.system_name} feeds itself. "
+                                                 "The archive is no longer the only thing keeping them alive.",
+                                                 system=world.system_name),
+                      system=world.system_name, stage=world.stage_name)
+        elif world.evolution_stage == 2 and age >= INDUSTRIAL_AGE:
+            world.evolution_stage = 3
+            logging.info(f"GENESIS: news that {world.system_name} reached Industrial stage")
+            game.emit("genesis", textkeys.text("event.genesis.industrial",
+                                                 f"🏭 GENESIS UPDATE: {world.system_name} has an industrial civilization. "
+                                                 "Their first radio signals are our own genome, sung back to us.",
+                                                 system=world.system_name),
+                      system=world.system_name, stage=world.stage_name)
 
     def deliver_news(self, game, system_name: Optional[str] = None) -> None:
         """What grown colonies (or the one named) had to say, heard once its light is here."""
@@ -244,10 +259,8 @@ class GenesisProject:
         """A spacefaring creation decides what its makers are to it.
 
         Earth learns of it one light-time later, whichever way it went: until then nothing the
-        player can see depends on the choice.
+        player can see depends on the choice, or shows that it was made.
         """
-        from .legacy_of_stars_v3 import CivilizationStage  # local import avoids a circular dependency
-
         world.resolved = True
         system = game.star_systems.get(world.system_name)
         if system is None:
@@ -256,47 +269,50 @@ class GenesisProject:
         hostile = random.random() < 0.5
         world.is_hostile = hostile
         world.outcome = "hostile" if hostile else "ally"
-
-        # The seeded world is now a real civilization
-        system.has_civilization = True
-        system.is_extinct = False
-        system.has_swan_song = False
-        system.civilization_age = max(1, world.get_age_since_arrival(game.generation)) * 25
-        system.civilization_stage = CivilizationStage.INTERPLANETARY
-        system.civilization_type = "hybrid_integrated"
-        system.deception_level = 0.0
-        system.knowledge = max(system.knowledge, 60)
         ctx = {"system": system.name, "year": game.start_year + (game.generation - 1) * 25}
-        heard_gen = game.generation + max(1, math.ceil(system.distance / 25))
+        heard_gen = game.generation + news_generations(system.distance)
 
         if hostile:
-            system.true_strategy = "LA"
-            system.civilization_attitude = 0.1
             world.pending_greeting = game.content.special("genesis_hostile", ctx)
             game._launch_fleet(system, game.generation + fleet_travel_generations(system.distance), heard_gen,
                                "genesis_fleet", note=" Our own creation has turned against us.",
-                               source_stage=system.civilization_stage.name, launch_year=ctx["year"])
+                               source_stage="INTERPLANETARY", launch_year=ctx["year"])
         else:
-            system.true_strategy = "LB"
-            system.civilization_attitude = 0.9
             world.pending_greeting = game.content.genesis_greeting(ctx)
         world.greeting_arrival_gen = heard_gen
         logging.info(f"GENESIS: word from {system.name} in flight ({world.outcome}), arrival Gen {heard_gen}")
 
+    @staticmethod
+    def _become_a_civilization(world: SeededWorld, system, game, decided_gen: int) -> None:
+        """From now on the sky has one more civilization in it, with the history it has had."""
+        from .legacy_of_stars_v3 import CivilizationStage  # local import avoids a circular dependency
+
+        system.has_civilization = True
+        system.is_extinct = False
+        system.has_swan_song = False
+        system.civilization_age = max(1, decided_gen - world.arrival_gen) * 25
+        system.civilization_stage = CivilizationStage.INTERPLANETARY
+        system.civilization_type = "hybrid_integrated"
+        system.deception_level = 0.0
+        system.knowledge = max(system.knowledge, 60)
+        system.true_strategy, system.civilization_attitude = ("LA", 0.1) if world.is_hostile else ("LB", 0.9)
         # A colony we planted has a known history, from the year it was founded to the year it
         # made up its mind, so every reader can go through `state_at()` (T1) whether the
         # civilization was rolled or written by hand.
-        system.set_deciding_timeline(int(ctx["year"] - system.civilization_age), ctx["year"],
-                                     ctx["year"] + math.ceil(system.distance))
+        decided = game.start_year + (decided_gen - 1) * 25
+        system.set_deciding_timeline(int(decided - system.civilization_age), decided,
+                                     decided + math.ceil(system.distance))
 
     def _deliver(self, world: SeededWorld, game) -> None:
         """Word from a grown colony reaches Earth: the alliance, or the danger, begins when we hear it."""
-        greeting = world.pending_greeting
+        greeting, heard_gen = world.pending_greeting, world.greeting_arrival_gen
+        world.evolution_stage = len(STAGE_NAMES) - 1
         world.pending_greeting = None
         world.greeting_arrival_gen = None
         system = game.star_systems.get(world.system_name)
         if system is None:
             return
+        self._become_a_civilization(world, system, game, heard_gen - news_generations(system.distance))
 
         if world.is_hostile:
             game.emit("genesis", textkeys.text("event.genesis.hostile", f"⚠️ GENESIS CRISIS: {greeting}", news=greeting),

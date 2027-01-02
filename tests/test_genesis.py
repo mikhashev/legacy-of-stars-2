@@ -124,9 +124,10 @@ class GenesisProjectTest(unittest.TestCase):
         genesis.unlocked = True
         world = SeededWorld("Vega", 10, arrival_gen=14)
         genesis.seeded_worlds["Vega"] = world
-        self.program.star_systems["Vega"] = next(iter(self.program.star_systems.values()))
-        # In transit until the ark lands in Gen 14, then founded / self-sustaining / industrial.
-        for generation, stage in ((13, 0), (14, 1), (24, 2), (39, 3)):
+        self.program.star_systems["Vega"] = StarSystem("Vega", 37.0)
+        # The ark lands in Gen 14, and the light of that is two generations on its way, as is the
+        # light of every step after it: founded / self-sustaining / industrial.
+        for generation, stage in ((14, 0), (15, 0), (16, 1), (25, 1), (26, 2), (40, 2), (41, 3)):
             self.program.generation = generation
             genesis.advance_generation(self.program)
             self.assertEqual(world.evolution_stage, stage, generation)

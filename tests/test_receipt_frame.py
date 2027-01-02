@@ -400,13 +400,13 @@ class PresentFrameTest(unittest.TestCase):
         self.assertFalse(self._leakage(program, system))
         self.assertEqual(program.pending_attack_warnings, [])
 
-    def test_an_information_attack_from_a_source_that_has_since_died_is_discarded(self):
+    def test_an_information_attack_outlives_its_source(self):
         system = make_system("Ross 128", 10.0, strategy="LA",
                              events=[CivEvent(2045, "extinct", {"has_swan_song": False})])
         program = make_program(system, generation=4)
         program.pending_info_attacks.append([system.name, program.generation])
         program._deliver_pending_info_attacks()
-        self.assertEqual(program.stats["info_attacks"], 0)
+        self.assertEqual(program.stats["info_attacks"], 1)
         self.assertEqual(program.pending_info_attacks, [])
 
 

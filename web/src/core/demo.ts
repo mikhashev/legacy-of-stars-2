@@ -58,7 +58,7 @@ export interface Shown {
     readonly messages_sent: readonly { readonly arrival_gen: number; readonly fate: string; readonly expected_reply_year: number; readonly all_clear_year: number }[];
   }[];
   readonly threats: readonly { readonly source: string; readonly arrival_year: number }[];
-  readonly genesis: { readonly worlds: readonly { readonly system_name: string; readonly evolution_stage: number; readonly is_destroyed: boolean; readonly arrival_gen: number }[] };
+  readonly genesis: { readonly worlds: readonly { readonly system_name: string; readonly is_destroyed: boolean; readonly arrival_gen: number }[] };
   readonly wow: { readonly source: string | null };
 }
 
@@ -75,7 +75,7 @@ export function stillInFlight({ generation, year, systems, threats, genesis, wow
       if (sent.fate !== "nobody" && !attackers.has(name) && sent.all_clear_year > year) add("all_clear", name, sent.all_clear_year);
     }
   for (const threat of threats) add("fleet", threat.source, threat.arrival_year);
-  for (const world of genesis.worlds) if (world.evolution_stage === 0 && !world.is_destroyed) add("ark", world.system_name, yearOfGeneration(world.arrival_gen));
+  for (const world of genesis.worlds) if (world.arrival_gen > generation && !world.is_destroyed) add("ark", world.system_name, yearOfGeneration(world.arrival_gen));
   if (wow.source !== null && WOW_ARRIVAL_GENERATION > generation) add("wow_reply", wow.source, yearOfGeneration(WOW_ARRIVAL_GENERATION));
   const byName = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
   return [...found.values()].sort((a, b) => a.year - b.year || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || byName(a.system, b.system));

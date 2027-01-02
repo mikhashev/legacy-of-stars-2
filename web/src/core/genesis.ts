@@ -1,6 +1,6 @@
 /**
  * Arks to worlds where nobody lives, and what grows there. A colony that reaches spaceflight
- * decides what its makers are to it; Earth hears of it one light-time later, whichever way it went.
+ * decides what its makers are to it. Earth hears of that, as of every step before, one light-time later.
  */
 import { announceEvidence, atMost100, emit, noteAction, unlockAchievement, yearNow, type Game } from "./game";
 import { launch } from "./launches";
@@ -9,7 +9,7 @@ import { Saved, words } from "./saved";
 import { habitability, setDecidingTimeline, type Star } from "./star";
 import { WATCHED_FROM } from "./starView";
 import { english, join, ref, text, type Text, type Words } from "./textkeys";
-import { FUSION_SPEED, YEARS_PER_GENERATION, arkGenerations, centiLightYears, launchSeenYears, oneWayGenerations, slowFleetGenerations } from "./time";
+import { FUSION_SPEED, YEARS_PER_GENERATION, arkGenerations, centiLightYears, launchSeenYears, oneWayGenerations, slowFleetGenerations, yearOfGeneration } from "./time";
 
 const STAGE_NAMES = ["In transit", "Colony founded", "Self-sustaining", "Industrial", "Spaceflight"] as const;
 /** Generations after the landing. */
@@ -22,7 +22,7 @@ export interface SeededWorld {
   readonly seed_gen: number;
   /** When the ark lands. */
   readonly arrival_gen: number;
-  /** A place in `STAGE_NAMES`. */
+  /** A place in `STAGE_NAMES`: how far along it is as Earth knows, one light-time behind the truth. */
   evolution_stage: number;
   is_hostile: boolean;
   readonly is_destroyed: boolean;
@@ -90,12 +90,14 @@ export function sendArk(game: Game, star: Star): boolean {
   game.stats.worlds_seeded += 1;
 
   const shown = fixed(star.distance, 1);
+  const news_takes = newsGenerations(star);
   const spaceflight = generation + SPACEFLIGHT_AGE;
   const words =
     `🚀 Genesis ark launched toward ${system} (${shown} LY). ` +
     `At 0.12c it lands in Generation ${generation}; the colony is self-sustaining ` +
     `~${SELF_SUSTAINING_AGE} generations after that, industrial at ~${INDUSTRIAL_AGE}, ` +
     `spacefaring at ~${SPACEFLIGHT_AGE} (Generation ${spaceflight}). ` +
+    `News of each step takes ${news_takes} generation(s) to reach us. ` +
     "What they think of their makers is up to them.";
   game.message = text("message.genesis.launched", words, {
     system,
@@ -106,9 +108,13 @@ export function sendArk(game: Game, star: Star): boolean {
     industrial: INDUSTRIAL_AGE,
     spaceflight: SPACEFLIGHT_AGE,
     spaceflight_generation: spaceflight,
+    news_takes,
   });
   return true;
 }
+
+/** Generations until its light is here. */
+const newsGenerations = (star: Star): number => Math.max(1, oneWayGenerations(centiLightYears(star.distance)));
 
 const newWorld = (system: string, seedGen: number, arrivalGen: number): SeededWorld => ({
   system_name: system,
@@ -142,22 +148,21 @@ const STEPS: readonly { age: number; key: string; words: (system: string) => str
   },
 ];
 
-/** One generation of every colony: at most one step each. */
+/** One generation of every colony: at most one step of each is heard of. */
 export function growColonies(game: Game): void {
   game.genesis.seeds_this_gen = 0;
   deliverColonyNews(game);
   for (const world of [...game.genesis.worlds.values()]) {
-    if (world.is_destroyed || world.resolved) continue;
+    if (world.is_destroyed || (world.resolved && world.pending_greeting === null)) continue;
+    const star = game.stars.get(world.system_name);
     const age = game.state.generation - world.arrival_gen;
     const step = STEPS[world.evolution_stage];
-    if (step && age >= step.age) {
+    if (step && age - (star ? newsGenerations(star) : 0) >= step.age) {
       world.evolution_stage += 1;
       const system = world.system_name;
       emit(game, "genesis", text(step.key, step.words(system), { system }), { system, stage: STAGE_NAMES[world.evolution_stage] });
-    } else if (world.evolution_stage === STEPS.length && age >= SPACEFLIGHT_AGE) {
-      world.evolution_stage += 1;
-      decide(game, world);
     }
+    if (!world.resolved && age >= SPACEFLIGHT_AGE) decide(game, world);
   }
 }
 
@@ -171,23 +176,26 @@ function decide(game: Game, world: SeededWorld): void {
   world.is_hostile = hostile;
   world.outcome = hostile ? "hostile" : "ally";
 
+  const year = yearNow(game);
+  const heard = generation + newsGenerations(star);
+  world.pending_greeting = game.writer.compose({ kind: "special", intent: hostile ? "genesis_hostile" : "genesis_greeting", context: { system: star.name, year } });
+  world.greeting_arrival_gen = heard;
+  if (hostile) launch(game, star, { arrival_gen: generation + slowFleetGenerations(centiLightYears(star.distance)), detect_gen: heard, attack_type: "genesis_fleet", cause: "genesis", stage: "INTERPLANETARY", year });
+}
+
+/** From now on the sky has one more civilization in it, with the history it has had. */
+function becomeCivilization(star: Star, world: SeededWorld, decidedGen: number): void {
   star.has_civilization = true;
   star.is_extinct = star.has_swan_song = false;
-  star.civilization_age = Math.max(1, generation - world.arrival_gen) * YEARS_PER_GENERATION;
+  star.civilization_age = Math.max(1, decidedGen - world.arrival_gen) * YEARS_PER_GENERATION;
   star.civilization_stage = "INTERPLANETARY";
   star.civilization_type = "hybrid_integrated";
   star.deception_level = 0;
   star.knowledge = Math.max(star.knowledge, 60);
-  star.true_strategy = hostile ? "LA" : "LB";
-  star.civilization_attitude = hostile ? 0.1 : 0.9;
-
-  const year = yearNow(game);
-  const centi = centiLightYears(star.distance);
-  const heard = generation + Math.max(1, oneWayGenerations(centi));
-  world.pending_greeting = game.writer.compose({ kind: "special", intent: hostile ? "genesis_hostile" : "genesis_greeting", context: { system: star.name, year } });
-  world.greeting_arrival_gen = heard;
-  if (hostile) launch(game, star, { arrival_gen: generation + slowFleetGenerations(centi), detect_gen: heard, attack_type: "genesis_fleet", cause: "genesis", stage: star.civilization_stage, year });
-  setDecidingTimeline(star, year - star.civilization_age, year, year + launchSeenYears(centi));
+  star.true_strategy = world.is_hostile ? "LA" : "LB";
+  star.civilization_attitude = world.is_hostile ? 0.1 : 0.9;
+  const year = yearOfGeneration(decidedGen);
+  setDecidingTimeline(star, year - star.civilization_age, year, year + launchSeenYears(centiLightYears(star.distance)));
 }
 
 /** What grown colonies, or the one named, had to say, once its light is here. */
@@ -196,9 +204,13 @@ export function deliverColonyNews(game: Game, system?: string): void {
     if (system !== undefined && world.system_name !== system) continue;
     if (world.pending_greeting === null || world.greeting_arrival_gen === null || game.state.generation < world.greeting_arrival_gen) continue;
     const news = world.pending_greeting;
+    const heard = world.greeting_arrival_gen;
     world.pending_greeting = world.greeting_arrival_gen = null;
+    world.evolution_stage = STAGE_NAMES.length - 1;
     const star = game.stars.get(world.system_name);
-    if (star) hear(game, star, world.is_hostile, news);
+    if (!star) continue;
+    becomeCivilization(star, world, heard - newsGenerations(star));
+    hear(game, star, world.is_hostile, news);
   }
 }
 

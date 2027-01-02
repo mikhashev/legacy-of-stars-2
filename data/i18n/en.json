@@ -880,7 +880,7 @@
   "message.genesis.needs_rp": "Not enough [[research_points|research points]]: {n} are needed.",
   "message.genesis.needs_funding": "Not enough funding: {percent}% is needed.",
   "message.genesis.needs_ap": "Not enough [[action_points|action points]]: {n} needed.",
-  "message.genesis.launched": "The [[ark|ark]] has left for {system, star}, {distance, number, 1} [[light_year|light-years]] away. At {speed, number, 2} of the [[speed_of_light|speed of light]] it lands in generation {generation}. The colony should feed itself about {self_sustaining} generations later, have industry after {industrial} and spaceflight after {spaceflight} (generation {spaceflight_generation}). What they think of their makers is up to them.",
+  "message.genesis.launched": "The [[ark|ark]] has left for {system, star}, {distance, number, 1} [[light_year|light-years]] away. At {speed, number, 2} of the [[speed_of_light|speed of light]] it lands in generation {generation}. The colony should feed itself about {self_sustaining} generations later, have industry after {industrial} and spaceflight after {spaceflight} (generation {spaceflight_generation}). News of each step takes {news_takes, plural, one {# generation} other {# generations}} to reach us. What they think of their makers is up to them.",
   "log.genesis_seed": "Ark launched: {system, star}",
   "event.genesis.landed": "The [[ark|ark]] has reached {system, star}. Its guardians report a landing, a shelter and the first thawed embryos.",
   "event.genesis.self_sustaining": "The colony at {system, star} feeds itself. The archive is no longer the only thing keeping them alive.",

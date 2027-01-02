@@ -98,6 +98,20 @@
     "test": "tests.test_two_worlds:OurOwnCreationTest.test_friend_or_foe_is_unknown_until_light_arrives"
   },
   {
+    "rule": "Each step of a colony is unknown until its light arrives",
+    "engine": "src.genesis_project:news_generations",
+    "column": null,
+    "theorems": ["signal_not_before_light"],
+    "test": "tests.test_two_worlds:ColonyGrowthTest.test_a_step_is_unknown_until_its_light_arrives"
+  },
+  {
+    "rule": "A weapon made of words, once sent, arrives whatever becomes of its senders",
+    "engine": "src.legacy_of_stars_v3:ContactProgram._deliver_pending_info_attacks",
+    "column": null,
+    "theorems": [],
+    "test": "tests.test_two_worlds:InformationAttackTest.test_it_arrives_whatever_became_of_its_senders"
+  },
+  {
     "rule": "How a civilization like ours takes our message is unknown until light has been there and back",
     "engine": "src.legacy_of_stars_v3:ContactProgram.resolve_mirror_contact",
     "column": null,

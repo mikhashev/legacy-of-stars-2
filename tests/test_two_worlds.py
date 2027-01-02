@@ -16,6 +16,7 @@ import os
 import random
 import sys
 import unittest
+from itertools import product
 from pathlib import Path
 from unittest import mock
 
@@ -26,7 +27,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from src import textkeys  # noqa: E402
 from src.civ_timeline import CivEvent, CivilizationStage, CivState, CivTimeline  # noqa: E402
-from src.genesis_project import SPACEFLIGHT_AGE, SeededWorld  # noqa: E402
+from src.genesis_project import INDUSTRIAL_AGE, SELF_SUSTAINING_AGE, SPACEFLIGHT_AGE, SeededWorld  # noqa: E402
 from src.legacy_of_stars_v3 import ContactProgram, StarSystem  # noqa: E402
 from src.summary import build_summary  # noqa: E402
 
@@ -399,6 +400,58 @@ class OurOwnCreationTest(unittest.TestCase):
                 self.assertLess(kinds.index(("genesis", "event.genesis.hostile")),
                                 kinds.index(("attack_warning", "event.attack_warning")))
                 self.assertEqual(friend.public()["view"]["genesis"]["worlds"][0]["outcome"], "ally")
+
+
+class ColonyGrowthTest(unittest.TestCase):
+    """One colony takes its next step, the other never does: the same sky until light brings the difference."""
+
+    #: The constant that is out of reach in the second world, the stage before, the age of the step.
+    STEPS = (("SELF_SUSTAINING_AGE", 1, SELF_SUSTAINING_AGE), ("INDUSTRIAL_AGE", 2, INDUSTRIAL_AGE), ("SPACEFLIGHT_AGE", 3, SPACEFLIGHT_AGE))
+
+    @staticmethod
+    def _colony(distance, stage, age):
+        """Its next step comes in the generation about to begin."""
+        world = World(distance, None)
+        program = world.program
+        program.genesis.unlocked = world.system.is_seeded = True
+        colony = program.genesis.seeded_worlds[NAME] = SeededWorld(NAME, 0, program.generation + 1 - age)
+        colony.evolution_stage = stage
+        world._keep_stream(program.genesis, "advance_generation")
+        return world
+
+    def test_a_step_is_unknown_until_its_light_arrives(self):
+        for (constant, stage, age), distance in product(self.STEPS, (4.2, 20.0, 25.4, 37.0, 80.0)):
+            with self.subTest(step=constant, distance=distance):
+                grows, waits = self._colony(distance, stage, age), self._colony(distance, stage, age)
+                light_year = grows.program.current_year + 25 + distance
+                while True:
+                    grows.advance()
+                    with mock.patch(f"src.genesis_project.{constant}", 10 ** 6):
+                        waits.advance()
+                    if grows.program.current_year >= light_year:
+                        break
+                    self.assertEqual(differences(grows.public(), waits.public()), [], f"year {grows.program.current_year}, light at {light_year}")
+                self.assertNotEqual(differences(grows.public(), waits.public()), [])
+                self.assertEqual(grows.program.genesis.seeded_worlds[NAME].evolution_stage, stage + 1)
+
+
+class InformationAttackTest(unittest.TestCase):
+    """Once sent, it comes: what becomes of its senders is news that travels behind it."""
+
+    def test_it_arrives_whatever_became_of_its_senders(self):
+        fates = {"dead": CivEvent(2078, "extinct", {"has_swan_song": False}), "friendly": CivEvent(2078, "strategy", "LB")}
+        for (fate, event), distance in product(fates.items(), (12.5, 20.0, 37.0, 80.0)):
+            with self.subTest(fate=fate, distance=distance):
+                same, changed = World(distance, "LA"), World(distance, "LA", events=[event])
+                same.leak("information")                                     # both are heard in 2077
+                changed.leak("information")
+                self.assertEqual(differences(same.public(), changed.public()), [])
+                while not same.program.stats["info_attacks"]:
+                    same.advance()
+                    changed.advance()
+                    if same.program.current_year < 2078 + distance:
+                        self.assertEqual(differences(same.public(), changed.public()), [], same.program.current_year)
+                self.assertEqual(changed.program.stats["info_attacks"], 1)
 
 
 class MirrorTest(unittest.TestCase):

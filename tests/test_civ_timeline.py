@@ -309,6 +309,8 @@ class EngineWiringTest(unittest.TestCase):
         world = program.genesis.seeded_worlds[target.name]
         program.generation += 40
         program.genesis._resolve(world, program)
+        program.generation = world.greeting_arrival_gen
+        program.genesis.deliver_news(program)
         self.assertIsNotNone(target.timeline)
         self.assertTrue(target.timeline_state(program.start_year + (program.generation - 1) * 25).alive)
 

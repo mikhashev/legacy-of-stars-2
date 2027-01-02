@@ -186,8 +186,7 @@ class GenesisTest(unittest.TestCase):
         world.arrival_gen = p.generation - 40
         with mock.patch(GENESIS_RANDOM, return_value=0.9):
             p.genesis.advance_generation(p)
-        self.assertTrue(target.has_civilization)
-        self.assertEqual(target.true_strategy, "LB")
+        self.assertEqual(world.outcome, "ally")
         # Their greeting is still crossing the light-years between us: Earth knows nothing of it.
         arrival = world.greeting_arrival_gen
         self.assertEqual(arrival, p.generation + max(1, math.ceil(target.distance / 25)))
@@ -202,9 +201,12 @@ class GenesisTest(unittest.TestCase):
             self.assertIsNone(view["worlds"][0]["outcome"])
             self.assertNotIn(greeting, str(view))
             self.assertNotIn("Allied", view["summary"])
+            self.assertFalse(target.has_civilization)
             p.generation += 1
             p.genesis.advance_generation(p)
         self.assertEqual(target.received_messages, [greeting])
+        self.assertTrue(target.has_civilization)
+        self.assertEqual((target.true_strategy, world.evolution_stage), ("LB", 4))
         self.assertIsNone(world.pending_greeting)
         self.assertEqual((p.public_support, p.knowledge_base), (support + 20, knowledge + 10))
         self.assertEqual(p.view_state()["genesis"]["worlds"][0]["outcome"], "ally")
@@ -228,11 +230,12 @@ class GenesisTest(unittest.TestCase):
         world.arrival_gen = p.generation - 40
         with mock.patch(GENESIS_RANDOM, return_value=0.1):
             p.genesis.advance_generation(p)
-        self.assertEqual(target.true_strategy, "LA")
+        self.assertEqual(world.outcome, "hostile")
         self.assertEqual(p.pending_attack_warnings, [])                 # the light of it is still on its way
         self.assertEqual(p.fermi_evidence["dark_forest_evidence"], 0)
         self.assertIsNone(p.genesis.seeded_worlds[target.name].public_dict()["outcome"])
         see_launches(p)
+        self.assertEqual(target.true_strategy, "LA")
         self.assertEqual(len(p.pending_attack_warnings), 1)
         self.assertEqual(p.pending_attack_warnings[0].attack_type, "genesis_fleet")
         self.assertEqual(p.fermi_evidence["dark_forest_evidence"], 3)  # +2 hostile creation, +1 launch

@@ -51,7 +51,7 @@ def expected_still_in_flight(view):
     for threat in view["threats"]:
         items.add((threat["arrival_year"], 3, threat["source"]))
     for world in view["genesis"]["worlds"]:
-        if world["evolution_stage"] == 0 and not world["is_destroyed"]:
+        if world["arrival_gen"] > view["generation"] and not world["is_destroyed"]:
             items.add((year_of(world["arrival_gen"]), 4, world["system_name"]))
     if (view["wow"]["replied"] and view["wow"]["outcome"] is None and view["generation"] < 73
             and WOW_SOURCE_NAME in [system["name"] for system in view["systems"]]):

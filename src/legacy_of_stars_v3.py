@@ -2670,12 +2670,8 @@ or seek the answer to the ultimate question.
             if arrival_gen > self.generation:
                 continue
             self.pending_info_attacks.remove(entry)
-            source = self.star_systems.get(system_name)
-            # The present frame again (T2): the weapon was aimed centuries ago, but a source
-            # that has since died or turned away never finished sending it.
-            now = source.timeline_state(self.current_year) if source is not None else None
-            if now is None or not now.alive or now.strategy not in ("LA", "LBA"):
-                logging.info(f"Information attack from {system_name} discarded: source no longer hostile")
+            # Whatever has become of its senders since, a signal on its way cannot be called back.
+            if system_name not in self.star_systems:
                 continue
             logging.critical(f"INFORMATION ATTACK ARRIVES: {system_name} (due Gen {arrival_gen})")
             self.process_information_attack(system_name)

@@ -6,7 +6,6 @@ import { addEvidence, announceEvidence, atMost100, emit, endGame, techLevel, unl
 import { deliverColonyNews } from "./genesis";
 import { noteNews } from "./interest";
 import { listenToEarth } from "./leakage";
-import { stateIn } from "./observed";
 import type { Star } from "./star";
 import { text, type Words } from "./textkeys";
 import { blow, defenseIds, generationsLeft, typeLabel, type Threat } from "./threats";
@@ -120,15 +119,13 @@ export function beOverheard(game: Game): void {
   }
 }
 
-/** Weapons made of words arrive, if whoever sent them is still there and still means it. */
+/** Weapons made of words arrive. Whatever has become of their senders since, a signal on its way cannot be called back. */
 export function deliverInformationAttacks(game: Game): void {
   for (const sent of [...game.info_attacks]) {
     const [name, arrival] = sent;
     if (arrival > game.state.generation) continue;
     game.info_attacks.splice(game.info_attacks.indexOf(sent), 1);
-    const star = game.stars.get(name);
-    const now = star && stateIn(star, yearNow(game));
-    if (!now?.alive || (now.strategy !== "LA" && now.strategy !== "LBA")) continue;
+    if (!game.stars.has(name)) continue;
     sufferInformationAttack(game, name);
     if (game.state.game_over) return;
   }

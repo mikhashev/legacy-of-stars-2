@@ -880,7 +880,7 @@
   "message.genesis.needs_rp": "Не хватает [[research_points|очков исследований]]: нужно {n}.",
   "message.genesis.needs_funding": "Не хватает финансирования: нужно {percent} %.",
   "message.genesis.needs_ap": "Не хватает [[action_points|очков действий]]: нужно {n}.",
-  "message.genesis.launched": "[[ark|Ковчег]] запущен. Цель: {system, star}, {distance, number, 1} [[light_year|светового года]]. При {speed, number, 2} [[speed_of_light|скорости света]] он сядет в поколении {generation}. Примерно через {self_sustaining} поколений после посадки колония сможет кормить себя сама, через {industrial} у неё будет промышленность, через {spaceflight} — космические полёты (поколение {spaceflight_generation}). Что они подумают о своих создателях, решать им.",
+  "message.genesis.launched": "[[ark|Ковчег]] запущен. Цель: {system, star}, {distance, number, 1} [[light_year|светового года]]. При {speed, number, 2} [[speed_of_light|скорости света]] он сядет в поколении {generation}. Примерно через {self_sustaining} поколений после посадки колония сможет кормить себя сама, через {industrial} у неё будет промышленность, через {spaceflight} — космические полёты (поколение {spaceflight_generation}). Весть о каждом шаге идёт к нам {news_takes, plural, one {# поколение} few {# поколения} many {# поколений} other {# поколения}}. Что они подумают о своих создателях, решать им.",
   "log.genesis_seed": "Запущен ковчег: {system, star}",
   "event.genesis.landed": "[[ark|Ковчег]] достиг цели: {system, star}. Машины-хранители сообщают: посадка удалась, укрытие построено, первые эмбрионы разморожены.",
   "event.genesis.self_sustaining": "Колония у {system, star, gen} кормит себя сама. Теперь их держит в живых не только архив.",
