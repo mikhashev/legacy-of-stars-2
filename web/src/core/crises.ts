@@ -7,6 +7,7 @@ import { noteNews } from "./interest";
 import { contactEquals } from "./messages";
 import { Saved, SaveError, isObject } from "./saved";
 import { english, join, text, type Text, type Words } from "./textkeys";
+import { CROWDED } from "./worlds";
 
 export interface Choice {
   readonly name: Text;
@@ -32,7 +33,7 @@ const CONDITIONS: Record<keyof typeof CRISES, (game: Game) => boolean> = {
   expansion_instinct: () => true,
   ai_consciousness: (game) => researched(game, "neural_interface"),
   cosmic_purpose: (game) => game.state.knowledge_base > 60,
-  mirror_civilization: (game) => [...game.stars.values()].filter((star) => star.knowledge > 50).length >= 2,
+  mirror_civilization: (game) => game.world === CROWDED && [...game.stars.values()].filter((star) => star.knowledge > 50).length >= 2,
 };
 const mayHappen = (game: Game, id: string): boolean => (id in CONDITIONS ? CONDITIONS[id as keyof typeof CRISES](game) : mayBeAsked(game, id));
 

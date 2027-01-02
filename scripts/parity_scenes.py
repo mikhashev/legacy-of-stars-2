@@ -609,7 +609,7 @@ NO_GAME: List[Tuple[str, Any]] = [
                                    *map(_file, ({}, 5, None, [], "program", {"seed": 7, "state": 5}, {"seed": 7, "state": {}, "star_systems": {}},
                                                 {"seed": 7, "state": {"generation": 5}, "star_systems": [{"name": "Nowhere"}]},
                                                 {"seed": 7, "state": {"generation": 5}, "star_systems": [5]})))),
-    ("@new_game", {"scenario": "no_such_scenario"}), ("help", {}), ("demo_replay", {"generation": 3}), ("help", {}), ("undo", {}),
+    ("@new_game", {"scenario": "no_such_scenario"}), ("@new_game", {"world": "no_such_world"}), ("help", {}), ("demo_replay", {"generation": 3}), ("help", {}), ("undo", {}),
     ("@new_game", {"seed": 9}), ("wow_silent", {}), ("undo", {}), ("undo", {}), ("wow_reply", {"text": None}), ("undo", {}),
     ("wow_reply", {"text": 5}), ("@load", '{"program": {}}'), ("@load", _never_shown), ("wow_silent", {}), ("@new_game", {"seed": 0}), ("undo", {}),
     ("@new_game", {"seed": 5, "scenario": "first_300_years"}), ("wow_silent", {}), ON, ("@reload", {}), ON,

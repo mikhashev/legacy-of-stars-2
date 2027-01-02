@@ -570,8 +570,10 @@ export interface ViewState extends Keyed {
   technologies: Technologies;
   fermi_evidence: FermiEvidence;
   contacts: number;
-  /** Always 3. */
+  /** Civilizations that have to answer for the contact victory; depends on the world. */
   contacts_goal: number;
+  /** How many neighbours there are. */
+  world: WorldName;
   victory: boolean;
   philosophical_victory: boolean;
   genesis: GenesisInfo;
@@ -682,6 +684,9 @@ export type PerformResultOf<A extends ActionId> = A extends keyof PerformData
   : PerformResult;
 
 /* -------------------------------------------------------------- worker protocol */
+
+export type { WorldName } from "./core/worlds";
+import type { WorldName } from "./core/worlds";
 
 /** Which engine plays: Python in Pyodide, or the core of `src/core/` (docs: web/README.md). */
 export type CoreName = "python" | "ts";

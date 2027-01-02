@@ -57,6 +57,7 @@ def watch(star: engine.StarSystem, knowledge: Iterable[float], years: List[int])
 def game(seed: int) -> Dict[str, Any]:
     random.seed(seed)
     engine.set_civ_seed_base(seed)
+    engine.set_world("crowded")
     knowledge = itertools.cycle(KNOWLEDGE)
     stars = [(entry, engine.StarSystem(**entry)) for entry in STARS]
     rows = []

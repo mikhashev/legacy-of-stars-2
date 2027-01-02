@@ -3,7 +3,7 @@ import { briefing } from "./advisor";
 import { askQuestion } from "./crises";
 import { effectiveSkill, newDirector } from "./director";
 import { deliverProbeReports } from "./discoveries";
-import { CONTACT_GOAL, EVIDENCE_GOAL, contacted, demoEnded, director, emit, endGame, percent100, researched, techLevel, totalEvidence, unlockAchievement, yearNow, type Evidence, type Game } from "./game";
+import { EVIDENCE_GOAL, contacted, contactsGoal, demoEnded, director, emit, endGame, percent100, researched, techLevel, totalEvidence, unlockAchievement, yearNow, type Evidence, type Game } from "./game";
 import { growColonies } from "./genesis";
 import { GRACE_GENERATIONS, nextSelfDestructRisk, riskFactor, supportPenalty } from "./integration";
 import { judgeGeneration } from "./interest";
@@ -136,8 +136,14 @@ const LINE = "=".repeat(60);
 function noticeContacts(game: Game): void {
   const contacts = contacted(game).map((star) => star.name);
   const count = contacts.length;
-  if (count < CONTACT_GOAL || game.state.victory) return;
+  if (count < contactsGoal(game) || game.state.victory) return;
   game.state.victory = true;
+  if (contactsGoal(game) === 1) {
+    const alone = `🎉 FIRST CONTACT: ${contacts.join(", ")} has answered. In a world this empty one voice is enough: humanity is not alone.\nThe program continues.`;
+    emit(game, "victory", text("event.victory.contact_one", alone, { systems: contacts }), { contacts });
+    unlockAchievement(game, "First Contact Network");
+    return;
+  }
   const words = `
 ${LINE}
        🎉 ACHIEVEMENT UNLOCKED: FIRST CONTACT NETWORK 🎉

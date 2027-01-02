@@ -93,6 +93,9 @@ director). Research Points accumulate from funding and from the instruments you 
 - **Hidden strategies.** Every civilization secretly listens only, broadcasts and befriends,
   answers cautiously, attacks in silence, or baits you with warmth before the fleet. Silence and
   questions about your position are the tells.
+- **Three worlds.** A full game starts with your choice of neighbours: many young ones (as in the
+  demo), as many but millions of years old, or almost none, which is closest to the published
+  estimates. In the quiet worlds most letters are never answered.
 - **Discovery.** Real nearby stars (Proxima Centauri, Tau Ceti, TRAPPIST-1 ...) are catalogued
   over the game; detection technologies decide how quickly. Most of them are empty. Some hold the
   final transmissions of extinct civilizations.
@@ -102,7 +105,8 @@ director). Research Points accumulate from funding and from the instruments you 
 - **Legacy.** Reply to the WOW! signal in 1977 and the answer - if any - arrives in Generation 145, 3,600 years later.
 - **Genesis.** Send arks to sterile worlds and, forty generations after landing, meet what grew.
 
-**Winning:** replies from five living civilizations (contact victory) and/or 15 pieces of Fermi
+**Winning:** replies from five living civilizations, or from one in the world with almost no
+neighbours (contact victory), and/or 15 pieces of Fermi
 Paradox evidence (philosophical victory). Both let the game continue.
 **Losing:** defunding, self-destruction, or annihilation by a fleet you could not stop.
 

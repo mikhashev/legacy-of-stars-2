@@ -18,9 +18,10 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from . import demo_scenario, save_manager, textkeys
-from .legacy_of_stars_v3 import ContactProgram, set_civ_seed_base
+from .legacy_of_stars_v3 import ContactProgram, set_civ_seed_base, set_world
 from .summary import build_summary, compute_score, score_breakdown
-from .ui_text import HELP_TEXT
+from .ui_text import HELP_TEXT, help_text
+from .worlds import CROWDED, world_named
 from .wow_signal_event import DEFAULT_REPLY_MESSAGE, WOW_ARRIVAL_GENERATION
 
 WOW_MESSAGE_LIMIT = 500                       # the console truncates a custom reply at 500 chars
@@ -168,17 +169,21 @@ class GameSession:
         self._undo_stack: List[Tuple[Dict[str, Any], tuple]] = []
 
     # ------------------------------------------------------------------ lifecycle
-    def new_game(self, seed: Optional[int] = None, scenario: Optional[str] = None) -> str:
+    def new_game(self, seed: Optional[int] = None, scenario: Optional[str] = None,
+                 world: Optional[str] = None) -> str:
         """Start a fresh program and return its `view_state` as JSON.
 
         `scenario` names a curated scenario (`"first_300_years"`), which brings its own seed:
         with a scenario and no `seed` that seed is used, and `view_state()["demo"]` is the
         scenario's block (DEMO_PLAN 5.3). A `seed` given with a scenario plays the scenario's
         rules on that seed instead, which is what the seed search and the tests do. An unknown
-        scenario raises `demo_scenario.ScenarioError`.
+        scenario raises `demo_scenario.ScenarioError`. `world` is one of `worlds.WORLDS`; a scenario
+        has its own, the crowded one.
         """
+        world_named(CROWDED if world is None else world)
         if scenario is None:
-            self.program = ContactProgram(seed=seed, offline=self.offline, data_dir=self.data_dir)
+            self.program = ContactProgram(seed=seed, offline=self.offline, data_dir=self.data_dir,
+                                          world=CROWDED if world is None else world)
         else:
             self.program = demo_scenario.new_program(scenario, seed=seed, offline=self.offline,
                                                      data_dir=self.data_dir)
@@ -203,6 +208,7 @@ class GameSession:
             random.setstate(chance)
             if before is not None:
                 set_civ_seed_base(before.civ_seed_base)
+                set_world(before.world)
             if isinstance(exc, save_manager.SaveError):
                 raise
             logging.warning("save file is damaged: %r", exc)  # it was read, but no game can be shown from it
@@ -638,7 +644,7 @@ class GameSession:
         return _Result(True, data=data, message=build_summary(program))
 
     def _do_help(self, params: Dict[str, Any]) -> _Result:
-        return _Result(True, data={"ai": self.program.ai.describe()}, message=HELP_TEXT)
+        return _Result(True, data={"ai": self.program.ai.describe()}, message=help_text(self.program.contacts_goal))
 
 
 def action_ids() -> List[str]:

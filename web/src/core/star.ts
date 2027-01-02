@@ -10,6 +10,7 @@ import { PyRandom } from "./random";
 import type { Words } from "./textkeys";
 import { START_YEAR } from "./time";
 import { HORIZON_YEARS, NOBODY, rollTimeline, stageForAge, timeline, type CivState, type Stage, type Timeline } from "./timeline";
+import { shareOfDead, type World } from "./worlds";
 
 /** A row of `data/star_catalog.json`. */
 export interface CatalogEntry {
@@ -92,7 +93,7 @@ export function distancePrior(distance: number): number {
 export const historyStream = (seedBase: number, name: string): PyRandom => new PyRandom(`${seedBase}:${name}`);
 
 /** A star of the catalogue with its people rolled from `rng`. `seedBase` is the seed of the game's histories. */
-export function newStar(entry: CatalogEntry, rng: PyRandom, seedBase: number): Star {
+export function newStar(entry: CatalogEntry, rng: PyRandom, seedBase: number, world: World): Star {
   const star: Star = {
     name: entry.name,
     distance: entry.distance,
@@ -119,14 +120,14 @@ export function newStar(entry: CatalogEntry, rng: PyRandom, seedBase: number): S
     has_detected_earth: false,
     is_wow_source: false,
   };
-  rollProfile(star, rng, seedBase);
+  rollProfile(star, rng, seedBase, world);
   return star;
 }
 
 /** Rolls whether anyone lives there, and who. */
-export function rollProfile(star: Star, rng: PyRandom, seedBase: number): void {
-  star.has_civilization = rng.chance(BASE_CIV_CHANCE * habitability(star.spectral_type) * distancePrior(star.distance));
-  if (star.has_civilization) rollCivilization(star, rng, seedBase);
+export function rollProfile(star: Star, rng: PyRandom, seedBase: number, world: World): void {
+  star.has_civilization = rng.chance(BASE_CIV_CHANCE * world.share * habitability(star.spectral_type) * distancePrior(star.distance));
+  if (star.has_civilization) rollCivilization(star, rng, seedBase, world);
   else clearCivilization(star);
 }
 
@@ -136,14 +137,20 @@ const STRATEGY_WEIGHTS = [10, 30, 40, 15, 5];
 const TYPES = ["biological_pure", "digital_ascended", "hybrid_integrated"] as const;
 const TYPE_WEIGHTS = [20, 15, 10];
 
+/** An age in the crowded world: most are older than we are, one in ten by far. */
+function youngAge(rng: PyRandom): number {
+  const age = HUMAN_AGE * (rng.chance(0.75) ? rng.uniform(1.5, 50) : rng.uniform(0.1, 0.9));
+  return rng.chance(0.1) ? HUMAN_AGE * rng.uniform(10, 1000) : age;
+}
+
 /** Rolls the people themselves. The order of the draws is part of the game: a seed means this order. */
-export function rollCivilization(star: Star, rng: PyRandom, seedBase: number): void {
-  let age = HUMAN_AGE * (rng.chance(0.75) ? rng.uniform(1.5, 50) : rng.uniform(0.1, 0.9));
-  if (rng.chance(0.1)) age = HUMAN_AGE * rng.uniform(10, 1000);
+export function rollCivilization(star: Star, rng: PyRandom, seedBase: number, { lifetime }: World): void {
+  // In whole years: the last digit of a logarithm is not the same in every browser, and a seed has to be.
+  const age = lifetime === null ? youngAge(rng) : Math.floor(-lifetime * Math.log(1 - rng.random()));
   const stage = stageForAge(age);
 
   star.civilization_age = age;
-  star.is_extinct = rng.chance(EXTINCT_AT_CREATION_CHANCE);
+  star.is_extinct = rng.chance(lifetime === null ? EXTINCT_AT_CREATION_CHANCE : shareOfDead(lifetime));
   if (star.is_extinct) {
     // We cannot know of a death whose light has not reached us.
     star.extinct_years_ago = rng.randint(Math.min(Math.max(50, int(star.distance)), 5000), 5000);
@@ -167,7 +174,7 @@ export function rollCivilization(star: Star, rng: PyRandom, seedBase: number): v
         { year: START_YEAR - star.extinct_years_ago!, kind: "extinct", value: { has_swan_song: star.has_swan_song! } },
       ])
     : // Nobody the game has declared alive in 1977 dies before it.
-      rollTimeline(historyStream(seedBase, star.name), origin, founded, START_YEAR + HORIZON_YEARS, START_YEAR);
+      rollTimeline(historyStream(seedBase, star.name), origin, founded, START_YEAR + HORIZON_YEARS, START_YEAR, lifetime);
 }
 
 const profile = (star: Star): Pick<CivState, "strategy" | "attitude" | "civ_type" | "deception"> => ({

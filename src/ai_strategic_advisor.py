@@ -67,8 +67,7 @@ Keep each section brief (2-3 sentences max). Be direct and actionable."""
     # ------------------------------------------------------------------ context
     @staticmethod
     def _contacted(program) -> List[str]:
-        return [name for name, s in program.star_systems.items()
-                if s.has_civilization and not s.is_extinct and len(s.received_messages) > 0]
+        return [s.name for s in program.contacted_systems()]
 
     def _build_context(self, program) -> str:
         """Build the game-state context for the LLM (player-visible information only)."""
@@ -116,8 +115,7 @@ Keep each section brief (2-3 sentences max). Be direct and actionable."""
         if program.funding < 30:
             parts.append("WARNING: Funding critically low!")
         total_evidence = sum(program.fermi_evidence.values())
-        from .legacy_of_stars_v3 import CONTACT_VICTORY_GOAL  # local: avoids a circular import
-        parts.append(f"\nVICTORY PROGRESS: {len(contacted)}/{CONTACT_VICTORY_GOAL} contacts, "
+        parts.append(f"\nVICTORY PROGRESS: {len(contacted)}/{program.contacts_goal} contacts, "
                      f"{total_evidence}/15 Fermi evidence")
         return "\n".join(parts)
 
@@ -255,8 +253,7 @@ Keep each section brief (2-3 sentences max). Be direct and actionable."""
         if unknown:
             recs.append(text("brief.actions.study", f"Focus Research on unstudied systems ({unknown[0]} first).",
                              system=unknown[0]))
-        from .legacy_of_stars_v3 import CONTACT_VICTORY_GOAL  # local: avoids a circular import
-        if len(contacted) < CONTACT_VICTORY_GOAL:
+        if len(contacted) < program.contacts_goal:
             recs.append(text("brief.actions.write_to_friends",
                              "Message civilizations that already responded; each reply is safe evidence of cooperation."))
         if not recs:
@@ -268,9 +265,9 @@ Keep each section brief (2-3 sentences max). Be direct and actionable."""
 
         total_evidence = sum(program.fermi_evidence.values())
         lines.append(text("brief.progress",
-                          f"VICTORY PROGRESS: {len(contacted)}/{CONTACT_VICTORY_GOAL} contacts | "
+                          f"VICTORY PROGRESS: {len(contacted)}/{program.contacts_goal} contacts | "
                           f"Fermi evidence {total_evidence}/15",
-                          contacts=len(contacted), contacts_goal=CONTACT_VICTORY_GOAL,
+                          contacts=len(contacted), contacts_goal=program.contacts_goal,
                           evidence=total_evidence, evidence_goal=15))
         lines.append(f"{'=' * 60}")
         lines.append(text("brief.complete", "AI Advisor analysis complete."))

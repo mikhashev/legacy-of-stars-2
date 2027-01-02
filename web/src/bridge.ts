@@ -10,6 +10,7 @@ import type {
   ActionId,
   ActionParams,
   CoreName,
+  WorldName,
   EngineMethod,
   PerformResult,
   PerformResultOf,
@@ -116,11 +117,12 @@ export class EngineBridge {
 
   /**
    * Start a fresh program and return its view state. `scenario` names a curated scenario
-   * (`"first_300_years"`), which brings its own seed; without one, `seed` fixes the game.
+   * (`"first_300_years"`), which brings its own seed; without one, `seed` fixes the game and
+   * `world` says how many neighbours there are.
    */
-  async newGame(seed?: number, scenario?: string): Promise<ViewState> {
+  async newGame(seed?: number, scenario?: string, world?: WorldName): Promise<ViewState> {
     const seedText = seed === undefined ? "" : String(seed);
-    return this.json<ViewState>(await this.send("new_game", seedText, scenario ?? ""));
+    return this.json<ViewState>(await this.send("new_game", seedText, scenario ?? "", world ?? ""));
   }
 
   /** Restore a save produced by `save()` (or by the console build); rejects with `SaveRefused`. */

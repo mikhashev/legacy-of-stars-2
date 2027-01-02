@@ -48,6 +48,43 @@ test("the title carries the assumption line and every way in", async ({ page }) 
   }
 });
 
+test("a full game starts in the world the player chose, and Help tells that world's assumption", async ({ page }) => {
+  await open(page, "lang=en");
+  await expect(byId(page, "world-crowded")).toBeChecked();
+  const texts = new Set<string>();
+  for (const world of ["crowded", "ancient", "rare"]) {
+    await byId(page, `world-${world}`).check();
+    texts.add(`${await byId(page, "world-note").textContent()} ${await byId(page, "assumption").textContent()}`);
+  }
+  expect(texts.size, "each world has its own note").toBe(3);
+  const assumption = (await byId(page, "assumption").textContent()) ?? "";
+
+  // The choice is an ordinary group of radio buttons: the arrow keys move it.
+  await page.keyboard.press("ArrowLeft");
+  await expect(byId(page, "world-ancient")).toBeChecked();
+  await page.keyboard.press("ArrowRight");
+  await expect(byId(page, "world-rare")).toBeChecked();
+
+  await byId(page, "start-seed").fill("7");
+  await byId(page, "start-new").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-phase", "opening");
+  await byId(page, "action-wow_silent").click();
+  await byId(page, "opening-begin").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-phase", "main");
+  await atRest(page);
+  expect((await state(page)).world).toBe("rare");
+  await byId(page, "sheet-open-help").click();
+  await expect(byId(page, "sheet-help")).toContainText(assumption);
+
+  // The demo is one world whatever was chosen on the title before.
+  await open(page, "lang=en");
+  await byId(page, "world-rare").check();
+  await byId(page, "start-demo").click();
+  await expect(page.locator("#app")).toHaveAttribute("data-phase", "opening");
+  expect((await state(page)).world).toBe("crowded");
+  expect(await pageErrors(page)).toEqual([]);
+});
+
 test("no test id of the contract is missing from the main screen", async ({ page }) => {
   await newGame(page, "en");
   for (const id of ON_THE_MAIN_SCREEN) await expect(byId(page, id), id).toBeVisible();

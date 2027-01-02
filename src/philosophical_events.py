@@ -240,7 +240,7 @@ Forest theory says symmetric civilizations are the most dangerous - they can't t
 other's intentions, can't predict each other's growth, can't risk the other striking first.
 This is the ultimate test of Dark Forest paranoia versus cooperative optimism.""",
                 "trigger_gen_range": (35, 60),
-                "trigger_condition": lambda game: game.generation >= 35 and len([s for s in game.star_systems.values() if s.knowledge > 50]) >= 2,
+                "trigger_condition": lambda game: game.world == "crowded" and game.generation >= 35 and len([s for s in game.star_systems.values() if s.knowledge > 50]) >= 2,
                 "choices": [
                     {
                         "name": "Extend Contact",

@@ -7,7 +7,7 @@ import { consultAdvisor } from "./advisor";
 import { answerCrisis } from "./crises";
 import { defendAgainst } from "./defenses";
 import { DEMO, referenceLine } from "./demo";
-import { CONTACT_GOAL, demoEnded, director, starNotFound, yearNow, type Game, type GameData, type GameEvent } from "./game";
+import { contactsGoal, demoEnded, director, starNotFound, yearNow, type Game, type GameData, type GameEvent } from "./game";
 import { sendArk } from "./genesis";
 import { readGame, writeGame } from "./gameSave";
 import { helpText } from "./help";
@@ -27,6 +27,7 @@ import { START_YEAR, yearOfGeneration } from "./time";
 import { advanceGeneration } from "./turn";
 import { offers, viewOf } from "./view";
 import { WOW_ARRIVAL_GENERATION, WOW_RESPONSE_GENERATION, replyToWow, staySilent } from "./wow";
+import { CROWDED, WORLDS, WORLD_NAMES } from "./worlds";
 
 /** A call that could not be made. The words are for the player. */
 export class Refusal extends Error {
@@ -245,7 +246,7 @@ Achievement Unlocked: Silent Wisdom`;
   },
   summary: (game) => ({ ok: true, message: report(game), data: { score: score(game), score_breakdown: scoreParts(game) } }),
   // The game is complete without a language model, and this is how the help of the old core says so.
-  help: () => ({ ok: true, message: helpText(CONTACT_GOAL), data: { ai: "offline (LOS_OFFLINE=1)" } }),
+  help: (game) => ({ ok: true, message: helpText(contactsGoal(game)), data: { ai: "offline (LOS_OFFLINE=1)" } }),
 };
 /** Those that need the session and not only the game. */
 const OF_THE_SESSION = ["undo", "demo_replay"];
@@ -282,13 +283,15 @@ export class Session {
     private readonly around: Surroundings,
   ) {}
 
-  /** Begins a game and answers with its view. A scenario brings its own seed. */
-  newGame({ seed = null, scenario = null }: { seed?: number | null; scenario?: string | null } = {}): string {
+  /** Begins a game and answers with its view. A scenario brings its own seed and is played in the crowded world. */
+  newGame({ seed = null, scenario = null, world = null }: { seed?: number | null; scenario?: string | null; world?: string | null } = {}): string {
     const spec = scenario === null ? undefined : Object.hasOwn(this.data.scenarios, scenario) ? this.data.scenarios[scenario] : null;
     if (spec === null) throw new Refusal(`unknown scenario '${scenario}'; known: ${Object.keys(this.data.scenarios).join(", ")}`);
     if (seed !== null && !Number.isSafeInteger(seed)) throw new Refusal("the seed must be a whole number");
+    const chosen = WORLD_NAMES.find((name) => name === (world ?? CROWDED));
+    if (!chosen) throw new Refusal(`unknown world '${world}'; known: ${WORLD_NAMES.join(", ")}`);
     const from = seed ?? spec?.seed ?? null;
-    this.game = newGame(this.data, this.stream, from, from ?? this.around.entropy(), spec);
+    this.game = newGame(this.data, this.stream, from, from ?? this.around.entropy(), spec ? CROWDED : chosen, spec);
     this.past = [];
     return this.state();
   }
@@ -338,7 +341,7 @@ export class Session {
   perform(action: string, params: unknown = "{}"): string {
     if (!this.game && action !== "demo_replay") {
       const helped = action === "help";
-      const message = helped ? helpText(CONTACT_GOAL) : NO_GAME;
+      const message = helped ? helpText(WORLDS[CROWDED].contacts_goal) : NO_GAME;
       // The start screen reads `data.ai` whether there is a game or not.
       return toJson({ ok: helped, message, events: [], state: null, needs: null, ...(helped ? { data: { ai: "" } } : {}), undo: this.undoView() });
     }

@@ -17,6 +17,7 @@ import { join, templateFields, text, type Text, type Words } from "./textkeys";
 import { centiLightYears, launchSeenYears, oneWayGenerations, roundTripGenerations, yearOfGeneration } from "./time";
 import { STAGES, type CivState } from "./timeline";
 import { WOW_RESPONSE_GENERATION } from "./wow";
+import { WORLDS } from "./worlds";
 
 /** At most `count` characters of a letter, the cut marked. */
 export const excerpt = (letter: string, count: number, kept = count): string => (length(letter) > count ? `${first(letter, kept)}...` : letter);
@@ -233,7 +234,7 @@ function findEquals(game: Game): Star {
     while (game.stars.has(`Technosignature TS-${n}`)) n += 1;
     entry = { name: `Technosignature TS-${n}`, distance: round(stream.uniform(18, 30), 1) };
   }
-  const star = newStar(entry, stream, game.civ_seed_base);
+  const star = newStar(entry, stream, game.civ_seed_base, WORLDS[game.world]);
   star.has_civilization = true;
   star.is_extinct = star.has_swan_song = false;
   star.civilization_age = HUMAN_AGE;

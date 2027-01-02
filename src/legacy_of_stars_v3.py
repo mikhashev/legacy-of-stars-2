@@ -19,6 +19,7 @@ from .passive_leakage import LEAKAGE_START_YEAR, PassiveLeakageSystem
 from .integration_progress import IntegrationProgress
 from .philosophical_events import PhilosophicalEvents
 from .genesis_project import GENESIS_KNOWLEDGE_REQUIRED, GenesisProject
+from .worlds import CROWDED, REMEMBERED_YEARS, WORLDS, world_named
 from .civ_timeline import (  # the timeline model; CivilizationStage lives there so the
     CivEvent, CivState, CivTimeline, CivilizationStage,  # stage thresholds cannot diverge
     TIMELINE_HORIZON_YEARS, generate_timeline, no_civilization, sort_events, stage_for_age,
@@ -30,7 +31,7 @@ CATALOG_PATH = DATA_DIR / "star_catalog.json"
 START_YEAR = 1977  # WOW! Signal era; base year for Technology.year_context calculations
 GENERATION_YEARS = 25  # one turn, one director
 
-CONTACT_VICTORY_GOAL = 5  # distinct civilizations that must reply for the contact victory
+CONTACT_VICTORY_GOAL = WORLDS[CROWDED].contacts_goal  # where nobody asked for another world
 
 # Base of the per-system civilization-timeline RNG. `ContactProgram.__init__` sets it from the
 # game seed before any system is generated, so a replayed or reloaded game rolls the same
@@ -38,6 +39,8 @@ CONTACT_VICTORY_GOAL = 5  # distinct civilizations that must reply for the conta
 # separate from the global `random` the rest of the engine draws from, so adding timelines
 # cannot shift a single existing roll.
 CIV_SEED_BASE: int = 0
+# The world systems are rolled for (`src/worlds.py`), set together with the seed.
+WORLD = WORLDS[CROWDED]
 
 
 def set_civ_seed_base(seed: Optional[int]) -> int:
@@ -47,6 +50,12 @@ def set_civ_seed_base(seed: Optional[int]) -> int:
     # draw from the global stream that every existing roll depends on.
     CIV_SEED_BASE = int(seed) if seed is not None else random.Random().getrandbits(32)
     return CIV_SEED_BASE
+
+
+def set_world(name: str) -> None:
+    """Roll the systems to come for this world; `ValueError` for one nobody knows."""
+    global WORLD
+    WORLD = world_named(name)
 
 
 def civ_rng(name: str) -> random.Random:
@@ -486,7 +495,7 @@ class StarSystem:
         "silence ends" guarantee's targeted re-roll, T5.2 decision 1a - see `reroll_civilization`
         and `_start_new_game`); both expose the same method names, so one code path serves both.
         """
-        self.has_civilization = (rng.random() < BASE_CIV_CHANCE
+        self.has_civilization = (rng.random() < BASE_CIV_CHANCE * WORLD.share
                                  * habitability_weight(self.spectral_type) * distance_prior(self.distance))
         if self.has_civilization:
             self._roll_civilization(rng)
@@ -513,19 +522,25 @@ class StarSystem:
         # === PHASE 1: Statistical Realism ===
         human_age = 100
 
-        if rng.random() < 0.75:
-            civ_age = human_age * rng.uniform(1.5, 50)
+        lifetime = WORLD.lifetime
+        if lifetime is not None:
+            # In whole years: the last digit of a logarithm is not the same everywhere, a seed has to be.
+            civ_age = math.floor(-lifetime * math.log(1.0 - rng.random()))
         else:
-            civ_age = human_age * rng.uniform(0.1, 0.9)
+            if rng.random() < 0.75:
+                civ_age = human_age * rng.uniform(1.5, 50)
+            else:
+                civ_age = human_age * rng.uniform(0.1, 0.9)
 
-        if rng.random() < 0.10:
-            civ_age = human_age * rng.uniform(10, 1000)
+            if rng.random() < 0.10:
+                civ_age = human_age * rng.uniform(10, 1000)
 
         self.civilization_age = civ_age
         self.civilization_stage = self._age_to_stage(civ_age)
         creation_stage = self.civilization_stage  # kept when extinction clears the field below
 
-        self.is_extinct = rng.random() < EXTINCT_AT_CREATION_CHANCE
+        self.is_extinct = rng.random() < (EXTINCT_AT_CREATION_CHANCE if lifetime is None
+                                          else REMEMBERED_YEARS / (lifetime + REMEMBERED_YEARS))
         if self.is_extinct:
             # We can't know about a death whose light hasn't reached us yet: the system is
             # `distance` light-years away, so its last living signal is at least that old.
@@ -599,7 +614,8 @@ class StarSystem:
             return CivTimeline(origin_year, initial,
                                [CivEvent(died_year, "extinct", {"has_swan_song": bool(self.has_swan_song)})])
         return generate_timeline(civ_rng(self.name), origin_year, initial,
-                                 START_YEAR + TIMELINE_HORIZON_YEARS, first_change_year=START_YEAR)
+                                 START_YEAR + TIMELINE_HORIZON_YEARS, first_change_year=START_YEAR,
+                                 lifetime=WORLD.lifetime)
 
     def set_static_timeline(self, origin_year: int) -> CivTimeline:
         """Give this system a timeline that never changes, starting from its current profile.
@@ -1020,7 +1036,9 @@ class ContactProgram:
     )
 
     def __init__(self, seed: Optional[int] = None, offline: Optional[bool] = None, generate: bool = True,
-                 data_dir: Optional[Path] = None):
+                 data_dir: Optional[Path] = None, world: str = CROWDED):
+        set_world(world)
+        self.world = world
         if seed is not None:
             random.seed(seed)
         self.seed = seed
@@ -1169,6 +1187,11 @@ class ContactProgram:
         if generate:
             self._start_new_game()
 
+    @property
+    def contacts_goal(self) -> int:
+        """Civilizations that have to answer for the contact victory in this world."""
+        return WORLDS[self.world].contacts_goal
+
     def _start_new_game(self) -> None:
         """Roll the initial neighbourhood, the first director and pre-1977 knowledge."""
         self.star_systems = self.generate_star_systems(5)
@@ -1185,7 +1208,8 @@ class ContactProgram:
         # untouched; see `reroll_civilization` and `_selection_has_early_sky_promise`.
         attempts = 1
         known = list(self.star_systems.values())
-        while (not _selection_has_early_sky_promise(self.star_systems)
+        # Only the crowded world promises: where neighbours are old or few, the sky may stay as it is.
+        while (self.world == CROWDED and not _selection_has_early_sky_promise(self.star_systems)
                and attempts < GEN8_30_GUARANTEE_ATTEMPTS):
             target = known[(attempts - 1) % len(known)]
             target.reroll_civilization(f"gen8_30_guarantee:{self.civ_seed_base}:{attempts}:{target.name}")
@@ -1238,6 +1262,7 @@ class ContactProgram:
         return {
             "seed": self.seed,
             "civ_seed_base": self.civ_seed_base,
+            "world": self.world,
             "scenario": (None if self.scenario is None else
                          {"id": self.scenario, "last_generation": self.scenario_last_generation}),
             "state": {name: getattr(self, name) for name in self._SCALAR_STATE},
@@ -1277,7 +1302,7 @@ class ContactProgram:
                   data_dir: Optional[Path] = None) -> "ContactProgram":
         """Rebuild a program from to_dict() output. Unknown keys are ignored, missing ones get defaults."""
         program = cls(seed=None, offline=offline, generate=False,
-                      data_dir=data_dir)
+                      data_dir=data_dir, world=data.get("world", CROWDED))
         program.seed = data.get("seed")
         # A save written outside a scenario, or before scenarios existed, has no entry.
         scenario = data.get("scenario")
@@ -1620,9 +1645,12 @@ class ContactProgram:
         return bool(tech and tech.researched)
 
     def contacted_systems(self) -> List[StarSystem]:
-        """Living civilizations that have answered at least one message."""
+        """Living civilizations that have answered at least one message.
+
+        Where one answer wins the game it has to be a stranger's: our own colonies do not count.
+        """
         return [s for s in self.star_systems.values()
-                if s.has_civilization and not s.is_extinct and len(s.received_messages) > 0]
+                if not (s.is_seeded and self.contacts_goal == 1) and s.has_civilization and not s.is_extinct and len(s.received_messages) > 0]
 
     def tech_lock_reason(self, tech) -> Optional[str]:
         """Why an otherwise available technology cannot be researched right now (None if it can)."""
@@ -2485,10 +2513,16 @@ YOUR CHOICE:
 
         # Contact victory (the game continues afterwards)
         contacted = self.contacted_systems()
-        if len(contacted) >= CONTACT_VICTORY_GOAL and not self.victory:
+        if len(contacted) >= self.contacts_goal and not self.victory:
             self.victory = True
             names = ", ".join(s.name for s in contacted)
-            self.emit("victory", textkeys.text("event.victory.contact", f"""
+            if self.contacts_goal == 1:
+                words = (f"🎉 FIRST CONTACT: {names} has answered. In a world this empty one voice is enough: "
+                         "humanity is not alone.\nThe program continues.")
+                self.emit("victory", textkeys.text("event.victory.contact_one", words, systems=[s.name for s in contacted]),
+                          contacts=[s.name for s in contacted])
+            else:
+                self.emit("victory", textkeys.text("event.victory.contact", f"""
 ============================================================
        🎉 ACHIEVEMENT UNLOCKED: FIRST CONTACT NETWORK 🎉
 ============================================================
@@ -3168,7 +3202,8 @@ You have answered one of humanity's greatest questions.
             },
             "fermi_evidence": {**self.fermi_evidence, "total": sum(self.fermi_evidence.values()), "goal": 15},
             "contacts": len(self.contacted_systems()),
-            "contacts_goal": CONTACT_VICTORY_GOAL,
+            "contacts_goal": self.contacts_goal,
+            "world": self.world,
             "victory": self.victory,
             "philosophical_victory": self.philosophical_victory,
             "genesis": {"unlocked": self.genesis.unlocked, **keyed("summary", self.genesis.get_summary()),

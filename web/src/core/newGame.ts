@@ -14,18 +14,20 @@ import { techTree } from "./techTree";
 import { START_YEAR } from "./time";
 import { grantActionPoints } from "./turn";
 import { noWow } from "./wow";
+import type { WorldName } from "./worlds";
 
 /** What was there before the burst of 1977. */
 const KNOWN_BEFORE = ["arecibo_telescope", "drake_equation", "project_ozma", "signal_processing_basic", "voyager_golden_record"];
 
 /** A game with nothing in it yet, for a new one or a saved one to fill. */
-export function emptyGame(data: GameData, stream: PyRandom, seed: number | null, historySeed: number): Game {
+export function emptyGame(data: GameData, stream: PyRandom, seed: number | null, historySeed: number, world: WorldName): Game {
   return {
     data,
     stream,
     writer: new Bank(data.bank, stream),
     seed,
     civ_seed_base: historySeed,
+    world,
     scenario: null,
     state: {
       generation: 1,
@@ -99,9 +101,9 @@ export function emptyGame(data: GameData, stream: PyRandom, seed: number | null,
 }
 
 /** The same seed is the same game. Without one the stream goes on from where it is. */
-export function newGame(data: GameData, stream: PyRandom, seed: number | null, historySeed: number, scenario?: Scenario): Game {
+export function newGame(data: GameData, stream: PyRandom, seed: number | null, historySeed: number, world: WorldName, scenario?: Scenario): Game {
   if (seed !== null) stream.seed(seed);
-  const game = emptyGame(data, stream, seed, historySeed);
+  const game = emptyGame(data, stream, seed, historySeed, world);
   firstStars(game);
   game.directors.push(newDirector(stream, 1));
   for (const id of KNOWN_BEFORE) {

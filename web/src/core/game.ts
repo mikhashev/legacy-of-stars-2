@@ -20,9 +20,8 @@ import { english, fields, identifier, keyed, text, type Words } from "./textkeys
 import type { Threat } from "./threats";
 import { yearOfGeneration } from "./time";
 import type { Wow } from "./wow";
+import { WORLDS, type WorldName } from "./worlds";
 
-/** Living civilizations that have to answer for the contact victory. */
-export const CONTACT_GOAL = 5;
 /** Evidence that answers the Fermi paradox. */
 export const EVIDENCE_GOAL = 15;
 
@@ -121,6 +120,7 @@ export interface Game {
   seed: number | null;
   /** The seed of the histories of civilizations, which have streams of their own. */
   civ_seed_base: number;
+  world: WorldName;
   scenario: { id: string; last_generation: number } | null;
   state: GameState;
   flags: GameFlags;
@@ -164,6 +164,8 @@ export const director = (game: Game): Director => game.directors.at(-1)!;
 export const yearNow = (game: Game): number => yearOfGeneration(game.state.generation);
 /** A scenario is over when the generation after its last begins. */
 export const demoEnded = (game: Game): boolean => game.scenario !== null && game.state.generation > game.scenario.last_generation;
+/** How many living civilizations have to answer for the contact victory. */
+export const contactsGoal = (game: Game): number => WORLDS[game.world].contacts_goal;
 export const atMost100 = (value: number): number => Math.min(100, value);
 export const percent100 = (value: number): number => Math.max(0, Math.min(100, value));
 
@@ -174,9 +176,14 @@ export const allResearched = (game: Game): Tech[] => [...game.technologies.value
 /** 1, and the highest tier researched. */
 export const techLevel = (game: Game): number => 1 + Math.max(0, ...allResearched(game).map((tech) => tech.tier));
 
-/** Living civilizations, as seen from Earth, that have answered. */
+/**
+ * Living civilizations, as seen from Earth, that have answered. Where one answer wins the game it
+ * has to be a stranger's: our own colonies do not count.
+ */
 export const contacted = (game: Game): Star[] =>
-  [...game.stars.values()].filter((star) => star.has_civilization && !star.is_extinct && star.received_messages.length > 0);
+  [...game.stars.values()].filter(
+    (star) => !(star.is_seeded && contactsGoal(game) === 1) && star.has_civilization && !star.is_extinct && star.received_messages.length > 0,
+  );
 
 const MAX_EVENTS = 500;
 

@@ -1,5 +1,5 @@
 /** The analyst: a briefing made of what the player can see, by rules alone. */
-import { CONTACT_GOAL, EVIDENCE_GOAL, contacted, logAction, totalEvidence, yearNow, type Game } from "./game";
+import { EVIDENCE_GOAL, contacted, contactsGoal, logAction, totalEvidence, yearNow, type Game } from "./game";
 import { GRACE_GENERATIONS, inCrisis } from "./integration";
 import { fixed, int, percent, round } from "./python";
 import { availableTechnologies } from "./research";
@@ -33,7 +33,8 @@ export function briefing(game: Game): Text {
   const { generation } = game.state;
   const contacts = contacted(game).length;
   const evidence = totalEvidence(game);
-  const goals = { contacts, contacts_goal: CONTACT_GOAL, evidence, evidence_goal: EVIDENCE_GOAL };
+  const contacts_goal = contactsGoal(game);
+  const goals = { contacts, contacts_goal, evidence, evidence_goal: EVIDENCE_GOAL };
   return join([
     `\n${LINE}`,
     text("brief.title", `🤖 AI STRATEGIC BRIEFING - Generation ${generation}`, { generation }),
@@ -50,7 +51,7 @@ export function briefing(game: Game): Text {
     text("brief.actions.heading", "RECOMMENDED ACTIONS:"),
     ...advice(game).map((line, at) => text("brief.numbered", `  ${at + 1}. ${line}`, { n: at + 1, text: line })),
     "",
-    text("brief.progress", `VICTORY PROGRESS: ${contacts}/${CONTACT_GOAL} contacts | Fermi evidence ${evidence}/${EVIDENCE_GOAL}`, goals),
+    text("brief.progress", `VICTORY PROGRESS: ${contacts}/${contacts_goal} contacts | Fermi evidence ${evidence}/${EVIDENCE_GOAL}`, goals),
     LINE,
     text("brief.complete", "AI Advisor analysis complete."),
     LINE,
@@ -184,7 +185,7 @@ function advice(game: Game): Text[] {
     lines.push(text("brief.actions.swan_songs", `Study extinct systems to ${WATCHED_FROM}%+ knowledge, then listen for their swan songs.`, { percent: WATCHED_FROM }));
   const unknown = [...game.stars.values()].find((star) => star.knowledge < WATCHED_FROM);
   if (unknown) lines.push(text("brief.actions.study", `Focus Research on unstudied systems (${unknown.name} first).`, { system: unknown.name }));
-  if (contacted(game).length < CONTACT_GOAL)
+  if (contacted(game).length < contactsGoal(game))
     lines.push(text("brief.actions.write_to_friends", "Message civilizations that already responded; each reply is safe evidence of cooperation."));
   return lines.length > 0 ? lines : [text("brief.actions.stable", "Position is stable. Invest research points in detection and defense technologies.")];
 }

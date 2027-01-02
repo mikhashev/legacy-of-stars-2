@@ -5,7 +5,7 @@
 import { demoView } from "./demo";
 import { SKILLS, effectiveSkill } from "./director";
 import { discoveriesView } from "./discoveries";
-import { CONTACT_GOAL, EVIDENCE_GOAL, HIDDEN_STATS, ONE_AP, contacted, demoEnded, director, techLevel, totalEvidence, yearNow, type Game } from "./game";
+import { EVIDENCE_GOAL, HIDDEN_STATS, ONE_AP, contacted, contactsGoal, demoEnded, director, techLevel, totalEvidence, yearNow, type Game } from "./game";
 import { ARK_COST, arkTargets, genesisSummary, worldView } from "./genesis";
 import { GRACE_GENERATIONS, inCrisis, integrationStatus, isIntegrated } from "./integration";
 import { interestView, pledgeTerms, supportGain } from "./interest";
@@ -191,7 +191,8 @@ export function viewOf(game: Game): Record<string, unknown> {
     technologies: technologiesView(game),
     fermi_evidence: { ...game.evidence, total: totalEvidence(game), goal: EVIDENCE_GOAL },
     contacts: contacted(game).length,
-    contacts_goal: CONTACT_GOAL,
+    contacts_goal: contactsGoal(game),
+    world: game.world,
     victory: state.victory,
     philosophical_victory: state.philosophical_victory,
     swan_song_targets: scanTargets(game),

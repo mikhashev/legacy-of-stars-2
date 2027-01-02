@@ -31,6 +31,7 @@ import type {
   TextParams,
   UndoInfo,
   ViewState,
+  WorldName,
 } from "./types";
 import { MODAL_EVENT_KINDS } from "./types";
 
@@ -300,10 +301,10 @@ export class Store {
 
   /* ------------------------------------------------------------ engine calls */
 
-  async newGame(seed?: number, scenario?: string): Promise<void> {
+  async newGame(seed?: number, scenario?: string, world?: WorldName): Promise<void> {
     this.patch({ busy: true });
     try {
-      const view = await this.bridge.newGame(seed, scenario);
+      const view = await this.bridge.newGame(seed, scenario, world);
       this.enterGame(view, "new");
     } catch (error) {
       this.showToast("toast.new_game_failed", { reason: describe(error) });

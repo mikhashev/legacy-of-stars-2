@@ -10,6 +10,7 @@ import { addSwanSong } from "./swanSongs";
 import { text, type Words } from "./textkeys";
 import { yearOfGeneration } from "./time";
 import type { CivState } from "./timeline";
+import { CROWDED, WORLDS } from "./worlds";
 
 /** Brings what Earth sees of a star up to date, and notes the beacon of a death that has become visible. */
 export function observe(game: Game, star: Star): void {
@@ -76,7 +77,7 @@ export function takeNearest(game: Game, wanted: (entry: CatalogEntry) => boolean
   return entry;
 }
 
-const make = (game: Game, entry: CatalogEntry): Star => newStar(entry, game.stream, game.civ_seed_base);
+const make = (game: Game, entry: CatalogEntry): Star => newStar(entry, game.stream, game.civ_seed_base, WORLDS[game.world]);
 
 /** A star joins the list. Who lives there is rolled now. */
 export function addStar(game: Game, entry: CatalogEntry): Star {
@@ -113,6 +114,7 @@ const CHOSEN_FROM = 8;
  * whose next step is seen from Earth between generations 8 and 30. Where there is none, one star
  * at a time is rolled again from a stream of its own, so that no other roll of the game moves.
  * Every star stays an ordinary roll, and after the last attempt the game begins without it.
+ * Only the crowded world promises: where neighbours are old or few, the sky may stay as it is.
  */
 const ATTEMPTS = 100;
 const PROMISED = { from: yearOfGeneration(8), to: yearOfGeneration(30), withinLy: 20 };
@@ -132,9 +134,9 @@ export function firstStars(game: Game): void {
   const stars = chosen.map((entry) => make(game, entry));
   game.stars = new Map(stars.map((star) => [star.name, star]));
   game.undiscovered = catalog.map((entry) => entry.name).filter((name) => !game.stars.has(name));
-  for (let attempt = 1; attempt < ATTEMPTS && !stars.some(keepsPromise); attempt += 1) {
+  for (let attempt = 1; game.world === CROWDED && attempt < ATTEMPTS && !stars.some(keepsPromise); attempt += 1) {
     const star = stars[(attempt - 1) % stars.length]!;
-    rollProfile(star, new PyRandom(`gen8_30_guarantee:${game.civ_seed_base}:${attempt}:${star.name}`), game.civ_seed_base);
+    rollProfile(star, new PyRandom(`gen8_30_guarantee:${game.civ_seed_base}:${attempt}:${star.name}`), game.civ_seed_base, WORLDS[game.world]);
   }
   for (const star of stars) observe(game, star);
 }

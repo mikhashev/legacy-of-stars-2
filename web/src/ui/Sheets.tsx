@@ -3,7 +3,7 @@
  * help. A sheet opens over the sky on the same scrim as the dossier, without a frame, and
  * the sky stays visible beside it; one sheet is open at a time, and Escape puts it away.
  *
- * i18n-keys: programme.*, help.hint.*, help.assumed.*, keys.*, key.*, stat.*, nav.*, sheet.*
+ * i18n-keys: programme.*, help.hint.*, help.assumed.*, assumption.world.*, keys.*, key.*, stat.*, nav.*, sheet.*
  */
 import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
@@ -13,7 +13,7 @@ import { LANGUAGES, type Lang, formatNumber, formatYear, getLang, glossaryEntrie
 import { lastChangeObservation } from "../messageFate";
 import { exportSave, importSaveFile, listSaves, loadSaveText, type SaveMeta } from "../saves";
 import type { Store } from "../store";
-import type { GameEvent, ViewState } from "../types";
+import type { GameEvent, ViewState, WorldName } from "../types";
 import { Part, Sheet } from "./Sheet";
 import { Sources, TechnologySheet } from "./Technology";
 import { KEY_ROWS } from "./keys";
@@ -700,7 +700,10 @@ function DiscoveriesSheet({ view, store }: { view: ViewState; store: Store }) {
 const HELP_HINTS = ["observed", "reply_window", "handover", "silence"] as const;
 const HELP_SIMPLIFIED = ["quiet", "speeds", "forest", "lean"] as const;
 
-function HelpSheet({ store }: { store: Store }) {
+/** What the universe of this game assumes about our neighbours: one line for each world. */
+export const assumptionOf = (world: WorldName): string => (world === "crowded" ? "assumption.line" : `assumption.world.${world}`);
+
+function HelpSheet({ view, store }: { view: ViewState | null; store: Store }) {
   return (
     <Sheet name="help" store={store}>
       <Part title={t("help.idea")}>
@@ -753,7 +756,7 @@ function HelpSheet({ store }: { store: Store }) {
       </Part>
       <Part title={t("help.assumed")}>
         <p class="sheet-text">
-          <Rich k="assumption.line" />
+          <Rich k={assumptionOf(view?.world ?? "crowded")} />
         </p>
         <ul class="plain-list">
           {HELP_SIMPLIFIED.map((id) => (
@@ -775,7 +778,7 @@ function HelpSheet({ store }: { store: Store }) {
 /** The open sheet, if any. `view` is null on the title screen, where only three sheets exist. */
 export function Sheets({ view, store }: { view: ViewState | null; store: Store }) {
   const name = store.state.sheet;
-  if (name === "help") return <HelpSheet store={store} />;
+  if (name === "help") return <HelpSheet view={view} store={store} />;
   if (name === "settings") return <SettingsSheet store={store} />;
   if (name === "glossary") return <GlossarySheet store={store} />;
   if (!view) return null;

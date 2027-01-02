@@ -59,12 +59,12 @@ const parameters = (params: Json): string =>
 const withoutParser = (message: unknown): unknown => (typeof message === "string" ? message.replace(/^(params is not valid JSON) \(.*\)$/s, "$1") : message);
 
 /** The first view, which Python recorded as it was given: to look at a game once more forgets names of no star. */
-function begin(session: Session, stream: PyRandom, { seed, scenario, save, rng }: Start): string | null {
+function begin(session: Session, stream: PyRandom, { seed, scenario, world, save, rng }: Start): string | null {
   if (save !== undefined) {
     stream.seed(rng!);
     return session.load(JSON.stringify({ format_version: 1, program: plain(save) }));
   }
-  if (seed !== undefined || scenario !== undefined) return session.newGame({ seed, scenario });
+  if (seed !== undefined || scenario !== undefined) return session.newGame({ seed, scenario, world });
   stream.seed(0);
   return null;
 }

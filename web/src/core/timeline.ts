@@ -124,8 +124,10 @@ export function stateAt(history: Timeline, year: number): CivState {
  *
  * The draws of a century are always made in the same order and number, but for what a change or a
  * death adds, or the rest of the history would depend on the strategy held.
+ *
+ * `lifetime`, in years, puts one danger a century in the place of the table (`worlds.ts`).
  */
-export function rollTimeline(rng: PyRandom, originYear: number, initial: CivState, horizonYear: number, firstChangeYear = originYear): Timeline {
+export function rollTimeline(rng: PyRandom, originYear: number, initial: CivState, horizonYear: number, firstChangeYear = originYear, lifetime: number | null = null): Timeline {
   if (!initial.alive || initial.stage === null) return timeline(originYear, initial);
   const events: CivEvent[] = [];
   STAGE_ENDS.forEach((age, index) => {
@@ -141,7 +143,7 @@ export function rollTimeline(rng: PyRandom, originYear: number, initial: CivStat
     const ends = begins + 100;
     while (ahead.length > 0 && ahead[0]!.year <= begins) stage = ahead.shift()!.stage;
 
-    if (rng.random() < EXTINCTION_PER_CENTURY[stage]) {
+    if (rng.random() < (lifetime === null ? EXTINCTION_PER_CENTURY[stage] : 100 / lifetime)) {
       const year = rng.randrange(Math.max(begins + 1, startYear), ends + 1);
       const end: CivEvent = { year, kind: "extinct", value: { has_swan_song: rng.random() < SWAN_SONG_CHANCE } };
       return timeline(originYear, initial, [...events.filter((event) => event.year <= year), end]);

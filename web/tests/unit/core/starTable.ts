@@ -5,6 +5,7 @@ import { distancePrior, habitability, newStar, rollProfile, type CatalogEntry, t
 import { readStar, writeStar, type SavedStar } from "../../../src/core/starSave";
 import { fields } from "../../../src/core/textkeys";
 import type { CivState } from "../../../src/core/timeline";
+import { WORLDS } from "../../../src/core/worlds";
 
 interface Reading {
   year: number;
@@ -50,7 +51,7 @@ function watchAgain(star: Star, { readings }: Watched): Watched {
 
 export function gameInTypeScript({ seed, stars }: StarGame): StarGame {
   const stream = new PyRandom(seed);
-  const made = stars.map(({ entry }) => newStar(entry, stream, seed));
+  const made = stars.map(({ entry }) => newStar(entry, stream, seed, WORLDS.crowded));
   const next = stream.random();
   return {
     seed,
@@ -60,7 +61,7 @@ export function gameInTypeScript({ seed, stars }: StarGame): StarGame {
       const row = { entry, made: writeStar(star) };
       const seen = watched && watchAgain(star, watched);
       const old = without_history && watchAgain(readStar({ ...row.made, timeline: null }), without_history);
-      rollProfile(star, new PyRandom(`again:${seed}:${number}`), seed);
+      rollProfile(star, new PyRandom(`again:${seed}:${number}`), seed, WORLDS.crowded);
       return { ...row, ...(seen ? { watched: seen } : {}), ...(old ? { without_history: old } : {}), rolled_again: writeStar(star) };
     }),
   };

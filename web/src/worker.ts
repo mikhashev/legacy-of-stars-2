@@ -19,7 +19,7 @@ import type { AssetSize, ReadyMessage, WorkerRequest } from "./types";
 type LoadPyodide = typeof import("pyodide").loadPyodide;
 type Pyodide = Awaited<ReturnType<LoadPyodide>>;
 /** The Python dispatcher, seen from JavaScript: strings in, string out. */
-type PyCall = (method: string, a: string, b: string) => string;
+type PyCall = (method: string, a: string, b: string, c: string) => string;
 
 /** Files whose transfer size the ready message reports. */
 const MEASURED_ASSETS = ["pyodide.asm.wasm", "python_stdlib.zip", "pyodide.asm.mjs", "engine.zip"];
@@ -38,10 +38,10 @@ from src.web_api import GameSession
 _session = GameSession(offline=True)
 
 
-def los_call(method, a="", b=""):
+def los_call(method, a="", b="", c=""):
     """The only entry point the worker calls. Strings in, JSON string out."""
     if method == "new_game":
-        return _session.new_game(int(a) if a else None, b or None)
+        return _session.new_game(int(a) if a else None, b or None, c or None)
     if method == "load":
         try:
             return _session.load(a)
@@ -149,8 +149,8 @@ self.onmessage = (event: MessageEvent) => {
       if (startup) await startup;
       if (!call) throw new Error("the Python engine is not ready");
       // Strings only: `args` are already JSON strings or plain scalars rendered as text.
-      const [a = "", b = ""] = request.args ?? [];
-      const result = call(request.method, a, b);
+      const [a = "", b = "", c = ""] = request.args ?? [];
+      const result = call(request.method, a, b, c);
       self.postMessage({ id: request.id, result });
     } catch (error: unknown) {
       self.postMessage({ id: request.id, error: describe(error) });

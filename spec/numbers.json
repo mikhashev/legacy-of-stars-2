@@ -1,0 +1,1925 @@
+{
+ "advisor.ts LINE": [
+  {
+   "values": [
+    60
+   ],
+   "kind": "technical",
+   "what": "width of a printed line"
+  }
+ ],
+ "advisor.ts threats": [
+  {
+   "values": [
+    3
+   ],
+   "kind": "invented",
+   "what": "generations to arrival below which the briefing calls a threat HIGH"
+  }
+ ],
+ "advisor.ts resources": [
+  {
+   "values": [
+    30,
+    50,
+    30,
+    50
+   ],
+   "kind": "invented",
+   "what": "support and funding below which the briefing warns"
+  },
+  {
+   "values": [
+    3
+   ],
+   "kind": "technical",
+   "what": "length of a list in the briefing"
+  }
+ ],
+ "advisor.ts MAX_NOTES": [
+  {
+   "values": [
+    6
+   ],
+   "kind": "technical",
+   "what": "length of a list in the briefing"
+  }
+ ],
+ "advisor.ts MAX_OVERDUE": [
+  {
+   "values": [
+    6
+   ],
+   "kind": "technical",
+   "what": "length of a list in the briefing"
+  }
+ ],
+ "advisor.ts assess": [
+  {
+   "values": [
+    60
+   ],
+   "kind": "invented",
+   "what": "knowledge of a dead star, in per cent, from which the briefing suggests listening for its last words"
+  }
+ ],
+ "advisor.ts advice": [
+  {
+   "values": [
+    50,
+    50
+   ],
+   "kind": "invented",
+   "what": "defence and support below which the briefing gives advice"
+  }
+ ],
+ "crises.ts CONDITIONS": [
+  {
+   "values": [
+    0.4,
+    60,
+    50
+   ],
+   "kind": "invented",
+   "what": "when a crisis of a generation may come"
+  }
+ ],
+ "crises.ts LINE": [
+  {
+   "values": [
+    60
+   ],
+   "kind": "technical",
+   "what": "width of a printed line"
+  }
+ ],
+ "crisisTexts.ts CRISES": [
+  {
+   "values": [
+    15,
+    30,
+    0.1,
+    15,
+    100,
+    0.01,
+    0.15,
+    10,
+    0.05,
+    20,
+    0.02,
+    20,
+    40,
+    0.1,
+    30,
+    20,
+    0.015,
+    15,
+    15,
+    15,
+    5,
+    25,
+    45,
+    0.1,
+    0.2,
+    15,
+    0.01,
+    10,
+    0.1,
+    0.05,
+    50,
+    30,
+    50,
+    0.1,
+    10,
+    20,
+    10,
+    0.01,
+    100,
+    5,
+    35,
+    60,
+    0.1,
+    25,
+    200,
+    0.015
+   ],
+   "kind": "invented",
+   "what": "the five crises: the generations they fall in, the chance in each, and what every choice costs and gives"
+  }
+ ],
+ "defenses.ts defendAgainst": [
+  {
+   "values": [
+    50,
+    30
+   ],
+   "kind": "technical",
+   "what": "the share of a blow averted, as printed; the rule is DEFENSES of threats.ts"
+  }
+ ],
+ "defenses.ts offerPeace": [
+  {
+   "values": [
+    0.4
+   ],
+   "kind": "invented",
+   "what": "only a baiting people less deceitful than this may accept peace"
+  },
+  {
+   "values": [
+    0.3,
+    0.2
+   ],
+   "kind": "invented",
+   "what": "chance that peace is accepted: 0.3, and 0.2 more with a perfect diplomat"
+  },
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "director.ts newDirector": [
+  {
+   "values": [
+    0.5,
+    0.5,
+    0.5,
+    3
+   ],
+   "kind": "invented",
+   "what": "skills of a new director, from 0.5 to 1; one to three traits"
+  }
+ ],
+ "director.ts effectiveSkill": [
+  {
+   "values": [
+    0.2,
+    0.1,
+    0.1
+   ],
+   "kind": "invented",
+   "what": "what a trait adds to a skill"
+  }
+ ],
+ "director.ts readDirector": [
+  {
+   "values": [
+    0.5
+   ],
+   "kind": "technical",
+   "what": "skill of a director in a save that does not name it"
+  }
+ ],
+ "discoveries.ts PROBE_KNOWLEDGE": [
+  {
+   "values": [
+    25
+   ],
+   "kind": "invented",
+   "what": "knowledge of a star a probe brings"
+  }
+ ],
+ "discoveries.ts PROBE_SUPPORT": [
+  {
+   "values": [
+    10
+   ],
+   "kind": "invented",
+   "what": "support for the news of a probe"
+  }
+ ],
+ "game.ts EVIDENCE_GOAL": [
+  {
+   "values": [
+    15
+   ],
+   "kind": "invented",
+   "what": "evidence on the Fermi question for the philosophical victory"
+  }
+ ],
+ "game.ts atMost100": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "a scale ends at 100"
+  }
+ ],
+ "game.ts percent100": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "a scale ends at 100"
+  }
+ ],
+ "game.ts MAX_EVENTS": [
+  {
+   "values": [
+    500
+   ],
+   "kind": "technical",
+   "what": "events kept in a save"
+  }
+ ],
+ "genesis.ts SELF_SUSTAINING_AGE": [
+  {
+   "values": [
+    10
+   ],
+   "kind": "invented",
+   "what": "generations from landing to a colony that lives on its own (250 years)"
+  }
+ ],
+ "genesis.ts INDUSTRIAL_AGE": [
+  {
+   "values": [
+    25
+   ],
+   "kind": "invented",
+   "what": "generations from landing to industry (625 years)"
+  }
+ ],
+ "genesis.ts SPACEFLIGHT_AGE": [
+  {
+   "values": [
+    40
+   ],
+   "kind": "invented",
+   "what": "generations from landing to spaceflight (1,000 years). There is no source for how fast a planted people grows"
+  }
+ ],
+ "genesis.ts COST": [
+  {
+   "values": [
+    500,
+    20
+   ],
+   "kind": "invented",
+   "what": "what an ark costs. A real one costs energy: a 1,000-tonne ship at 0.1c carries 0.7 of a year of the world's energy use, which the game does not count"
+  }
+ ],
+ "genesis.ts sendArk": [
+  {
+   "values": [
+    1000
+   ],
+   "kind": "technical",
+   "what": "thousandths of the speed of light"
+  }
+ ],
+ "genesis.ts decide": [
+  {
+   "values": [
+    0.5
+   ],
+   "kind": "invented",
+   "what": "chance that a colony turns against Earth"
+  }
+ ],
+ "genesis.ts becomeCivilization": [
+  {
+   "values": [
+    60,
+    0.1,
+    0.9
+   ],
+   "kind": "invented",
+   "what": "how well we know a grown colony, and how it feels about us"
+  }
+ ],
+ "genesis.ts hear": [
+  {
+   "values": [
+    20,
+    10,
+    20,
+    10
+   ],
+   "kind": "invented",
+   "what": "support and knowledge for the greeting of an allied colony"
+  }
+ ],
+ "integration.ts GRACE_GENERATIONS": [
+  {
+   "values": [
+    30
+   ],
+   "kind": "invented",
+   "what": "generations in which the gap between biology and technology does no harm"
+  }
+ ],
+ "integration.ts CRISIS_BELOW": [
+  {
+   "values": [
+    0.3
+   ],
+   "kind": "invented",
+   "what": "integration below which that gap is a crisis"
+  }
+ ],
+ "integration.ts INTEGRATED_FROM": [
+  {
+   "values": [
+    0.7
+   ],
+   "kind": "invented",
+   "what": "integration from which the danger falls"
+  }
+ ],
+ "integration.ts TIER_5_FROM": [
+  {
+   "values": [
+    0.4
+   ],
+   "kind": "invented",
+   "what": "integration that the technologies of tier 5 ask for"
+  }
+ ],
+ "integration.ts riskFactor": [
+  {
+   "values": [
+    1.2,
+    0.7
+   ],
+   "kind": "invented",
+   "what": "the gap multiplies the danger of self-destruction"
+  }
+ ],
+ "integration.ts supportPenalty": [
+  {
+   "values": [
+    10
+   ],
+   "kind": "invented",
+   "what": "support lost a generation in the gap"
+  }
+ ],
+ "integration.ts researchEfficiency": [
+  {
+   "values": [
+    0.85
+   ],
+   "kind": "invented",
+   "what": "research left in the gap"
+  }
+ ],
+ "integration.ts nextSelfDestructRisk": [
+  {
+   "values": [
+    0.0005,
+    0.0015,
+    0.0005,
+    0.001,
+    0.001,
+    0.08
+   ],
+   "kind": "invented",
+   "what": "chance of humanity ending itself: how it grows or falls in a generation of 25 years, and its limits. Published opinions are far higher: about 1 in 6 a century (Ord), 19 % to 2100 (Sandberg and Bostrom 2008); nobody has measured it"
+  }
+ ],
+ "integration.ts tier5Lock": [
+  {
+   "values": [
+    40
+   ],
+   "kind": "technical",
+   "what": "the limit of TIER_5_FROM as printed"
+  }
+ ],
+ "integration.ts integrationLines": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "interest.ts FADES": [
+  {
+   "values": [
+    20,
+    30
+   ],
+   "kind": "invented",
+   "what": "generations over which the easy interest of the first years fades (#105)"
+  }
+ ],
+ "interest.ts QUIET_LOSS": [
+  {
+   "values": [
+    3
+   ],
+   "kind": "invented",
+   "what": "support lost in a generation without news"
+  }
+ ],
+ "interest.ts QUIET_LOSS_MAX": [
+  {
+   "values": [
+    9
+   ],
+   "kind": "invented",
+   "what": "the most of that loss"
+  }
+ ],
+ "interest.ts FADE_SHARE": [
+  {
+   "values": [
+    0.2
+   ],
+   "kind": "invented",
+   "what": "share of support above 50 that fades in a generation"
+  }
+ ],
+ "interest.ts REPEAT_SHARE": [
+  {
+   "values": [
+    0.5
+   ],
+   "kind": "invented",
+   "what": "what a repeated campaign still gives"
+  }
+ ],
+ "interest.ts REPEATS_COUNTED": [
+  {
+   "values": [
+    3
+   ],
+   "kind": "invented",
+   "what": "repeated campaigns that count"
+  }
+ ],
+ "interest.ts PLEDGE": [
+  {
+   "values": [
+    15,
+    25
+   ],
+   "kind": "invented",
+   "what": "a promise of news: what it gives, when it is due, what a broken one costs"
+  }
+ ],
+ "interest.ts fadeLoss": [
+  {
+   "values": [
+    50
+   ],
+   "kind": "invented",
+   "what": "support towards which interest fades"
+  }
+ ],
+ "interest.ts outreachGain": [
+  {
+   "values": [
+    10,
+    20
+   ],
+   "kind": "invented",
+   "what": "support a campaign gives: 10, and 20 more with a perfect administrator"
+  }
+ ],
+ "interest.ts supportGain": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "a scale ends at 100"
+  }
+ ],
+ "interest.ts publicOutreach": [
+  {
+   "values": [
+    0.7,
+    5
+   ],
+   "kind": "invented",
+   "what": "a director above this skill brings funding too, and how much"
+  }
+ ],
+ "launches.ts sufferInformationAttack": [
+  {
+   "values": [
+    100,
+    300,
+    15,
+    30,
+    10,
+    25,
+    5,
+    15,
+    0.01,
+    10,
+    20
+   ],
+   "kind": "invented",
+   "what": "what an attack by words costs"
+  },
+  {
+   "values": [
+    10,
+    20
+   ],
+   "kind": "invented",
+   "what": "support and funding at which the program closes"
+  }
+ ],
+ "launches.ts deliverPeaceAnswers": [
+  {
+   "values": [
+    30,
+    30
+   ],
+   "kind": "invented",
+   "what": "support for an accepted peace"
+  }
+ ],
+ "launches.ts strike": [
+  {
+   "values": [
+    20,
+    10
+   ],
+   "kind": "invented",
+   "what": "support and funding at which the program closes"
+  }
+ ],
+ "leakage.ts BASE_CHANCE": [
+  {
+   "values": [
+    0.15
+   ],
+   "kind": "invented",
+   "what": "chance in a generation that a hostile people 10 light-years away notices us. Chosen so that one game in five meets it. A receiver works by a threshold of power, not by chance"
+  }
+ ],
+ "leakage.ts REFERENCE_LY": [
+  {
+   "values": [
+    10
+   ],
+   "kind": "model",
+   "what": "distance at which our leakage is heard at full strength",
+   "source": "Sheikh et al. 2025, arXiv:2502.02614: cellular networks 4 light-years, Deep Space Network 65, for a receiver like SKA; Sullivan 1981, NASA CP-2156: early-warning radars 15 light-years with an antenna like Arecibo"
+  }
+ ],
+ "leakage.ts LOUD_UNTIL": [
+  {
+   "values": [
+    2000
+   ],
+   "kind": "invented",
+   "what": "year our leakage is loudest until. No series of measurements after about 1980 is known to us"
+  }
+ ],
+ "leakage.ts QUIET_FROM": [
+  {
+   "values": [
+    2075
+   ],
+   "kind": "invented",
+   "what": "year it is down to its floor from"
+  }
+ ],
+ "leakage.ts QUIET": [
+  {
+   "values": [
+    0.4
+   ],
+   "kind": "invented",
+   "what": "that floor. Saide et al. 2023 (arXiv:2304.13779) model cellular networks as growing, so even the direction is open"
+  }
+ ],
+ "leakage.ts INFORMATION": [
+  {
+   "values": [
+    0.7
+   ],
+   "kind": "invented",
+   "what": "share of attacks made by words: words are cheap"
+  }
+ ],
+ "leakage.ts LASER_SAIL": [
+  {
+   "values": [
+    0.25
+   ],
+   "kind": "invented",
+   "what": "share of attacks by light-sail probes; the rest are heavy fleets"
+  }
+ ],
+ "messages.ts composeReply": [
+  {
+   "values": [
+    80,
+    77
+   ],
+   "kind": "technical",
+   "what": "length of a quotation"
+  }
+ ],
+ "messages.ts answers": [
+  {
+   "values": [
+    0.5,
+    0.1,
+    0.85,
+    0.3,
+    0.2,
+    0.1,
+    0.95,
+    0.7,
+    0.2
+   ],
+   "kind": "invented",
+   "what": "chance of an answer, by who they are and how good the letter is"
+  }
+ ],
+ "messages.ts BAIT_FROM": [
+  {
+   "values": [
+    0.6
+   ],
+   "kind": "invented",
+   "what": "deceit from which a baiting people answers as a friend"
+  }
+ ],
+ "messages.ts hear": [
+  {
+   "values": [
+    10,
+    1.1,
+    5,
+    5,
+    5
+   ],
+   "kind": "invented",
+   "what": "knowledge and support an answer brings"
+  }
+ ],
+ "messages.ts NEWS_LEVELS": [
+  {
+   "values": [
+    20,
+    40,
+    60,
+    80
+   ],
+   "kind": "invented",
+   "what": "knowledge of a star, in per cent, at which there is news of it"
+  }
+ ],
+ "messages.ts focusResearch": [
+  {
+   "values": [
+    10,
+    5,
+    20,
+    50,
+    20,
+    50
+   ],
+   "kind": "invented",
+   "what": "knowledge, research points and support a study of one star brings"
+  }
+ ],
+ "messages.ts HUMAN_AGE": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "model",
+   "what": "age of a radio civilization like ours, in years",
+   "source": "strong radio began in the first half of the 20th century; 100 is a round number"
+  }
+ ],
+ "messages.ts findEquals": [
+  {
+   "values": [
+    18,
+    30
+   ],
+   "kind": "invented",
+   "what": "distance of the equals the mirror crisis finds, in light-years"
+  },
+  {
+   "values": [
+    5,
+    0.2,
+    50
+   ],
+   "kind": "invented",
+   "what": "who they are and how well we know them"
+  }
+ ],
+ "messages.ts contactEquals": [
+  {
+   "values": [
+    0.5,
+    0.8,
+    0.2,
+    10,
+    10
+   ],
+   "kind": "invented",
+   "what": "whether the equals are friends, and what the letter to them gives"
+  }
+ ],
+ "newGame.ts emptyGame": [
+  {
+   "values": [
+    50,
+    50,
+    10
+   ],
+   "kind": "invented",
+   "what": "funding, support and knowledge at the start"
+  }
+ ],
+ "observed.ts MAX_OBSERVATIONS": [
+  {
+   "values": [
+    30
+   ],
+   "kind": "technical",
+   "what": "observations kept for a star"
+  }
+ ],
+ "observed.ts attitudeWords": [
+  {
+   "values": [
+    0.4,
+    0.6
+   ],
+   "kind": "invented",
+   "what": "attitude below which a people is called hostile, and above which friendly"
+  }
+ ],
+ "observed.ts observationSummary": [
+  {
+   "values": [
+    40
+   ],
+   "kind": "invented",
+   "what": "knowledge from which an observation names the stage"
+  }
+ ],
+ "observed.ts describe": [
+  {
+   "values": [
+    20,
+    60,
+    20,
+    40,
+    60,
+    80
+   ],
+   "kind": "invented",
+   "what": "knowledge at which a dossier tells more"
+  },
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "research.ts costFactor": [
+  {
+   "values": [
+    1.1,
+    0.4
+   ],
+   "kind": "invented",
+   "what": "a good scientist as director makes technologies cheaper"
+  }
+ ],
+ "research.ts techLock": [
+  {
+   "values": [
+    5
+   ],
+   "kind": "invented",
+   "what": "tier that asks for integration"
+  }
+ ],
+ "research.ts income": [
+  {
+   "values": [
+    20,
+    5
+   ],
+   "kind": "invented",
+   "what": "research points a generation: 20, a fifth of funding, and what technologies give"
+  }
+ ],
+ "research.ts transition": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "research.ts chooseDoctrine": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "scans.ts LINE": [
+  {
+   "values": [
+    60
+   ],
+   "kind": "technical",
+   "what": "width of a printed line"
+  }
+ ],
+ "session.ts WOW_LETTER_MAX": [
+  {
+   "values": [
+    500
+   ],
+   "kind": "technical",
+   "what": "length of a letter"
+  }
+ ],
+ "session.ts UNDO_MAX": [
+  {
+   "values": [
+    20
+   ],
+   "kind": "technical",
+   "what": "steps that can be undone"
+  }
+ ],
+ "session.ts ACTIONS": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "length of a quotation"
+  },
+  {
+   "values": [
+    100,
+    10,
+    15
+   ],
+   "kind": "technical",
+   "what": "what the two answers to the Wow! signal give, as printed; the rules are replyToWow and staySilent of wow.ts"
+  }
+ ],
+ "sky.ts observeSky": [
+  {
+   "values": [
+    25
+   ],
+   "kind": "physics",
+   "what": "a generation ago, in years: what the sky showed the last time",
+   "source": "YEARS_PER_GENERATION"
+  }
+ ],
+ "sky.ts REACH_LY": [
+  {
+   "values": [
+    20,
+    35,
+    60,
+    100
+   ],
+   "kind": "invented",
+   "what": "how far new stars are looked for, in light-years, by tier of technology"
+  }
+ ],
+ "sky.ts discoveryChance": [
+  {
+   "values": [
+    0.85,
+    0.1
+   ],
+   "kind": "invented",
+   "what": "chance of a new star in a generation: 0.1 and what technologies add, at most 0.85"
+  }
+ ],
+ "sky.ts discoverStars": [
+  {
+   "values": [
+    0.6
+   ],
+   "kind": "invented",
+   "what": "chance from which a second star may be found"
+  }
+ ],
+ "sky.ts FIRST_STARS": [
+  {
+   "values": [
+    5
+   ],
+   "kind": "invented",
+   "what": "stars on the list at the start"
+  }
+ ],
+ "sky.ts CHOSEN_FROM": [
+  {
+   "values": [
+    8
+   ],
+   "kind": "invented",
+   "what": "of how many nearest ones"
+  }
+ ],
+ "sky.ts ATTEMPTS": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "tries to keep the promise of the first stars"
+  }
+ ],
+ "sky.ts PROMISED": [
+  {
+   "values": [
+    8,
+    30,
+    20
+   ],
+   "kind": "invented",
+   "what": "the promise that somebody within 20 light-years is seen to change between generations 8 and 30"
+  }
+ ],
+ "star.ts BASE_CIV_CHANCE": [
+  {
+   "values": [
+    0.32
+   ],
+   "kind": "invented",
+   "what": "chance that a civilization arose at a star like ours, in the crowded world. Far above every published estimate we know: see src/worlds.py"
+  }
+ ],
+ "star.ts EXTINCT_AT_CREATION_CHANCE": [
+  {
+   "values": [
+    0.15
+   ],
+   "kind": "invented",
+   "what": "share of them dead before 1977"
+  }
+ ],
+ "star.ts SWAN_SONG_CHANCE": [
+  {
+   "values": [
+    0.8
+   ],
+   "kind": "invented",
+   "what": "chance that the dead left a beacon"
+  }
+ ],
+ "star.ts HUMAN_AGE": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "model",
+   "what": "age of a radio civilization like ours, in years",
+   "source": "strong radio began in the first half of the 20th century; 100 is a round number"
+  }
+ ],
+ "star.ts HABITABILITY": [
+  {
+   "values": [
+    0.6,
+    0.6,
+    0.1
+   ],
+   "kind": "model",
+   "what": "weight of a star type for life; 1 is a star like ours",
+   "source": "the direction only: measured numbers of planets in the habitable zone differ 4 to 6 times between works (Bryson et al. 2021, arXiv:2010.14812, 0.37-0.88 a star for Sun-like ones; Dressing and Charbonneau 2015, arXiv:1501.01623, 0.16-0.24 for red dwarfs). The weights themselves are ours"
+  }
+ ],
+ "star.ts habitability": [
+  {
+   "values": [
+    0.5,
+    0.5
+   ],
+   "kind": "invented",
+   "what": "weight of a subgiant and of a type not listed"
+  }
+ ],
+ "star.ts NEAR_LY": [
+  {
+   "values": [
+    60
+   ],
+   "kind": "invented",
+   "what": "distance to which the chance of a civilization is whole"
+  }
+ ],
+ "star.ts FAR_LY": [
+  {
+   "values": [
+    160
+   ],
+   "kind": "invented",
+   "what": "distance at which it is down to FAR_PRIOR"
+  }
+ ],
+ "star.ts FAR_PRIOR": [
+  {
+   "values": [
+    0.35
+   ],
+   "kind": "invented",
+   "what": "and what is left of it there. Nature has no reason for it: it is a lever of balance"
+  }
+ ],
+ "star.ts STRATEGY_WEIGHTS": [
+  {
+   "values": [
+    10,
+    30,
+    40,
+    15,
+    5
+   ],
+   "kind": "invented",
+   "what": "how often a people only listens, listens and sends, answers, attacks or baits"
+  }
+ ],
+ "star.ts TYPE_WEIGHTS": [
+  {
+   "values": [
+    20,
+    15,
+    10
+   ],
+   "kind": "invented",
+   "what": "how often a people stays biological, becomes digital or joins the two"
+  }
+ ],
+ "star.ts rollCivilization": [
+  {
+   "values": [
+    50,
+    5000,
+    5000
+   ],
+   "kind": "invented",
+   "what": "how long ago the dead fell silent"
+  },
+  {
+   "values": [
+    0.7
+   ],
+   "kind": "invented",
+   "what": "share of the dead who failed the change to machines and genes"
+  },
+  {
+   "values": [
+    0.3,
+    0.5
+   ],
+   "kind": "invented",
+   "what": "deceit of the old and of the young"
+  },
+  {
+   "values": [
+    0.2,
+    0.8
+   ],
+   "kind": "invented",
+   "what": "attitude towards us"
+  }
+ ],
+ "star.ts setDecidingTimeline": [
+  {
+   "values": [
+    0.5
+   ],
+   "kind": "invented",
+   "what": "attitude of a people whose mind is not made up"
+  }
+ ],
+ "starView.ts WATCHED_FROM": [
+  {
+   "values": [
+    20
+   ],
+   "kind": "invented",
+   "what": "knowledge from which a star counts as watched"
+  }
+ ],
+ "summary.ts scoreParts": [
+  {
+   "values": [
+    10,
+    300,
+    150,
+    50,
+    40,
+    500,
+    100,
+    2000,
+    3000,
+    500
+   ],
+   "kind": "invented",
+   "what": "points of the final score"
+  }
+ ],
+ "summary.ts LINE": [
+  {
+   "values": [
+    64
+   ],
+   "kind": "technical",
+   "what": "width of a printed line"
+  }
+ ],
+ "summary.ts report": [
+  {
+   "values": [
+    26,
+    7
+   ],
+   "kind": "technical",
+   "what": "width of a printed column"
+  }
+ ],
+ "swanSongs.ts CATEGORIES": [
+  {
+   "values": [
+    0.3,
+    20,
+    100,
+    5,
+    0.25,
+    30,
+    150,
+    0.2,
+    250,
+    0.25,
+    0.15,
+    15,
+    50,
+    10,
+    0.1,
+    10,
+    10,
+    75
+   ],
+   "kind": "invented",
+   "what": "the kinds of last words, how often each comes and what it gives"
+  }
+ ],
+ "swanSongs.ts ANCIENT": [
+  {
+   "values": [
+    100000
+   ],
+   "kind": "invented",
+   "what": "age, in years, from which the dead count as ancient"
+  }
+ ],
+ "swanSongs.ts rewards": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "invented",
+   "what": "research points more for an ancient people"
+  }
+ ],
+ "swanSongs.ts existence": [
+  {
+   "values": [
+    10000,
+    1000,
+    1000,
+    1000
+   ],
+   "kind": "technical",
+   "what": "how an age is written"
+  }
+ ],
+ "swanSongs.ts scan": [
+  {
+   "values": [
+    20,
+    20,
+    20,
+    40,
+    0.5,
+    0.5
+   ],
+   "kind": "invented",
+   "what": "chance to find last words: one half at 20 % of knowledge, certain at 60 %"
+  },
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "techTree.ts wholePercent": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "threats.ts DEFENSES": [
+  {
+   "values": [
+    0.5,
+    0.7
+   ],
+   "kind": "invented",
+   "what": "share of a blow that is left after a defence"
+  }
+ ],
+ "threats.ts defensePercent": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "threats.ts launchYear": [
+  {
+   "values": [
+    10
+   ],
+   "kind": "physics",
+   "what": "units: hundredths of a light-year to thousandths",
+   "source": "spec/TimeSpec.lean"
+  }
+ ],
+ "threats.ts inferredDistance": [
+  {
+   "values": [
+    10,
+    50,
+    100,
+    10
+   ],
+   "kind": "physics",
+   "what": "units: thousandths of a light-year, rounded to a tenth",
+   "source": "spec/TimeSpec.lean"
+  }
+ ],
+ "threats.ts blow": [
+  {
+   "values": [
+    50,
+    40,
+    40,
+    30,
+    25,
+    15
+   ],
+   "kind": "invented",
+   "what": "support and funding lost to a blow, by how far ahead they are"
+  },
+  {
+   "values": [
+    0.5,
+    30,
+    20
+   ],
+   "kind": "invented",
+   "what": "what is left of a blow after a defence"
+  },
+  {
+   "values": [
+    100
+   ],
+   "kind": "technical",
+   "what": "per cent"
+  }
+ ],
+ "time.ts YEARS_PER_GENERATION": [
+  {
+   "values": [
+    25
+   ],
+   "kind": "invented",
+   "what": "length of a turn in years (#147)"
+  }
+ ],
+ "time.ts START_YEAR": [
+  {
+   "values": [
+    1977
+   ],
+   "kind": "measured",
+   "what": "the year of the Wow! signal",
+   "source": "Big Ear, 15 August 1977; Gray and Marvel 2001, ApJ 546, 1171"
+  }
+ ],
+ "time.ts SAIL_SPEED": [
+  {
+   "values": [
+    175
+   ],
+   "kind": "model",
+   "what": "speed of light-sail probes, in thousandths of the speed of light",
+   "source": "Breakthrough Starshot aims at 0.2c for a probe of 3.6 grams (Parkin 2018, arXiv:1805.01306). Nothing like it has flown: the fastest probe reached 0.00064c"
+  }
+ ],
+ "time.ts FUSION_SPEED": [
+  {
+   "values": [
+    120
+   ],
+   "kind": "model",
+   "what": "speed of arks and heavy fusion ships",
+   "source": "Project Daedalus, 0.12c, a fly-by without stopping (Long et al. 2010, arXiv:1005.3833). No work we have read supports an ark that stops at this speed"
+  }
+ ],
+ "time.ts FLEET_SPEED": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "invented",
+   "what": "speed of ordinary fleets, 0.1c; below the one of Daedalus"
+  }
+ ],
+ "time.ts centiLightYears": [
+  {
+   "values": [
+    100,
+    100
+   ],
+   "kind": "technical",
+   "what": "hundredths"
+  }
+ ],
+ "time.ts travel": [
+  {
+   "values": [
+    1000,
+    100
+   ],
+   "kind": "physics",
+   "what": "distance over speed, units of hundredths and thousandths",
+   "source": "spec/TimeSpec.lean"
+  }
+ ],
+ "time.ts roundTripGenerations": [
+  {
+   "values": [
+    2500
+   ],
+   "kind": "physics",
+   "what": "hundredths of a light-year that light crosses in a turn",
+   "source": "spec/TimeSpec.lean"
+  }
+ ],
+ "time.ts fleetGenerations": [
+  {
+   "values": [
+    11,
+    2500
+   ],
+   "kind": "physics",
+   "what": "light out and a fleet back at 0.1c: 1 + 10 = 11 times the distance in years",
+   "source": "spec/TimeSpec.lean"
+  }
+ ],
+ "time.ts launchSeenYears": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "physics",
+   "what": "light crosses a light-year in a year",
+   "source": "spec/TimeSpec.lean"
+  }
+ ],
+ "time.ts LEAKAGE_START_YEAR": [
+  {
+   "values": [
+    1935
+   ],
+   "kind": "model",
+   "what": "year from which our radio has been leaving",
+   "source": "Sullivan 1981, NASA CP-2156: television and radar. A choice: leakage that can really be noticed begins in the 1940s to 1960s"
+  }
+ ],
+ "time.ts faintness": [
+  {
+   "values": [
+    100
+   ],
+   "kind": "physics",
+   "what": "inverse square of the distance, from 10 light-years on",
+   "source": "spec/SignalSpec.lean"
+  }
+ ],
+ "timeline.ts STAGE_ENDS": [
+  {
+   "values": [
+    50,
+    200,
+    1000,
+    10000,
+    100000
+   ],
+   "kind": "invented",
+   "what": "ages at which a civilization leaves each stage"
+  }
+ ],
+ "timeline.ts EXTINCTION_PER_CENTURY": [
+  {
+   "values": [
+    0.003
+   ],
+   "kind": "model",
+   "what": "chance that a people before radio dies out within a century",
+   "source": "Snyder-Beattie, Ord, Bonsall 2019, Sci. Rep. 9, 11054: below 0.7 % a century for humans almost certainly, below 0.115 % probably; this is between the two"
+  },
+  {
+   "values": [
+    0.012,
+    0.016,
+    0.008,
+    0.0012,
+    0.0006
+   ],
+   "kind": "invented",
+   "what": "the same for the later stages. Opinions on the danger of our own technology are about ten times higher; whether old civilizations are safer, nobody knows"
+  }
+ ],
+ "timeline.ts DRIFT_PER_CENTURY": [
+  {
+   "values": [
+    0.015
+   ],
+   "kind": "invented",
+   "what": "chance within a century that a people changes its strategy by a step"
+  }
+ ],
+ "timeline.ts RARE_DRIFT_PER_CENTURY": [
+  {
+   "values": [
+    0.0025
+   ],
+   "kind": "invented",
+   "what": "chance within a century to turn to attacking, or back"
+  }
+ ],
+ "timeline.ts ATTITUDE_STEP": [
+  {
+   "values": [
+    0.1
+   ],
+   "kind": "invented",
+   "what": "how far its attitude moves then"
+  }
+ ],
+ "timeline.ts SWAN_SONG_CHANCE": [
+  {
+   "values": [
+    0.8
+   ],
+   "kind": "invented",
+   "what": "chance that the dead left a beacon"
+  }
+ ],
+ "timeline.ts HORIZON_YEARS": [
+  {
+   "values": [
+    5000
+   ],
+   "kind": "technical",
+   "what": "how far ahead a history is rolled"
+  }
+ ],
+ "timeline.ts rollTimeline": [
+  {
+   "values": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "kind": "technical",
+   "what": "years in a century"
+  },
+  {
+   "values": [
+    0.5
+   ],
+   "kind": "invented",
+   "what": "an attitude moves up as often as down"
+  }
+ ],
+ "turn.ts ECOLOGICAL_RISK_MAX": [
+  {
+   "values": [
+    0.3
+   ],
+   "kind": "invented",
+   "what": "the most of the chance of an ecological collapse in a generation"
+  }
+ ],
+ "turn.ts grantActionPoints": [
+  {
+   "values": [
+    70,
+    70,
+    0.7
+   ],
+   "kind": "invented",
+   "what": "support, funding and skill from which there is one action more"
+  }
+ ],
+ "turn.ts advanceGeneration": [
+  {
+   "values": [
+    20,
+    10
+   ],
+   "kind": "invented",
+   "what": "support and funding at which the program closes"
+  }
+ ],
+ "turn.ts wearOn": [
+  {
+   "values": [
+    0.5,
+    0.2,
+    0.5,
+    0.001,
+    0.0015,
+    0.004,
+    50,
+    0.05,
+    50,
+    50
+   ],
+   "kind": "invented",
+   "what": "what a generation takes away, what softens it, how ecological danger grows, and what traits of a director bring. No climate model stands behind it"
+  }
+ ],
+ "turn.ts survive": [
+  {
+   "values": [
+    15,
+    15
+   ],
+   "kind": "invented",
+   "what": "support lost to an ecological collapse"
+  }
+ ],
+ "turn.ts handOver": [
+  {
+   "values": [
+    50,
+    10,
+    5,
+    20,
+    100,
+    0.1,
+    100
+   ],
+   "kind": "invented",
+   "what": "how funding follows support, and how knowledge makes letters better"
+  }
+ ],
+ "turn.ts LINE": [
+  {
+   "values": [
+    60
+   ],
+   "kind": "technical",
+   "what": "width of a printed line"
+  }
+ ],
+ "view.ts statusView": [
+  {
+   "values": [
+    4,
+    4
+   ],
+   "kind": "technical",
+   "what": "digits shown"
+  }
+ ],
+ "wow.ts SOURCE": [
+  {
+   "values": [
+    293.7,
+    27
+   ],
+   "kind": "measured",
+   "what": "where the signal came from",
+   "source": "Gray and Marvel 2001, ApJ 546, 1171; the position of one of the two beams"
+  },
+  {
+   "values": [
+    1800
+   ],
+   "kind": "model",
+   "what": "distance of the star named most often",
+   "source": "a candidate, not a finding: nothing ties the signal to this star, and its distance is disputed"
+  }
+ ],
+ "wow.ts replyToWow": [
+  {
+   "values": [
+    100,
+    10
+   ],
+   "kind": "invented",
+   "what": "research points and support for answering"
+  }
+ ],
+ "wow.ts staySilent": [
+  {
+   "values": [
+    0.15
+   ],
+   "kind": "invented",
+   "what": "share of the first attack averted by silence"
+  }
+ ],
+ "wow.ts EMISSION_ATTEMPTS": [
+  {
+   "values": [
+    64
+   ],
+   "kind": "technical",
+   "what": "tries to roll a history that fits the signal"
+  }
+ ],
+ "wow.ts source": [
+  {
+   "values": [
+    0.5
+   ],
+   "kind": "invented",
+   "what": "chance that the signal was sent by somebody"
+  }
+ ],
+ "wow.ts writeSender": [
+  {
+   "values": [
+    100,
+    0.5
+   ],
+   "kind": "invented",
+   "what": "the sender, where no history fits: its age and attitude"
+  }
+ ],
+ "wow.ts LINE": [
+  {
+   "values": [
+    70
+   ],
+   "kind": "technical",
+   "what": "width of a printed line"
+  }
+ ],
+ "wow.ts friendly": [
+  {
+   "values": [
+    100,
+    100
+   ],
+   "kind": "technical",
+   "what": "length of a quotation"
+  },
+  {
+   "values": [
+    100,
+    50
+   ],
+   "kind": "invented",
+   "what": "support and knowledge for an answer from the source"
+  }
+ ],
+ "wow.ts hostile": [
+  {
+   "values": [
+    20,
+    10
+   ],
+   "kind": "invented",
+   "what": "support and funding lost to hostile words"
+  }
+ ],
+ "research.ts EFFECTS": [
+  {
+   "values": [
+    0.6,
+    0.7
+   ],
+   "kind": "invented",
+   "what": "share of a blow that is left after a passive defence"
+  },
+  {
+   "values": [
+    0.1
+   ],
+   "kind": "invented",
+   "what": "ecological danger taken away by a technology"
+  },
+  {
+   "values": [
+    0.7,
+    0.5,
+    0.2
+   ],
+   "kind": "invented",
+   "what": "what each quiet technology leaves of our radio leakage"
+  },
+  {
+   "values": [
+    50
+   ],
+   "kind": "invented",
+   "what": "support lost to complete silence"
+  },
+  {
+   "values": [
+    0.175
+   ],
+   "kind": "technical",
+   "what": "kept in the save, read by no rule; a message travels at the speed of light"
+  },
+  {
+   "values": [
+    0.3,
+    0.4,
+    0.1
+   ],
+   "kind": "invented",
+   "what": "how far a technology takes the joining of biology and machines"
+  },
+  {
+   "values": [
+    0.001
+   ],
+   "kind": "invented",
+   "what": "danger of self-destruction that is left after it"
+  }
+ ],
+ "tech_tree.json tier": [
+  {
+   "kind": "invented",
+   "what": "step of the tree"
+  }
+ ],
+ "tech_tree.json min_generation": [
+  {
+   "kind": "invented",
+   "what": "first generation of a technology. For those that exist it follows their real date; for the rest it is ours"
+  }
+ ],
+ "tech_tree.json cost": [
+  {
+   "kind": "invented",
+   "what": "research points"
+  }
+ ],
+ "tech_tree.json passive_rp": [
+  {
+   "kind": "invented",
+   "what": "research points a generation"
+  }
+ ],
+ "tech_tree.json detection_bonus": [
+  {
+   "kind": "invented",
+   "what": "added to the chance of finding a new star"
+  }
+ ],
+ "star.ts youngAge": [
+  {
+   "values": [
+    0.75,
+    1.5,
+    50,
+    0.1,
+    0.9,
+    0.1,
+    10,
+    1000
+   ],
+   "kind": "invented",
+   "what": "age of a civilization of the crowded world in 1977, in hundreds of years: median near 2,200 years. Models expect the ones we can notice to be far older (Kipping, Frank, Scharf 2020, arXiv:2010.12358; Balbi, Cirkovic 2021, arXiv:2103.02923)"
+  }
+ ],
+ "help.ts ANSWERS": [
+  {
+   "values": [
+    5
+   ],
+   "kind": "technical",
+   "what": "numbers written as words"
+  }
+ ],
+ "worlds.ts WORLDS": [
+  {
+   "values": [
+    5,
+    5
+   ],
+   "kind": "invented",
+   "what": "civilizations to talk with for the contact victory; one is enough in the rare world"
+  },
+  {
+   "values": [
+    5600000,
+    500000
+   ],
+   "kind": "model",
+   "what": "mean lifetime of a civilization, in years, that goes with so many neighbours",
+   "source": "Westby, Conselice 2020, arXiv:2004.03968, the milder case: at least 928 civilizations in the Galaxy for a lifetime of a century, in proportion to it; spread over the systems within 159 light-years (docs: src/worlds.py)"
+  },
+  {
+   "values": [
+    0.85,
+    0.076
+   ],
+   "kind": "model",
+   "what": "share of the chance of the crowded world: about 17 living neighbours in the ancient one, 1.5 in the rare",
+   "source": "Westby, Conselice 2020, arXiv:2004.03968, the milder case: at least 928 civilizations in the Galaxy for a lifetime of a century, in proportion to it; spread over the systems within 159 light-years (docs: src/worlds.py)"
+  }
+ ],
+ "worlds.ts REMEMBERED_YEARS": [
+  {
+   "values": [
+    5000
+   ],
+   "kind": "invented",
+   "what": "how long after the end the dead are still found, in years"
+  }
+ ]
+}

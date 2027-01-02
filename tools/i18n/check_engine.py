@@ -100,6 +100,7 @@ RULES: List[Tuple[str, str, Any]] = [
     ("state.discoveries[].id", CODE, "discovery.{v}.title"),
     ("state.discoveries[].status", CODE, None),
     ("state.demo.scenario", CODE, None),
+    ("state.world", CODE, None),
     ("state.demo.still_in_flight[].kind", CODE, None),
     ("state.wow.*", CODE, None),
     ("state.genesis.worlds[].outcome", CODE, None),

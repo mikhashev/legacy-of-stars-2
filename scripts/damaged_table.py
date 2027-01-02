@@ -61,7 +61,7 @@ STATE = {"generation": 12, "start_year": 1977, "funding": 70, "research_points":
          "game_over_reason": "All is over.", "pledge_due_gen": 14, "leakage_multiplier": 1.25, "max_action_points": 3}
 #: Something in every part, and no more than that. What is inside a star, a song and a warning is damaged above.
 GAME: Dict[str, Any] = {
-    "seed": 71, "civ_seed_base": 72, "scenario": {"id": "first_300_years", "last_generation": 13}, "state": STATE,
+    "seed": 71, "civ_seed_base": 72, "world": "rare", "scenario": {"id": "first_300_years", "last_generation": 13}, "state": STATE,
     "flags": {"passive_defense_bonus": 1.5, "warning_time_bonus": 1, "has_solar_sails": True},
     "undiscovered": ["Vega", "Wolf 359"], "star_systems": [STAR, {"name": "Sirius", "distance": 8.6}, {"name": WOW_SOURCE_NAME, "distance": 1800, "is_wow_source": True}],
     "directors": [{"name": "Dr. Ada Young", "skills": {"diplomacy": 0.75, "science": 0.5, "administration": 0.25},

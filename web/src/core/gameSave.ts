@@ -18,11 +18,13 @@ import { readThreat, writeThreat } from "./threats";
 import { START_YEAR } from "./time";
 import { STAGES } from "./timeline";
 import { readWow, writeWow } from "./wow";
+import { CROWDED, WORLD_NAMES } from "./worlds";
 
 /** Nothing in it is shared with the game: what is played on does not change it. */
 export const writeGame = (game: Game): Record<string, unknown> => ({
   seed: game.seed,
   civ_seed_base: game.civ_seed_base,
+  world: game.world,
   scenario: game.scenario && { ...game.scenario },
   state: { ...game.state, game_over_reason: english(game.state.game_over_reason) },
   flags: { ...game.flags },
@@ -110,7 +112,9 @@ export function readGame(data: GameData, stream: PyRandom, program: unknown, ent
   const saved = new Saved(program, "program");
   const seed = saved.orNull("seed", saved.count);
   const historySeed = saved.raw("civ_seed_base") === undefined ? seed : saved.orNull("civ_seed_base", saved.whole);
-  const game = emptyGame(data, stream, seed, historySeed ?? entropy());
+  /** Before there was a choice all games were played in this one. */
+  const world = saved.raw("world") === undefined ? CROWDED : saved.oneOf("world", WORLD_NAMES);
+  const game = emptyGame(data, stream, seed, historySeed ?? entropy(), world);
   /** One that is missing is empty; null is no part at all. */
   const part = (name: string): unknown => (saved.raw(name) === undefined ? {} : saved.raw(name));
 

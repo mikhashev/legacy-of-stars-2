@@ -294,7 +294,8 @@ def _apply(state: CivState, event: CivEvent) -> None:
 
 # ---------------------------------------------------------------------- generation
 def generate_timeline(rng: random.Random, origin_year: int, initial: CivState,
-                      horizon_year: int, first_change_year: Optional[int] = None) -> CivTimeline:
+                      horizon_year: int, first_change_year: Optional[int] = None,
+                      lifetime: Optional[int] = None) -> CivTimeline:
     """Roll one civilization's whole history, deterministically from `rng`.
 
     `initial` is the state the timeline starts from; `origin_year` is the year the civilization
@@ -314,6 +315,8 @@ def generate_timeline(rng: random.Random, origin_year: int, initial: CivState,
     `START_YEAR` for civilizations its own roll declared alive in 1977, so a timeline can never
     contradict the state the game already shows. Stage events are unaffected (they are implied by
     the age and by `initial.stage`).
+
+    `lifetime`, in years, puts one danger a century in the place of the table (`src/worlds.py`).
     """
     origin_year = int(origin_year)
     horizon_year = int(horizon_year)
@@ -344,7 +347,7 @@ def generate_timeline(rng: random.Random, origin_year: int, initial: CivState,
             stage = CivilizationStage[stage_events[next_stage_index].value]
             next_stage_index += 1
 
-        if rng.random() < EXTINCTION_HAZARD_PER_CENTURY[stage.name]:
+        if rng.random() < (EXTINCTION_HAZARD_PER_CENTURY[stage.name] if lifetime is None else 100 / lifetime):
             low = max(century_start + 1, start_year)
             died_year = rng.randrange(low, century_end + 1)
             events.append(CivEvent(died_year, "extinct",

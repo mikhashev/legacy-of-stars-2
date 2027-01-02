@@ -12,6 +12,7 @@ import { starView } from "../../../src/core/starView";
 import { text } from "../../../src/core/textkeys";
 import { NOBODY, timeline, type CivEvent } from "../../../src/core/timeline";
 import { gameInTypeScript, ratesInTypeScript, type StarTable } from "./starTable";
+import { WORLDS } from "../../../src/core/worlds";
 
 const TABLE = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../fixtures/core/stars.json"), "utf8")) as StarTable;
 
@@ -135,7 +136,7 @@ describe("a letter", () => {
 
 describe("a star in a save", () => {
   it("comes back the same", () => {
-    const star = newStar({ name: "Vega", distance: 25.04, spectral_type: "A0V" }, new PyRandom(1), 1);
+    const star = newStar({ name: "Vega", distance: 25.04, spectral_type: "A0V" }, new PyRandom(1), 1, WORLDS.crowded);
     star.pending_responses = [[text("bank.reply.017", "We hear you."), 5]];
     star.received_messages = ["Words of an old save.", text("bank.reply.018", "Again.", { system: "Vega" })];
     const again = readStar(JSON.parse(JSON.stringify(writeStar(star))) as object);

@@ -30,6 +30,7 @@ export type Draw =
 export interface Start {
   seed?: number;
   scenario?: string;
+  world?: string;
   /** A game begun from a save, whose stream is then seeded with `rng`. */
   save?: Json;
   rng?: number;

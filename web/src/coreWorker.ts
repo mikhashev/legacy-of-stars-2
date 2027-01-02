@@ -14,10 +14,10 @@ const entropy = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!;
 const session = new Session(GAME_DATA, new PyRandom(entropy()), { entropy, now: () => new Date() });
 
 /** Strings in, JSON text out, as `los_call` of `worker.ts`. */
-function call({ method, args: [a = "", b = ""] }: WorkerRequest): string {
+function call({ method, args: [a = "", b = "", c = ""] }: WorkerRequest): string {
   switch (method) {
     case "new_game":
-      return session.newGame({ seed: a ? Number(a) : null, scenario: b || null });
+      return session.newGame({ seed: a ? Number(a) : null, scenario: b || null, world: c || null });
     case "load":
       try {
         return session.load(a);

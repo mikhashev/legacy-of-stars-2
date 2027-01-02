@@ -14,6 +14,7 @@ import { clearCivilization, newStar, rollCivilization, rollProfile, stateOfField
 import { english, ref, text, type Words } from "./textkeys";
 import { START_YEAR, centiLightYears, oneWayGenerations, roundTripGenerations, yearOfGeneration } from "./time";
 import { HORIZON_YEARS, rollTimeline } from "./timeline";
+import { WORLDS } from "./worlds";
 
 /** Earth's answer where the player wrote none. */
 export const STANDARD_REPLY = text(
@@ -79,12 +80,13 @@ function source(game: Game): Star {
     return known;
   }
   const { stream, civ_seed_base: base } = game;
-  const star = newStar(SOURCE, stream, base);
+  const world = WORLDS[game.world];
+  const star = newStar(SOURCE, stream, base, world);
   star.has_civilization = stream.chance(0.5);
   if (star.has_civilization) {
-    rollCivilization(star, stream, base);
+    rollCivilization(star, stream, base, world);
     const salt = `wow_emission:${base}`;
-    for (let attempt = 1; attempt <= EMISSION_ATTEMPTS && !couldSend(star); attempt += 1) rollProfile(star, new PyRandom(`${salt}:${attempt}`), base);
+    for (let attempt = 1; attempt <= EMISSION_ATTEMPTS && !couldSend(star); attempt += 1) rollProfile(star, new PyRandom(`${salt}:${attempt}`), base, world);
     if (!couldSend(star)) writeSender(star, `${salt}:fallback`);
   } else clearCivilization(star);
   star.is_wow_source = true;

@@ -633,6 +633,7 @@
   "event.bonus.intuition": "The director's intuition pays off: research +{rp} points.",
   "event.briefing": "The analyst's briefing: the programme has been idle for {idle_generations, plural, one {# generation} other {# generations}}.\n{briefing}",
   "event.victory.contact": "A network of first contacts: you are in touch with {count} civilizations ({systems, list}). Humanity is no longer alone in the dark.\nThe programme goes on: keep these ties, warn your neighbours of danger, or look for the answer to the great question.",
+  "event.victory.contact_one": "First contact: {systems, list} has answered. In a world as empty as this one voice is enough: humanity is not alone.\nThe programme goes on.",
   "event.victory.fermi": "After {generations, plural, one {# generation} other {# generations}} humanity has gathered enough evidence to offer an answer to the Fermi question:\n\n{answer}\n\nEvidence: extinctions {extinction}, hostile encounters {hostile}, peaceful contacts {peaceful}, Great Filter {great_filter}; {total} of 15 in all.\nThe game goes on.",
   "fermi.reason.hostile_launch": "a hostile launch from {system, star}",
   "fermi.reason.attack_struck": "the strike from {system, star} landed on Earth",

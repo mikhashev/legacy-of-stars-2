@@ -1,5 +1,5 @@
 /** What the action `help` answers: `src/ui_text.py`. The interface has its own help, in both languages. */
-const WORDS: Record<number, string> = { 3: "three", 4: "four", 5: "five" };
+const ANSWERS: Record<number, string> = { 1: "a reply from one living civilization", 5: "replies from five living civilizations" };
 
 /** `contacts`: how many living civilizations have to answer for the contact victory. */
 export const helpText = (contacts: number): string => `
@@ -58,7 +58,7 @@ INTEGRATION (THE GREAT FILTER)
   Tier 5 requires 40% integration.
 
 VICTORY AND DEFEAT
-  Contact victory: replies from ${WORDS[contacts] ?? contacts} living civilizations.
+  Contact victory: ${ANSWERS[contacts]}.
   Philosophical victory: 15 pieces of Fermi Paradox evidence (swan songs, hostile
   encounters, first replies, integration technologies, resolved philosophical crises,
   Genesis outcomes). Both victories let the game continue.

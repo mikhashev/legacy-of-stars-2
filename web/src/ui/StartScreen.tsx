@@ -1,15 +1,19 @@
 /**
  * The title: the game's name, the demo slice as the one obvious way in, a full game for
  * anyone who wants another sky, the saves of this browser, and the assumption this universe
- * is built on, said as an assumption (DEMO_PLAN 5.9).
+ * is built on, said as an assumption (DEMO_PLAN 5.9). How many neighbours a full game has is the
+ * player's choice; the demo is always played in the crowded world.
+ * i18n-keys: world.*, assumption.world.*
  */
 import { useEffect, useState } from "preact/hooks";
 import { DEMO_SCENARIO } from "../debug";
+import { WORLD_NAMES } from "../core/worlds";
 import { LANGUAGES, type Lang, getLang, setLang, t } from "../i18n/index";
 import { listSaves, type SaveMeta } from "../saves";
 import { resolveSeed, seedPreview } from "../seed";
 import type { Store } from "../store";
-import { ImportButton, LANGUAGE_NAMES, SaveList, Sheets } from "./Sheets";
+import type { WorldName } from "../types";
+import { ImportButton, LANGUAGE_NAMES, SaveList, Sheets, assumptionOf } from "./Sheets";
 import { Rich } from "./text";
 import { Toast } from "./Toast";
 
@@ -38,6 +42,7 @@ export function StartScreen({ store }: { store: Store }) {
   }, [store]);
 
   const [seed, setSeed] = useState("");
+  const [world, setWorld] = useState<WorldName>("crowded");
   const [saves, setSaves] = useState<SaveMeta[]>(() => listSaves());
   const busy = store.state.busy;
   const preview = seedPreview(seed);
@@ -47,7 +52,7 @@ export function StartScreen({ store }: { store: Store }) {
 
   const startFull = (): void => {
     const trimmed = seed.trim();
-    void store.newGame(trimmed === "" ? undefined : resolveSeed(trimmed));
+    void store.newGame(trimmed === "" ? undefined : resolveSeed(trimmed), undefined, world);
   };
 
   return (
@@ -69,6 +74,20 @@ export function StartScreen({ store }: { store: Store }) {
 
         <section class="title-part">
           <h2 class="section-label">{t("title.full_game")}</h2>
+          <fieldset class="world-choice" data-testid="world">
+            <legend class="title-note">{t("title.world")}</legend>
+            <div class="world-options">
+              {WORLD_NAMES.map((name) => (
+                <label key={name} class="world-option">
+                  <input type="radio" name="world" value={name} checked={name === world} data-testid={`world-${name}`} onChange={() => setWorld(name)} />
+                  <span>{t(`world.${name}`)}</span>
+                </label>
+              ))}
+            </div>
+            <p class="title-note" data-testid="world-note" aria-live="polite">
+              {t(`world.${world}.note`)}
+            </p>
+          </fieldset>
           <div class="field-row">
             <input
               type="text"
@@ -107,7 +126,7 @@ export function StartScreen({ store }: { store: Store }) {
           </button>
         </nav>
         <p class="title-assumption" data-testid="assumption">
-          <Rich k="assumption.line" />
+          <Rich k={assumptionOf(world)} />
         </p>
       </div>
 

@@ -54,6 +54,7 @@ from src.integration_progress import IntegrationProgress  # noqa: E402
 from src.philosophical_events import PhilosophicalEvents  # noqa: E402
 from src.swan_song_messages import SwanSong, SwanSongCategory  # noqa: E402
 from src.wow_signal_event import WOWSignalEvent  # noqa: E402
+from src.worlds import UnknownWorld  # noqa: E402
 
 OUT = ROOT / "web" / "tests" / "parity" / "recorded"
 DEFENSES = web_api.DEFENSES
@@ -230,7 +231,7 @@ class Game:
                 random.seed(start["rng"])
                 self._seen(self.session.load(json.dumps({"format_version": 1, "program": start["save"]})))
             elif start:
-                self._seen(self.session.new_game(seed=start.get("seed"), scenario=start.get("scenario")))
+                self._seen(self.session.new_game(seed=start.get("seed"), scenario=start.get("scenario"), world=start.get("world")))
             else:
                 random.seed(0)
         self._keep(None, None)
@@ -282,7 +283,7 @@ class Game:
             # The whole file, its indents and its order of keys included: for Python against Python.
             self._file = hashlib.sha512(text.encode("utf-8")).hexdigest()[:16]
             return {"ok": True}
-        except (RuntimeError, save_manager.SaveError, demo_scenario.ScenarioError) as error:
+        except (RuntimeError, save_manager.SaveError, demo_scenario.ScenarioError, UnknownWorld) as error:
             said = error.args[0]
             return {"ok": False, "message": str(error), **({"message_key": said.key} if isinstance(said, textkeys.Text) else {})}
 
@@ -489,9 +490,14 @@ def staged(stream: Stream, arrange: Callable[[engine.ContactProgram], Any], rng:
     return Game(stream, {"save": json.loads(json.dumps(session.program.to_dict())), "rng": rng})
 
 
-def style(name: str, opening: str, seed: Optional[int], until: int) -> Play:
+#: In this game of the rare world somebody answers, which wins it.
+RARE_ANSWER_SEED = 307
+
+
+def style(name: str, opening: str, seed: Optional[int], until: int, world: Optional[str] = None) -> Play:
     def play(stream: Stream) -> Game:
-        game = Game(stream, {"scenario": demo_scenario.SCENARIO_ID} if seed is None else {"seed": seed})
+        start = {"scenario": demo_scenario.SCENARIO_ID} if seed is None else {"seed": seed}
+        game = Game(stream, {**start, "world": world} if world else start)
         play_style(game, name, opening, seed or 0, until)
         return game
     return play
@@ -877,6 +883,10 @@ def games() -> Dict[str, Play]:
             found[f"short-{name}-{opening}"] = style(name, opening, 1 if opening == "silent" else 2, 13)
     for name, seed in LONG:
         found[f"long-{name}-{seed}"] = style(name, "reply" if seed % 2 else "silent", seed, 200)
+    for world in ("ancient", "rare"):
+        for number, name in enumerate(auto_playtest.STRATEGIES):
+            found[f"neighbours-{world}-{name}"] = style(name, "reply" if number % 2 else "silent", 300 + number, 80, world)
+    found["neighbours-rare-answer"] = style("balanced", "silent", RARE_ANSWER_SEED, 100, "rare")
     for seed in range(12):
         found[f"anything-{seed}"] = anything(seed, 13 if seed < 4 else 60, scenario=seed < 4)
     found.update({f"edge-{name}": edges(cases) for name, cases in EDGES.items()})

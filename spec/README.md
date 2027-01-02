@@ -7,6 +7,9 @@
   how a signal fades with distance, when a change in it is noticed) and for the time light takes to the planets;
   [signal_table.csv](signal_table.csv) is its table.
 - [rules.json](rules.json) lists every rule with its engine function, its theorems and its test.
+- [numbers.json](numbers.json) lists every number the TypeScript core writes: what it is, whether it is
+  `measured`, follows from `physics`, comes from a published `model`, is `invented` by us or only
+  `technical`, and its source. `web/tests/unit/core/numbers.test.ts` fails on a number without a row.
 
 `tests/test_time_spec.py` calls the real engine functions at every hundredth of a light-year from
 1 to 1,800 and compares them with the table, and the leakage rules with the second one. The

@@ -3,10 +3,12 @@ Static texts for the console interface: the help screen.
 """
 from .legacy_of_stars_v3 import CONTACT_VICTORY_GOAL
 
-_NUMBER_WORDS = {3: "three", 4: "four", 5: "five"}
-_CONTACT_VICTORY_GOAL_WORD = _NUMBER_WORDS.get(CONTACT_VICTORY_GOAL, str(CONTACT_VICTORY_GOAL))
+_ANSWERS = {1: "a reply from one living civilization", 5: "replies from five living civilizations"}
 
-HELP_TEXT = f"""
+
+def help_text(contacts: int) -> str:
+    """The help screen; `contacts`: how many have to answer for the contact victory."""
+    return f"""
 ================================================================
 LEGACY OF STARS - HOW TO PLAY
 ================================================================
@@ -62,7 +64,7 @@ INTEGRATION (THE GREAT FILTER)
   Tier 5 requires 40% integration.
 
 VICTORY AND DEFEAT
-  Contact victory: replies from {_CONTACT_VICTORY_GOAL_WORD} living civilizations.
+  Contact victory: {_ANSWERS[contacts]}.
   Philosophical victory: 15 pieces of Fermi Paradox evidence (swan songs, hostile
   encounters, first replies, integration technologies, resolved philosophical crises,
   Genesis outcomes). Both victories let the game continue.
@@ -75,3 +77,6 @@ KEYS
   The game autosaves after every generation; load from the start menu.
 ================================================================
 """
+
+
+HELP_TEXT = help_text(CONTACT_VICTORY_GOAL)

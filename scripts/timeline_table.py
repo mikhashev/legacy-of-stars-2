@@ -40,12 +40,13 @@ def of_games(seeds: Iterable[int]) -> Iterator[Dict[str, Any]]:
     for seed in seeds:
         random.seed(seed)
         engine.set_civ_seed_base(seed)
+        engine.set_world("crowded")
         for entry in STARS:
             rolled: List[Any] = []
 
-            def roll(rng: random.Random, origin: int, initial: CivState, horizon: int, first_change_year: int) -> CivTimeline:
+            def roll(rng: random.Random, origin: int, initial: CivState, horizon: int, first_change_year: int, lifetime=None) -> CivTimeline:
                 rolled.append([f"{seed}:{entry['name']}", horizon, first_change_year])
-                return civ_timeline.generate_timeline(rng, origin, initial, horizon, first_change_year)
+                return civ_timeline.generate_timeline(rng, origin, initial, horizon, first_change_year, lifetime)
             with mock.patch.object(engine, "generate_timeline", roll):
                 star = engine.StarSystem(**entry)
             if star.timeline:

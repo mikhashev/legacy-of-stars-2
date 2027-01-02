@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { PyRandom, type RandomState } from "../../src/core/random";
-import { CONTACT_GOAL } from "../../src/core/game";
+import { WORLDS } from "../../src/core/worlds";
 import { helpText } from "../../src/core/help";
 import { fixed, repr } from "../../src/core/python";
 import { refreshObservation } from "../../src/core/observed";
@@ -260,7 +260,7 @@ describe("every recorded game", () => {
 
   it("gives the same help", () => {
     const help = [...readGame("before-a-game").steps].find((step) => step.action?.[0] === "help")!;
-    expect((help.result as { message: string }).message).toBe(helpText(CONTACT_GOAL));
+    expect((help.result as { message: string }).message).toBe(helpText(WORLDS.crowded.contacts_goal));
   });
 
   it("dates every letter and every ark as the core does", () => {
