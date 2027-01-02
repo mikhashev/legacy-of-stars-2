@@ -475,7 +475,7 @@ export interface Discovery {
   id: string;
   /** Of publication. */
   year: number;
-  status: "measured" | "proved" | "claimed" | "refuted";
+  status: "measured" | "proved" | "claimed" | "disputed" | "refuted";
   /** Whether it acts in this game: a game keeps the entries it began with. */
   in_force: boolean;
   probe_report_year: number | null;

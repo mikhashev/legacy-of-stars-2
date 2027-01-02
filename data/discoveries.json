@@ -60,5 +60,38 @@
    {"cite": "Groszek et al. 2026, Science Advances 12, eaee0802", "url": "https://doi.org/10.1126/sciadv.aee0802"},
    {"cite": "Wang, Akan 2026, IEEE Commun. Surv. Tutor. 28, 3564", "url": "https://arxiv.org/abs/2501.03251"}
   ]
+ },
+ "radio_search": {
+  "year": 2020,
+  "status": "measured",
+  "sources": [
+   {"cite": "Price et al. 2020, AJ 159, 86", "url": "https://arxiv.org/abs/1906.07750"},
+   {"cite": "Margot et al. 2023, AJ 166, 206", "url": "https://arxiv.org/abs/2308.02712"},
+   {"cite": "Wright, Kanodia, Lubar 2018, AJ 156, 260", "url": "https://arxiv.org/abs/1809.07252"}
+  ]
+ },
+ "laser_search": {
+  "year": 2017,
+  "status": "measured",
+  "sources": [{"cite": "Tellis, Marcy 2017, AJ 153, 251", "url": "https://arxiv.org/abs/1704.02535"}]
+ },
+ "waste_heat_search": {
+  "year": 2022,
+  "status": "measured",
+  "sources": [
+   {"cite": "Suazo et al. 2022, MNRAS 512, 2988", "url": "https://arxiv.org/abs/2201.11123"},
+   {"cite": "Suazo et al. 2024, MNRAS 531, 695", "url": "https://arxiv.org/abs/2405.02927"},
+   {"cite": "Ren, Garrett, Siemion 2024 (arXiv)", "url": "https://arxiv.org/abs/2405.14921"},
+   {"cite": "Griffith et al. 2015, ApJS 217, 25", "url": "https://arxiv.org/abs/1504.03418"}
+  ]
+ },
+ "k2_18b_gases": {
+  "year": 2025,
+  "status": "disputed",
+  "sources": [
+   {"cite": "Madhusudhan et al. 2025, ApJL 983, L40", "url": "https://arxiv.org/abs/2504.12267"},
+   {"cite": "Taylor 2025, Res. Notes AAS 9", "url": "https://doi.org/10.3847/2515-5172/add881"},
+   {"cite": "Welbanks et al. 2025, Nature Astronomy 10, 234", "url": "https://doi.org/10.1038/s41550-025-02730-4"}
+  ]
  }
 }

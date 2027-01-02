@@ -38,16 +38,12 @@ const MEASURED: readonly (readonly [from: number, watts: number])[] = [
   [-Infinity, 9e12],
 ];
 
-/** What a technology brings our power to, in tenths of a type. */
-const POWER: readonly (readonly [technology: string, tenths: number])[] = [
-  ["stellar_engineering", 10],
-  ["fusion_propulsion", 8],
-];
+/** What our power comes to with fusion engines, in tenths of a type. More waits for the Solar System to be settled. */
+const WITH_FUSION = 8;
 
 export function earthStanding(view: Pick<ViewState, "year" | "technologies">): Standing {
   const has = (id: string) => view.technologies.researched.includes(id);
-  const gained = POWER.find(([id]) => has(id));
-  const watts = gained ? typePower(gained[1]) : BigInt(MEASURED.find(([from]) => view.year >= from)![1]);
+  const watts = has("fusion_propulsion") ? typePower(WITH_FUSION) : BigInt(MEASURED.find(([from]) => view.year >= from)![1]);
   return has("nano_ecological_swarm") ? standing(4, has("fusion_propulsion"), watts) : standing(3, view.year >= 1990, watts);
 }
 

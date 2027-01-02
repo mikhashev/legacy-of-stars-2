@@ -343,6 +343,7 @@ const strings: Record<string, string> = {
   "discoveries.status.measured": "measured",
   "discoveries.status.proved": "proved",
   "discoveries.status.claimed": "claimed, not reviewed yet",
+  "discoveries.status.disputed": "disputed",
   "discoveries.status.refuted": "refuted",
   "discoveries.limits": "What does not follow",
   "discoveries.game": "In the game",

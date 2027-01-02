@@ -6,6 +6,7 @@ it does in the game. A new one is an entry and its texts: nothing in the engine 
     status    measured   observed, or done in an experiment that passed review
               proved     a theorem that passed review
               claimed    published, not reviewed yet
+              disputed   published after review, and later work finds no sign of it
               refuted    found wrong; kept, so that old games still load
     question  optional: a decision for the programme, in the words of `philosophical_events.py`
               (`generations`, `chance`, `needs_technology`, `choices`); a choice may send a
@@ -23,7 +24,7 @@ from typing import Any, Dict, List
 from . import textkeys
 from .passive_leakage import PassiveLeakageSystem
 
-STATUSES = ("measured", "proved", "claimed", "refuted")
+STATUSES = ("measured", "proved", "claimed", "disputed", "refuted")
 DATA = Path(__file__).resolve().parents[1] / "data" / "discoveries.json"
 
 

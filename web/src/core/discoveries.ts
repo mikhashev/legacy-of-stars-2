@@ -12,7 +12,7 @@ import { centiLightYears, probeReportGenerations, yearOfGeneration } from "./tim
 export interface DiscoveryEntry {
   /** Of publication. */
   readonly year: number;
-  /** `measured`, `proved`, `claimed` or `refuted`; the last acts in no new game. */
+  /** `measured`, `proved`, `claimed`, `disputed` or `refuted`; the last acts in no new game. */
   readonly status: string;
   readonly question?: Question & { readonly needs_technology?: string; readonly report?: string };
 }

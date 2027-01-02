@@ -16,9 +16,9 @@ describe("the two scales", () => {
   });
 
   it("moves us by technologies that exist", () => {
-    for (const id of ["fusion_propulsion", "stellar_engineering", "nano_ecological_swarm"]) expect(tree.technologies.some((one) => one.id === id), id).toBe(true);
+    for (const id of ["fusion_propulsion", "nano_ecological_swarm"]) expect(tree.technologies.some((one) => one.id === id), id).toBe(true);
     expect(earth(2300, "fusion_propulsion")).toMatchObject({ rung: 3, type: 80, planet: { times: 100 } });
-    expect(earth(2300, "nano_ecological_swarm", "fusion_propulsion", "stellar_engineering")).toEqual({ rung: 4, next: true, type: 100, planet: { than: "same", times: 1 } });
+    expect(earth(2300, "nano_ecological_swarm", "fusion_propulsion")).toEqual({ rung: 4, next: true, type: 80, planet: { than: "less", times: 100 } });
   });
 
   it("has a place and words for every stage, later ones never lower, none with the power of a star", () => {
@@ -29,6 +29,7 @@ describe("the two scales", () => {
       const before = places[index - 1];
       if (before) expect(place.rung >= before.rung && place.type > before.type).toBe(true);
     });
+    expect(seen("INTERPLANETARY")!.planet).toEqual({ than: "same", times: 1 });
     expect(seen("INTERSTELLAR")!.planet).toEqual({ than: "more", times: 100 });
   });
 
