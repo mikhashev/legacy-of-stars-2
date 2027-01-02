@@ -344,7 +344,7 @@ const strings: Record<string, string> = {
   "world.ancient": "Ancient",
   "world.ancient.note": "As many neighbours, but they live for millions of years and nearly all are far ahead of us. Until we learn how to address them, letters go unanswered, and that takes dozens of generations. To win by contact, five civilizations have to answer.",
   "world.rare": "Almost none",
-  "world.rare.note": "One or two neighbours in the whole catalogue, and sometimes none. Of the three worlds this is the closest to the published estimates. Most games pass in silence, so one answer is enough to win by contact, as long as it is not from our own colony.",
+  "world.rare.note": "Usually one or two neighbours in the whole catalogue, sometimes none, rarely up to five. Of the three worlds this is the closest to the published estimates. Most games pass in silence, so one answer is enough to win by contact, as long as it is not from our own colony.",
   "title.seed": "Seed of the sky",
   "title.seed_placeholder": "any word or number; empty for a random sky",
   "title.seed_note": "The same seed always builds the same sky. No limit of twelve generations here.",
