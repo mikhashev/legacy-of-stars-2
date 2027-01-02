@@ -66,6 +66,8 @@ test("the language switch takes effect at once, without a reload, and is remembe
   await byId(page, "sheet-open-settings").click();
   const language = byId(page, "setting-language");
   await expect(language).toHaveAttribute("data-value", "en");
+  // Which build this is: the version, its commit and the day, the same in every language.
+  await expect(byId(page, "game-version")).toHaveText(/^Game version \d+\.\d+\.\d+\+[0-9a-f]{7,} · \d{4}-\d\d-\d\d$/);
   // A marker on the page object: a reload would lose it.
   await page.evaluate(() => ((window as unknown as { stayed: boolean }).stayed = true));
   await language.click();

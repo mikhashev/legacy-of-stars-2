@@ -205,7 +205,7 @@ self.addEventListener("fetch", (event) => {
 // `import.meta.env.BASE_URL` (bridge.ts / worker.ts), so this one setting is enough.
 const base = process.env["VITE_BASE"] || "/";
 
-/** What `window.__los.info().build` reports: the package version and the commit it was built from. */
+/** What the settings page and `window.__los.info().build` report: the package version and the commit it was built from. */
 function buildId(): string {
   const version = (JSON.parse(readFileSync(join(import.meta.dirname, "package.json"), "utf8")) as { version: string })
     .version;
@@ -218,13 +218,22 @@ function buildId(): string {
   }
 }
 
+/** The day of that commit, or of the build where there is no repository. */
+function buildDate(): string {
+  try {
+    return execSync("git show -s --format=%cs HEAD", { cwd: import.meta.dirname, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
 /** A build on the engine that is not the default one goes to a folder of its own, so both can be served and tested. */
 const core = chosenCore(process.env["LOS_CORE"]);
 
 export default defineConfig({
   base,
   plugins: [pyodideAssets(), serviceWorker()],
-  define: { __LOS_BUILD__: JSON.stringify(buildId()), __LOS_CORE__: JSON.stringify(core) },
+  define: { __LOS_BUILD__: JSON.stringify(buildId()), __LOS_BUILD_DATE__: JSON.stringify(buildDate()), __LOS_CORE__: JSON.stringify(core) },
   build: {
     outDir: core === DEFAULT_CORE ? "dist" : `dist-${core}`,
     target: "es2022",

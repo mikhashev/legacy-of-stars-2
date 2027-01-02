@@ -7,6 +7,7 @@
  */
 import type { ComponentChildren } from "preact";
 import { useRef, useState } from "preact/hooks";
+import { buildDay, buildName } from "../build";
 import { referenceKnown, withPeople } from "../engineText";
 import { LANGUAGES, type Lang, formatNumber, formatYear, getLang, glossaryEntries, hasKey, setLang, t } from "../i18n/index";
 import { lastChangeObservation } from "../messageFate";
@@ -602,6 +603,12 @@ export function SettingsControls({ store }: { store: Store }) {
       <button type="button" class="plain-button" onClick={() => store.resetHints()}>
         {t("settings.hints_again")}
       </button>
+      <p class="sheet-note" data-testid="game-version">
+        {t("settings.version")}{" "}
+        <Verbatim>
+          {buildName()} &middot; {buildDay()}
+        </Verbatim>
+      </p>
     </div>
   );
 }

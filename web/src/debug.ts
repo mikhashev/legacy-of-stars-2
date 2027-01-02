@@ -7,6 +7,7 @@
  * (`register`), and everything else only reads `debugParams`. With no parameter in the URL a
  * production build publishes nothing and wraps nothing.
  */
+import { buildName } from "./build";
 import { DEFAULT_CORE } from "../defaultCore";
 import type { CoreName, ViewState } from "./types";
 
@@ -162,7 +163,6 @@ declare global {
     __los?: LosDebug;
   }
   /** Set by vite.config.ts; absent under Vitest. */
-  const __LOS_BUILD__: string | undefined;
   const __LOS_CORE__: CoreName | undefined;
 }
 
@@ -214,10 +214,6 @@ function isReady(): boolean {
   return true;
 }
 
-function buildId(): string {
-  return typeof __LOS_BUILD__ === "string" ? __LOS_BUILD__ : import.meta.env.MODE;
-}
-
 function collectInfo(): LosInfo {
   const collected: Record<string, Record<string, unknown>> = {};
   for (const [name, provider] of providers) {
@@ -237,7 +233,7 @@ function collectInfo(): LosInfo {
     frameMs: null,
     gpu: typeof scene["gpu"] === "string" ? scene["gpu"] : null,
     engineReadyMs: app ? app.engineReadyMs() : null,
-    build: buildId(),
+    build: buildName(),
     core: debugParams.core,
     providers: collected,
   };

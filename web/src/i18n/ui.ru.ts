@@ -317,6 +317,7 @@ const strings: Record<string, string> = {
   "settings.on": "Включены",
   "settings.off": "Выключены",
   "settings.hints_again": "Показать подсказки заново",
+  "settings.version": "Версия игры",
   "sheet.discoveries.title": "Наука",
   "discoveries.intro": "Результаты науки, на которых стоит игра. Новые появляются в год публикации.",
   "discoveries.published": "{year, year} год · {status}",
