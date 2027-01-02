@@ -3,10 +3,9 @@
  * `window.__los`, the one hook tests and `npm run shot` look through.
  *
  * This module imports nothing of the app but the name of the default engine. The entry point
- * hands it what it needs
- * (`installDebug`), the scene and the audio layer add their own counters (`register`), and
- * everything else only reads `debugParams`. With no parameter in the URL a production build
- * publishes nothing and wraps nothing.
+ * hands it what it needs (`installDebug`), the scene and the audio layer add their own counters
+ * (`register`), and everything else only reads `debugParams`. With no parameter in the URL a
+ * production build publishes nothing and wraps nothing.
  */
 import { DEFAULT_CORE } from "../defaultCore";
 import type { CoreName, ViewState } from "./types";

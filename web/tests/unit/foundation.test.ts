@@ -45,7 +45,7 @@ describe("debug parameters", () => {
   it("nothing in the URL changes nothing", () => {
     expect(parseDebugParams("")).toEqual({
       seed: null, demo: false, gen: null, select: null, lang: null,
-      mute: false, ui: true, reduce: false, debug: false, any: false, core: "python",
+      mute: false, ui: true, reduce: false, debug: false, any: false, core: "ts",
     });
   });
 
@@ -53,7 +53,7 @@ describe("debug parameters", () => {
     const params = parseDebugParams("?demo=1&gen=9&select=Alpha%20Centauri&lang=ru&mute=1&ui=0&reduce=1&debug=1&seed=7");
     expect(params).toEqual({
       seed: 7, demo: true, gen: 9, select: "Alpha Centauri", lang: "ru",
-      mute: true, ui: false, reduce: true, debug: true, any: true, core: "python",
+      mute: true, ui: false, reduce: true, debug: true, any: true, core: "ts",
     });
   });
 
@@ -65,8 +65,8 @@ describe("debug parameters", () => {
   );
 
   it("takes the engine by name, and publishes nothing for it", () => {
-    expect(parseDebugParams("?core=ts")).toMatchObject({ core: "ts", any: false });
-    expect(parseDebugParams("?core=rust").core).toBe("python");
+    expect(parseDebugParams("?core=python")).toMatchObject({ core: "python", any: false });
+    expect(parseDebugParams("?core=rust").core).toBe("ts");
   });
 
   it("ignores values it does not know", () => {
