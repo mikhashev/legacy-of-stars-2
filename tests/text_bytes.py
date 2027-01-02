@@ -5,7 +5,8 @@ text a key must not move a byte of it. This module plays seeds through the web f
 fixed script and reduces every payload that crosses the boundary - the first `ViewState`, and
 every `PerformResult` with its events and its state - to its strings. The recording in
 `tests/data/text_bytes.json` was made from commit ce63cbf, before the first key existed, and made
-again on 2027-01-02, when the list of effects gained a line about how far our silence is heard.
+again on 2027-01-02, when the list of effects gained a line about how far our silence is heard,
+and on 2027-01-03: an undo no longer makes a star forget that its signal has reached us.
 
     python tests/text_bytes.py --record            # rewrite the recording (only from a tree
                                                    #   whose English is known to be the reference)

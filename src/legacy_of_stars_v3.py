@@ -1444,6 +1444,7 @@ class ContactProgram:
             return
         self.undiscovered.remove(name)
         system = self.add_star_system(entry, announce=False)
+        system.has_detected_earth = True      # what it sent has left the queue, and a loaded game knew it only from there
         shown = float(f"{system.distance:.1f}")
         self.emit("system_discovered",
                   textkeys.text("event.system_revealed",

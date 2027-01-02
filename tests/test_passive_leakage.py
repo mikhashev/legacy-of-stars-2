@@ -283,6 +283,16 @@ class UnlistedListenersTest(unittest.TestCase):
             again = ContactProgram.from_dict(p.to_dict(), offline=True)
             self.assertTrue(again.add_star_system(again._catalog_entry(self.NAME)).has_detected_earth, answer)
 
+    def test_loaded_on_the_way_what_it_sent_still_tells_that_it_has_found_us(self):
+        """An undo is a load too."""
+        for answer, arrive in (("information", "_deliver_pending_info_attacks"), ("laser_sail", "_reveal_launches")):
+            p, _ = self._program()
+            self._overheard(p, answer)
+            again = ContactProgram.from_dict(p.to_dict(), offline=True)
+            again.generation += 1
+            getattr(again, arrive)()
+            self.assertTrue(again.star_systems[self.NAME].has_detected_earth, answer)
+
     def test_who_lives_there_does_not_depend_on_when_the_star_is_found(self):
         p = ContactProgram(seed=4, offline=True)
         now = [p.unlisted_system(entry).to_dict() for entry in p._pending_catalog_entries()]

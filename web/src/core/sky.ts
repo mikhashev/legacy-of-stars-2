@@ -110,7 +110,9 @@ export function listSender(game: Game, name: string): void {
   const entry = pendingStars(game).find((candidate) => candidate.name === name);
   if (!entry) return;
   game.undiscovered = game.undiscovered.filter((other) => other !== name);
-  const { distance } = addStar(game, entry);
+  const star = addStar(game, entry);
+  star.has_detected_earth = true; // what it sent has left the queue, and a loaded game knew it only from there
+  const { distance } = star;
   game.stats.systems_discovered += 1;
   const shown = fixed(distance, 1);
   const words = `🔭 ${name} (${shown} LY) was not on our target list. It is now: something from there has reached us.`;
