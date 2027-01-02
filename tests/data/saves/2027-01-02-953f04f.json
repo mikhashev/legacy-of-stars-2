@@ -1,0 +1,1085 @@
+{
+  "format_version": 1,
+  "saved_at": "2027-01-02T17:27:40",
+  "label": "",
+  "generation": 8,
+  "year": 2152,
+  "director": "Dr. Emma Harris",
+  "game_over": false,
+  "program": {
+    "seed": 153832,
+    "civ_seed_base": 153832,
+    "world": "crowded",
+    "scenario": {
+      "id": "first_300_years",
+      "last_generation": 12
+    },
+    "state": {
+      "generation": 8,
+      "start_year": 1977,
+      "funding": 100,
+      "research_points": 191.08238815859562,
+      "message_quality": 1.45,
+      "public_support": 81.3944,
+      "knowledge_base": 25,
+      "game_over": false,
+      "game_over_reason": "",
+      "victory": false,
+      "philosophical_victory": false,
+      "self_destruct_risk": 0.0035,
+      "ecological_risk": 0.028,
+      "action_points": 5,
+      "max_action_points": 5,
+      "ap_modifier": 0,
+      "advisor_consulted_this_gen": false,
+      "broadcast_radius": 217.0,
+      "leakage_multiplier": 1.0,
+      "actions_this_generation": 0,
+      "idle_generations": 0,
+      "news_this_generation": 1,
+      "quiet_generations": 0,
+      "talks_this_generation": 0,
+      "talks_in_a_row": 0,
+      "pledge_due_gen": null,
+      "pledge_found": 0
+    },
+    "flags": {
+      "passive_defense_bonus": 1.0,
+      "warning_time_bonus": 0,
+      "has_backup_colonies": false,
+      "cloaking_active": false,
+      "ai_advisor_unlocked": false,
+      "can_contact_post_biological": false,
+      "ultimate_survival": false,
+      "has_solar_sails": false,
+      "has_laser_sails": false,
+      "message_delivery_speed": 1.0,
+      "von_neumann_defense_bonus": 1.0,
+      "has_fusion_propulsion": false,
+      "can_send_heavy_probes": false
+    },
+    "undiscovered": [
+      "Ross 248",
+      "Epsilon Eridani",
+      "Lacaille 9352",
+      "Ross 128",
+      "EZ Aquarii",
+      "61 Cygni",
+      "Procyon",
+      "Struve 2398",
+      "Groombridge 34",
+      "DX Cancri",
+      "Epsilon Indi",
+      "Tau Ceti",
+      "GJ 1061",
+      "YZ Ceti",
+      "Luyten's Star",
+      "Teegarden's Star",
+      "Kapteyn's Star",
+      "Lacaille 8760",
+      "Kruger 60",
+      "Wolf 1061",
+      "Van Maanen's Star",
+      "Gliese 1",
+      "Wolf 424",
+      "TZ Arietis",
+      "Gliese 687",
+      "Gliese 674",
+      "Gliese 876",
+      "GJ 1002",
+      "Gliese 412",
+      "Groombridge 1618",
+      "AD Leonis",
+      "Gliese 832",
+      "40 Eridani",
+      "70 Ophiuchi",
+      "Altair",
+      "Sigma Draconis",
+      "Gliese 570",
+      "Eta Cassiopeiae",
+      "36 Ophiuchi",
+      "82 G. Eridani",
+      "Delta Pavonis",
+      "Gliese 581",
+      "HD 219134",
+      "Gliese 667 C",
+      "Chara",
+      "61 Virginis",
+      "Zeta Tucanae",
+      "Xi Ursae Majoris",
+      "Gamma Leporis",
+      "Beta Comae Berenices",
+      "HD 102365",
+      "Delta Trianguli",
+      "Gliese 86",
+      "Beta Virginis",
+      "Denebola",
+      "Eta Bootis",
+      "HD 69830",
+      "TRAPPIST-1",
+      "55 Cancri",
+      "HD 40307",
+      "Capella",
+      "Upsilon Andromedae",
+      "Gamma Cephei",
+      "47 Ursae Majoris",
+      "Mu Arae",
+      "51 Pegasi",
+      "Castor",
+      "Tau Bootis",
+      "Iota Horologii",
+      "Rho Coronae Borealis",
+      "70 Virginis",
+      "Epsilon Reticuli",
+      "Pi Mensae",
+      "Beta Pictoris",
+      "HD 189733",
+      "Aldebaran",
+      "Regulus",
+      "HD 134987",
+      "HD 216437",
+      "HD 82943",
+      "HD 10180",
+      "HD 209458"
+    ],
+    "star_systems": [
+      {
+        "name": "Proxima Centauri",
+        "distance": 4.24,
+        "spectral_type": "M5.5V",
+        "ra": 217.43,
+        "dec": -62.68,
+        "has_civilization": true,
+        "civilization_age": 470.3966661668349,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": "LA",
+        "deception_level": 0.9312125868475905,
+        "civilization_type": "digital_ascended",
+        "civilization_attitude": 0.7705859157957369,
+        "knowledge": 0,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": "DIGITAL",
+        "extinct_years_ago": null,
+        "timeline": {
+          "origin_year": 1507,
+          "initial": {
+            "alive": true,
+            "stage": "DIGITAL",
+            "strategy": "LA",
+            "attitude": 0.7705859157957369,
+            "civ_type": "digital_ascended",
+            "deception": 0.9312125868475905,
+            "died_year": null
+          },
+          "events": [
+            {
+              "year": 2507,
+              "kind": "stage",
+              "value": "INTERPLANETARY"
+            }
+          ]
+        },
+        "observations": [],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Alpha Centauri",
+        "distance": 4.37,
+        "spectral_type": "G2V",
+        "ra": 219.9,
+        "dec": -60.83,
+        "has_civilization": true,
+        "civilization_age": 75.56499847631522,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": "LR",
+        "deception_level": 0.42193616049059063,
+        "civilization_type": "biological_pure",
+        "civilization_attitude": 0.2442117543013458,
+        "knowledge": 50.79976261135427,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": "EARLY_RADIO",
+        "extinct_years_ago": null,
+        "timeline": {
+          "origin_year": 1901,
+          "initial": {
+            "alive": true,
+            "stage": "EARLY_RADIO",
+            "strategy": "LR",
+            "attitude": 0.2442117543013458,
+            "civ_type": "biological_pure",
+            "deception": 0.42193616049059063,
+            "died_year": null
+          },
+          "events": [
+            {
+              "year": 2101,
+              "kind": "stage",
+              "value": "DIGITAL"
+            },
+            {
+              "year": 2901,
+              "kind": "stage",
+              "value": "INTERPLANETARY"
+            },
+            {
+              "year": 5975,
+              "kind": "extinct",
+              "value": {
+                "has_swan_song": false
+              }
+            }
+          ]
+        },
+        "observations": [
+          {
+            "year": 1977,
+            "observed_year": 1973,
+            "summary": "early radio era",
+            "summary_key": "dossier.obs.stage",
+            "summary_params": {
+              "stage": "EARLY_RADIO"
+            },
+            "changed": false
+          },
+          {
+            "year": 2027,
+            "observed_year": 2023,
+            "summary": "early radio era",
+            "summary_key": "dossier.obs.stage",
+            "summary_params": {
+              "stage": "EARLY_RADIO"
+            },
+            "changed": false
+          },
+          {
+            "year": 2052,
+            "observed_year": 2048,
+            "summary": "early radio era",
+            "summary_key": "dossier.obs.stage",
+            "summary_params": {
+              "stage": "EARLY_RADIO"
+            },
+            "changed": false
+          },
+          {
+            "year": 2102,
+            "observed_year": 2098,
+            "summary": "early radio era",
+            "summary_key": "dossier.obs.stage",
+            "summary_params": {
+              "stage": "EARLY_RADIO"
+            },
+            "changed": false
+          },
+          {
+            "year": 2127,
+            "observed_year": 2123,
+            "summary": "digital era",
+            "summary_key": "dossier.obs.stage",
+            "summary_params": {
+              "stage": "DIGITAL"
+            },
+            "changed": true
+          }
+        ],
+        "messages_sent": [
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 4,
+            "arrival_gen": 5,
+            "expected_reply_year": 2060,
+            "explanation_year": null,
+            "fate": "silent"
+          },
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 7,
+            "arrival_gen": 8,
+            "expected_reply_year": 2135,
+            "explanation_year": null,
+            "fate": "replied"
+          }
+        ],
+        "pending_responses": [],
+        "received_messages": [
+          "We answer once, cautiously. We are biological, mortal and few. Your 'Greetings from Earth. We seek peaceful contact.' suggests hope; hope is not a strategy. If you wish this exchange to continue, speak of your intentions and nothing of your location. We are watching 4.4 light-years of dark between us and we intend to keep it that way for now."
+        ],
+        "pending_response_refs": [],
+        "received_refs": [
+          {
+            "key": "bank.41028a",
+            "params": {
+              "earth_excerpt": "Greetings from Earth. We seek peaceful contact.",
+              "distance": 4.4
+            }
+          }
+        ]
+      },
+      {
+        "name": "Barnard's Star",
+        "distance": 5.96,
+        "spectral_type": "M4V",
+        "ra": 269.45,
+        "dec": 4.69,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 23.046807763968072,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [
+          {
+            "year": 2002,
+            "observed_year": 1996,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          },
+          {
+            "year": 2077,
+            "observed_year": 2071,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          },
+          {
+            "year": 2127,
+            "observed_year": 2121,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          }
+        ],
+        "messages_sent": [
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 5,
+            "arrival_gen": 6,
+            "expected_reply_year": 2089,
+            "explanation_year": null,
+            "fate": "silent"
+          }
+        ],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Lalande 21185",
+        "distance": 8.31,
+        "spectral_type": "M2V",
+        "ra": 165.83,
+        "dec": 35.97,
+        "has_civilization": true,
+        "civilization_age": 4031.0425898037133,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": "LB",
+        "deception_level": 0.5840444287443677,
+        "civilization_type": "biological_pure",
+        "civilization_attitude": 0.6926553450378734,
+        "knowledge": 27.671506258662085,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": "INTERPLANETARY",
+        "extinct_years_ago": null,
+        "timeline": {
+          "origin_year": -2054,
+          "initial": {
+            "alive": true,
+            "stage": "INTERPLANETARY",
+            "strategy": "LB",
+            "attitude": 0.6926553450378734,
+            "civ_type": "biological_pure",
+            "deception": 0.5840444287443677,
+            "died_year": null
+          },
+          "events": []
+        },
+        "observations": [
+          {
+            "year": 2127,
+            "observed_year": 2119,
+            "summary": "interplanetary era",
+            "summary_key": "dossier.obs.stage",
+            "summary_params": {
+              "stage": "INTERPLANETARY"
+            },
+            "changed": false
+          }
+        ],
+        "messages_sent": [
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 5,
+            "arrival_gen": 6,
+            "expected_reply_year": 2093,
+            "explanation_year": null,
+            "fate": "replied"
+          }
+        ],
+        "pending_responses": [],
+        "received_messages": [
+          "Your transmission arrived at Lalande 21185 carrying the sound of your breathing behind the mathematics. We noticed that first. We too are creatures of lungs and blood. We have sent back a map of our own seasons and a recording of an infant laughing, because that is what we would want to receive. Your tier-1 instruments may not resolve all of it. It does not matter. You are heard."
+        ],
+        "pending_response_refs": [],
+        "received_refs": [
+          {
+            "key": "bank.b73a79",
+            "params": {
+              "system": "Lalande 21185",
+              "tech_tier": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "Sirius",
+        "distance": 8.6,
+        "spectral_type": "A1V",
+        "ra": 101.29,
+        "dec": -16.72,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 9.222186737981772,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [
+          {
+            "year": 2102,
+            "observed_year": 2093,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          }
+        ],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Vega",
+        "distance": 25.0,
+        "spectral_type": "A0V",
+        "ra": 279.23,
+        "dec": 38.78,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 6.442974802357878,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [
+          {
+            "year": 2052,
+            "observed_year": 2027,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          }
+        ],
+        "messages_sent": [
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 4,
+            "arrival_gen": 5,
+            "expected_reply_year": 2102,
+            "explanation_year": null,
+            "fate": "silent"
+          }
+        ],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Fomalhaut",
+        "distance": 25.1,
+        "spectral_type": "A3V",
+        "ra": 344.41,
+        "dec": -29.62,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 9.222186737981772,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [
+          {
+            "year": 2102,
+            "observed_year": 2077,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          }
+        ],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Pollux",
+        "distance": 33.8,
+        "spectral_type": "K0III",
+        "ra": 116.33,
+        "dec": 28.03,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 9.222186737981772,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [
+          {
+            "year": 2102,
+            "observed_year": 2068,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          }
+        ],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Arcturus",
+        "distance": 36.7,
+        "spectral_type": "K1.5III",
+        "ra": 213.92,
+        "dec": 19.18,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 22.58034704162386,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [
+          {
+            "year": 2002,
+            "observed_year": 1965,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          },
+          {
+            "year": 2077,
+            "observed_year": 2040,
+            "summary": "No artificial signals.",
+            "summary_key": "dossier.obs.no_signals",
+            "summary_params": {},
+            "changed": false
+          }
+        ],
+        "messages_sent": [
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 6,
+            "arrival_gen": 8,
+            "expected_reply_year": 2176,
+            "explanation_year": 2102,
+            "fate": "nobody"
+          },
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 7,
+            "arrival_gen": 9,
+            "expected_reply_year": 2201,
+            "explanation_year": 2127,
+            "fate": "nobody"
+          }
+        ],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Wolf 359",
+        "distance": 7.86,
+        "spectral_type": "M6V",
+        "ra": 164.12,
+        "dec": 7.01,
+        "has_civilization": true,
+        "civilization_age": 4452.353307147143,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": "LB",
+        "deception_level": 0.8407529009371757,
+        "civilization_type": "digital_ascended",
+        "civilization_attitude": 0.7675797021093735,
+        "knowledge": 20,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": "INTERPLANETARY",
+        "extinct_years_ago": null,
+        "timeline": {
+          "origin_year": -2475,
+          "initial": {
+            "alive": true,
+            "stage": "INTERPLANETARY",
+            "strategy": "LB",
+            "attitude": 0.7675797021093735,
+            "civ_type": "digital_ascended",
+            "deception": 0.8407529009371757,
+            "died_year": null
+          },
+          "events": [
+            {
+              "year": 2125,
+              "kind": "strategy",
+              "value": "LBA"
+            },
+            {
+              "year": 2125,
+              "kind": "attitude",
+              "value": 0.8675797021093735
+            }
+          ]
+        },
+        "observations": [],
+        "messages_sent": [
+          {
+            "text": "Greetings from Earth. We seek peaceful contact.",
+            "generation": 5,
+            "arrival_gen": 6,
+            "expected_reply_year": 2093,
+            "explanation_year": null,
+            "fate": "replied"
+          }
+        ],
+        "pending_responses": [],
+        "received_messages": [
+          "Signal acknowledged. We are the continuation of a people who once had bodies around Wolf 359. We compute now, but the pattern that answers you is the one that learned wonder as a child. Your phrase 'Greetings from Earth. We seek peaceful contact.' has been copied into eleven million minds simultaneously; all of them are pleased. Attached: proofs you will enjoy, and a request that you describe colour to us again. We remember it imperfectly."
+        ],
+        "pending_response_refs": [],
+        "received_refs": [
+          {
+            "key": "bank.25c423",
+            "params": {
+              "system": "Wolf 359",
+              "earth_excerpt": "Greetings from Earth. We seek peaceful contact."
+            }
+          }
+        ]
+      },
+      {
+        "name": "Luyten 726-8",
+        "distance": 8.73,
+        "spectral_type": "M5.5V",
+        "ra": 24.76,
+        "dec": -17.95,
+        "has_civilization": true,
+        "civilization_age": 2619.922958730648,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": "LR",
+        "deception_level": 0.44005956801795804,
+        "civilization_type": "biological_pure",
+        "civilization_attitude": 0.25827490675825215,
+        "knowledge": 7.671506258662085,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": "INTERPLANETARY",
+        "extinct_years_ago": null,
+        "timeline": {
+          "origin_year": -643,
+          "initial": {
+            "alive": true,
+            "stage": "INTERPLANETARY",
+            "strategy": "LR",
+            "attitude": 0.25827490675825215,
+            "civ_type": "biological_pure",
+            "deception": 0.44005956801795804,
+            "died_year": null
+          },
+          "events": []
+        },
+        "observations": [
+          {
+            "year": 2127,
+            "observed_year": 2118,
+            "summary": "interplanetary era",
+            "summary_key": "dossier.obs.stage",
+            "summary_params": {
+              "stage": "INTERPLANETARY"
+            },
+            "changed": false
+          }
+        ],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Ross 154",
+        "distance": 9.69,
+        "spectral_type": "M3.5V",
+        "ra": 282.45,
+        "dec": -23.84,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 0,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      }
+    ],
+    "directors": [
+      {
+        "name": "Dr. James Brown",
+        "skills": {
+          "diplomacy": 0.8347141069402986,
+          "science": 0.5134601071014613,
+          "administration": 0.975035363669644
+        },
+        "traits": [
+          "Traditional",
+          "Visionary",
+          "Diplomatic"
+        ],
+        "generation": 1
+      },
+      {
+        "name": "Dr. William Miller",
+        "skills": {
+          "diplomacy": 0.7812075206346412,
+          "science": 0.7205045536317871,
+          "administration": 0.5321374271976173
+        },
+        "traits": [
+          "Cautious"
+        ],
+        "generation": 2
+      },
+      {
+        "name": "Dr. Benjamin Lewis",
+        "skills": {
+          "diplomacy": 0.6416677622837661,
+          "science": 0.9682353571361921,
+          "administration": 0.6762239065922752
+        },
+        "traits": [
+          "Analytical",
+          "Cautious",
+          "Efficient"
+        ],
+        "generation": 3
+      },
+      {
+        "name": "Dr. Mason Harris",
+        "skills": {
+          "diplomacy": 0.7487209590492057,
+          "science": 0.5442974802357878,
+          "administration": 0.983868341459753
+        },
+        "traits": [
+          "Cautious",
+          "Diplomatic",
+          "Bold"
+        ],
+        "generation": 4
+      },
+      {
+        "name": "Dr. Elijah Young",
+        "skills": {
+          "diplomacy": 0.8639918026956643,
+          "science": 0.8170255968988115,
+          "administration": 0.9063883351750983
+        },
+        "traits": [
+          "Direct",
+          "Cautious"
+        ],
+        "generation": 5
+      },
+      {
+        "name": "Dr. Ava Harris",
+        "skills": {
+          "diplomacy": 0.7751525664741165,
+          "science": 0.9222186737981772,
+          "administration": 0.9366864527843002
+        },
+        "traits": [
+          "Diplomatic",
+          "Efficient",
+          "Patient"
+        ],
+        "generation": 6
+      },
+      {
+        "name": "Dr. Benjamin Brown",
+        "skills": {
+          "diplomacy": 0.5466536266821665,
+          "science": 0.7671506258662084,
+          "administration": 0.9066005302385944
+        },
+        "traits": [
+          "Intuitive"
+        ],
+        "generation": 7
+      },
+      {
+        "name": "Dr. Emma Harris",
+        "skills": {
+          "diplomacy": 0.6726375367880562,
+          "science": 0.9024259768763486,
+          "administration": 0.9207074605052026
+        },
+        "traits": [
+          "Bold",
+          "Intuitive",
+          "Efficient"
+        ],
+        "generation": 8
+      }
+    ],
+    "technologies": {
+      "arecibo_telescope": {
+        "researched": true,
+        "is_legacy": true,
+        "chosen_doctrine": null
+      },
+      "drake_equation": {
+        "researched": true,
+        "is_legacy": true,
+        "chosen_doctrine": null
+      },
+      "signal_processing_basic": {
+        "researched": true,
+        "is_legacy": true,
+        "chosen_doctrine": null
+      },
+      "project_ozma": {
+        "researched": true,
+        "is_legacy": true,
+        "chosen_doctrine": null
+      },
+      "voyager_golden_record": {
+        "researched": true,
+        "is_legacy": true,
+        "chosen_doctrine": null
+      },
+      "global_education": {
+        "researched": true,
+        "is_legacy": false,
+        "chosen_doctrine": null
+      },
+      "seti_at_home": {
+        "researched": true,
+        "is_legacy": false,
+        "chosen_doctrine": null
+      },
+      "deep_space_network": {
+        "researched": true,
+        "is_legacy": false,
+        "chosen_doctrine": null
+      },
+      "optical_seti": {
+        "researched": true,
+        "is_legacy": false,
+        "chosen_doctrine": null
+      },
+      "kepler_database": {
+        "researched": true,
+        "is_legacy": false,
+        "chosen_doctrine": null
+      },
+      "ai_pattern_recognition": {
+        "researched": true,
+        "is_legacy": false,
+        "chosen_doctrine": null
+      }
+    },
+    "active_doctrines": [],
+    "pending_attack_warnings": [],
+    "leakage_history": [],
+    "pending_info_attacks": [],
+    "pending_launches": [],
+    "wow_signal": {
+      "decided": false,
+      "wow_replied": false,
+      "wow_reply_message": "",
+      "attack_damage_reduction": 0.0,
+      "outcome": null,
+      "wow_source_name": null
+    },
+    "swan_songs": {
+      "next_tech_discount": 0.0,
+      "swan_songs": []
+    },
+    "scanned_for_swan_song": [],
+    "integration": {
+      "integration_level": 0.0,
+      "integration_events": []
+    },
+    "discoveries": [
+      "light_speed",
+      "naked_singularity",
+      "six_body_limit"
+    ],
+    "probes": [],
+    "philosophical_events": {
+      "events": {
+        "biology_tech_gap": {
+          "has_triggered": false,
+          "chosen_option": null
+        },
+        "expansion_instinct": {
+          "has_triggered": false,
+          "chosen_option": null
+        },
+        "ai_consciousness": {
+          "has_triggered": false,
+          "chosen_option": null
+        },
+        "cosmic_purpose": {
+          "has_triggered": false,
+          "chosen_option": null
+        },
+        "mirror_civilization": {
+          "has_triggered": false,
+          "chosen_option": null
+        },
+        "naked_singularity": {
+          "has_triggered": false,
+          "chosen_option": null
+        }
+      }
+    },
+    "pending_philosophical_event": null,
+    "fermi_evidence": {
+      "extinction_evidence": 0,
+      "dark_forest_evidence": 0,
+      "cooperation_evidence": 6,
+      "great_filter_evidence": 0
+    },
+    "genesis": {
+      "unlocked": false,
+      "seeds_this_gen": 0,
+      "worlds": []
+    },
+    "stats": {
+      "messages_sent": 8,
+      "responses_received": 3,
+      "attacks_scheduled": 0,
+      "attacks_survived": 0,
+      "attacks_landed": 0,
+      "info_attacks": 0,
+      "swan_songs_found": 0,
+      "systems_discovered": 3,
+      "events_resolved": 0,
+      "techs_researched": 6,
+      "worlds_seeded": 0,
+      "passive_detections": 0,
+      "messages_replied": 3,
+      "messages_nobody": 2,
+      "messages_died_in_flight": 0,
+      "messages_silent": 3
+    },
+    "achievements": [],
+    "generation_log": [],
+    "game_over_reason_ref": null
+  }
+}
