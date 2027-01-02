@@ -2593,7 +2593,7 @@ or seek the answer to the ultimate question.
             if source is None:
                 continue
             if entry["attack_type"] == "genesis_fleet":
-                self.genesis.deliver_news(self)     # the same light: why they come, then that they do
+                self.genesis.deliver_news(self, source.name)     # the same light: why they come, then that they do
             if entry.get("news") is not None:
                 self.emit("crisis", textkeys.text("event.mirror.hostile", f"🪞 NEWS FROM {source.name}: {entry['news']}",
                                                   system=source.name, news=entry["news"]), system=source.name)

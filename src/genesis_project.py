@@ -231,9 +231,11 @@ class GenesisProject:
                 logging.info(f"GENESIS: {world.system_name} achieved Spaceflight")
                 self._resolve(world, game)
 
-    def deliver_news(self, game) -> None:
-        """What grown colonies had to say, heard once its light is here."""
+    def deliver_news(self, game, system_name: Optional[str] = None) -> None:
+        """What grown colonies (or the one named) had to say, heard once its light is here."""
         for world in list(self.seeded_worlds.values()):
+            if system_name is not None and world.system_name != system_name:
+                continue
             if (world.pending_greeting is not None and world.greeting_arrival_gen is not None
                     and game.generation >= world.greeting_arrival_gen):
                 self._deliver(world, game)

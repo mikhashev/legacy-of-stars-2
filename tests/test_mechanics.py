@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 os.environ.setdefault("LOS_OFFLINE", "1")
 
+from src.genesis_project import SeededWorld  # noqa: E402
 from src.legacy_of_stars_v3 import CivilizationStage, CONTACT_VICTORY_GOAL, ContactProgram  # noqa: E402
 from tests.light import see_launches  # noqa: E402
 
@@ -236,6 +237,24 @@ class GenesisTest(unittest.TestCase):
         self.assertEqual(p.pending_attack_warnings[0].attack_type, "genesis_fleet")
         self.assertEqual(p.fermi_evidence["dark_forest_evidence"], 3)  # +2 hostile creation, +1 launch
         self.assertEqual(p.genesis.to_dict()["worlds"][0]["outcome"], "hostile")
+
+    def test_the_fleet_of_one_colony_does_not_bring_the_news_of_another(self):
+        p = self._unlocked_program()
+        foe, friend = list(p.star_systems.values())[:2]
+        for system, roll in ((foe, 0.1), (friend, 0.9)):
+            system.distance = 20.0
+            world = p.genesis.seeded_worlds[system.name] = SeededWorld(system.name, 1)
+            world.evolution_stage, world.arrival_gen = 3, p.generation - 40
+            with mock.patch(GENESIS_RANDOM, return_value=roll):
+                p.genesis._resolve(world, p)
+        friend.received_messages = []
+        p.generation = p.genesis.seeded_worlds[foe.name].greeting_arrival_gen
+        support = p.public_support
+        p._reveal_launches()
+        self.assertEqual([w.source for w in p.pending_attack_warnings], [foe])
+        self.assertEqual((p.public_support, friend.received_messages), (support, []))
+        p.genesis.advance_generation(p)     # its own turn comes with the other colonies
+        self.assertEqual((p.public_support, len(friend.received_messages)), (support + 20, 1))
 
 
 class ActionPointModifierTest(unittest.TestCase):
