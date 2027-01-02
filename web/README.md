@@ -26,15 +26,15 @@ npm run build                        # engine.zip, typecheck, dist/
 npm run preview                      # http://localhost:4173
 ```
 
-Python 3.12+ must be on `PATH` as `python` (or set `PYTHON`). A `file://` page will not do:
-a worker needs a server.
+Python 3.12 must be on `PATH` as `python` (or set `PYTHON`): the build takes a newer one too,
+`npm run parity` only 3.12. A `file://` page will not do: a worker needs a server.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | engine.zip, then Vite with live reload on port 5173 |
 | `npm run typecheck` | `tsc --noEmit`, strict |
 | `npm run unit` | Vitest: `tests/unit/**`, pure modules, no browser |
-| `npm run parity` | The TypeScript core (`src/core/`) against games the Python engine plays and records; about a minute, needs Python. Fails on any way through the engine no game takes, unless `scripts/parity_gaps.txt` says why |
+| `npm run parity` | The TypeScript core (`src/core/`) against games the Python engine plays and records; about a minute on eight free cores and up to ten on one, needs Python 3.12. Fails on any way through the engine no game takes, unless `scripts/parity_gaps.txt` says why |
 | `npm run parity:many` | The big comparison: 2,500 games from seeds used nowhere else, a hundred of them 200 generations long; about four minutes. Fails on any difference, and when a thing the game can do was met too seldom |
 | `npm test` | Playwright: builds, serves on port 4173, runs `tests/**/*.spec.ts` |
 | `npm run shot -- --params "demo=1&gen=3&lang=ru" --out a.png` | one frame of the game |

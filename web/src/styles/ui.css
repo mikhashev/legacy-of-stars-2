@@ -435,6 +435,7 @@ kbd {
   color: var(--ink-body);
   pointer-events: none;
 }
+.term-tip.is-pinned { pointer-events: auto; }
 .term-tip-title {
   display: block;
   margin-bottom: calc(6 * var(--u));

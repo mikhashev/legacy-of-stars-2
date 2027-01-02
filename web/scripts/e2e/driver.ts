@@ -412,6 +412,7 @@ export async function decideWow(page: Page, answer: "reply" | "silent"): Promise
   if (answer === "reply") {
     await byId(page, "action-wow_reply").click();
     await page.locator('[data-testid="opening-option"][data-option="standard"]').click();
+    await byId(page, "opening-send").click();
   } else {
     await byId(page, "action-wow_silent").click();
   }

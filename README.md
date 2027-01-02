@@ -33,11 +33,12 @@ August 15, 1977 - the night of the WOW! signal - and asks whether Earth should r
 - After the first visit the game also works offline.
 
 The web version is the same game as the console's. Its rules are a TypeScript copy (`web/src/core/`)
-of the Python engine (`src/`) that answers the same to every action, and the older way, Python itself
-through [Pyodide](https://pyodide.org), is still there with `?core=python` in the address. The interface is Preact and the star map is a real 3D scene (Three.js) with the messages,
-fleets, Genesis arks and the leakage front animated off the engine's own event stream. Saves
-live in the browser (`localStorage`) with JSON export/import compatible with the console's
-`saves/*.json`. See [web/README.md](web/README.md) for the full architecture.
+of the Python engine (`src/`) that answers the same to every action; the older way, Python itself
+through [Pyodide](https://pyodide.org), is still there with `?core=python` in the address. The
+interface is Preact, and the star map is a real 3D scene (Three.js): messages, fleets, Genesis arks
+and the front of Earth's own radio leakage move on it as the engine reports them. Saves live in the
+browser and can be exported to a file that the console version opens, and the other way round. See
+[web/README.md](web/README.md) for the full architecture.
 
 Build and run it locally:
 
@@ -49,7 +50,7 @@ npm run preview    # http://localhost:4173 - a file:// page will not do
 ```
 
 ```bash
-npm run unit        # Vitest: the pure modules (map coordinates, animation timing, texts, research)
+npm run unit        # Vitest: modules without a browser (the TypeScript core, map, texts, research)
 npm test            # Playwright: full playthroughs, the 3D map, animations, desktop and phone layouts
 ```
 
@@ -124,8 +125,9 @@ python scripts/auto_playtest.py --runs 5 --seed 1     # headless playtest report
 cd web && npm run parity                              # the TypeScript core against the Python engine
 ```
 
-Every push to `main` runs the engine's tests, the Lean proofs and the front end's unit tests
-([web.yml](.github/workflows/web.yml)); the site is updated only if all of them pass.
+Every push to `main` runs the engine's tests, the Lean proofs, the comparison of the two engines and
+the front end's unit tests ([web.yml](.github/workflows/web.yml)); the site is updated only if all of
+them pass. The browser tests are run by hand before a release.
 
 **The rules are written twice for now.** The browser plays on the TypeScript core (`web/src/core/`), so
 it does not have to download Python. The core repeats exactly what the Python engine does: the same
@@ -171,7 +173,8 @@ legacy-of-stars-2/
 ├── scripts/
 │   ├── auto_playtest.py         # headless harness used by the tests
 │   ├── build_web_engine.py      # packs src/ + data/ into web/public/engine.zip
-│   └── make_web_fixtures.py     # builds web/tests/fixtures/*.json (fleet/reply/Genesis showcase saves)
+│   ├── make_web_fixtures.py     # builds web/tests/fixtures/*.json (fleet/reply/Genesis showcase saves)
+│   └── record_parity.py, record_many.py  # the Python games the TypeScript core is compared with
 ├── spec/                        # travel-time and signal rules proved in Lean, and the tables they print
 ├── tools/                       # text checks (i18n), the exoplanet download
 ├── tests/                       # unittest suites
@@ -182,14 +185,14 @@ legacy-of-stars-2/
 
 The engine is deliberately free of console I/O: it exposes the list of currently available
 actions, a structured event stream and a player-visible state snapshot, so a graphical or web
-front-end can be built on it without touching the rules - `src/web_api.py` and `web/` are exactly
-that, built on the same engine with no rule changes.
+front-end can be built on it without touching the rules. `src/web_api.py` and `web/` are exactly that.
 
 ## Status
 
-**v1.0 - playable release.** Every mechanic described above is implemented, reachable and covered
-by tests; complete games run headlessly without errors, both victories are achievable, and the
-game can be saved and resumed. Earlier development history and design notes live in
+**Complete and playable.** Every mechanic described above is implemented, reachable and covered by
+tests, both victories are achievable, and a game can be saved and resumed. The browser version is the
+one being developed; the console version plays by the same rules. Earlier history and design notes
+live in
 [docs/plans/development_roadmap.md](docs/plans/development_roadmap.md) and
 [docs/design/design_notes.md](docs/design/design_notes.md).
 

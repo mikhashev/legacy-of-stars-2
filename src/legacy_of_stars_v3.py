@@ -1362,7 +1362,7 @@ class ContactProgram:
             path = Path(getattr(self, "data_dir", DATA_DIR)) / "tech_tree.json"
             if not path.exists():
                 return {}
-            with open(path, "r") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 return {t["id"]: Technology(t) for t in data["technologies"]}
         except Exception as e:

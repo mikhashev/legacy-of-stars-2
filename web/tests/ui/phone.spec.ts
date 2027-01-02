@@ -56,6 +56,12 @@ for (const lang of LANGS) {
       await byId(page, "action-wow_reply").tap();
       await expectHandy(page, `${where}, the 1977 letter`);
       await byId(page, "opening-option").first().tap();
+      // The letter is read before it goes, and it is the letter that goes.
+      const letter = (await byId(page, "opening-text").innerText()).trim();
+      expect(letter.length).toBeGreaterThan(100);
+      await expectHandy(page, `${where}, the letter to send`);
+      await byId(page, "opening-send").tap();
+      await expect(page.locator(".opening .scene-quote")).toHaveText(letter);
       await byId(page, "opening-begin").tap();
       await atRest(page);
       await expectHandy(page, `${where}, sky`);
@@ -119,6 +125,50 @@ for (const lang of LANGS) {
     });
   }
 }
+
+test("an explanation opened by a tap is closed by a tap: on the word, on itself, anywhere else", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "lang=ru");
+  await byId(page, "start-demo").tap();
+  const terms = page.locator(".opening .term");
+  const tip = page.locator('[role="tooltip"]');
+  await terms.first().tap();
+  await expect(tip).toBeVisible();
+  await terms.first().tap();
+  await expect(tip, "a second tap on the word").toHaveCount(0);
+
+  await terms.first().tap();
+  await tip.tap();
+  await expect(tip, "a tap on the explanation").toHaveCount(0);
+
+  await terms.first().tap();
+  await expect(tip).toBeVisible();
+  await page.locator(".opening-title").tap();
+  await expect(tip, "a tap on plain text").toHaveCount(0);
+
+  // Another word: its explanation replaces the one on screen.
+  await terms.first().tap();
+  const first = await tip.innerText();
+  await terms.last().tap();
+  await expect(tip).toHaveCount(1);
+  expect(await tip.innerText()).not.toBe(first);
+  await page.locator(".opening").evaluate((el) => el.dispatchEvent(new Event("scroll")));
+  await expect(tip, "the page scrolled away from under it").toHaveCount(0);
+  await expect(page.locator("#app")).toHaveAttribute("data-phase", "opening");
+  expect(await pageErrors(page)).toEqual([]);
+});
+
+test("an empty letter cannot be sent from the page for one's own words", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "lang=ru");
+  await byId(page, "start-demo").tap();
+  await byId(page, "action-wow_reply").tap();
+  await page.locator('[data-testid="opening-option"][data-option="custom"]').tap();
+  await expect(byId(page, "opening-send")).toBeDisabled();
+  await page.locator(".scene textarea").fill("Мы здесь.");
+  await byId(page, "opening-send").tap();
+  await expect(page.locator(".opening .scene-quote")).toHaveText("Мы здесь.");
+});
 
 test("a window that grows past the compact width shows the three regions again", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });

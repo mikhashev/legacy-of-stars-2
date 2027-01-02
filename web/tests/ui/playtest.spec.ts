@@ -109,6 +109,7 @@ for (const lang of LANGS) {
     await open(page, `demo=1&lang=${lang}`);
     await byId(page, "action-wow_reply").click();
     await page.locator('[data-testid="opening-option"][data-option="standard"]').click();
+    await byId(page, "opening-send").click();
     await byId(page, "opening-begin").click();
     await atRest(page);
     const far = byId(page, "ribbon-item");

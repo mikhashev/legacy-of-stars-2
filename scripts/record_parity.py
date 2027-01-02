@@ -46,7 +46,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 from scripts import auto_playtest, damaged_table, star_table, threats_table, timeline_table, words_table  # noqa: E402
 from scripts.parity_paths import GAPS, NOT_MOVED, Paths, gaps  # noqa: E402
 from scripts.parity_scenes import NO_GAME, SAVES, RELEASES, SCENES, STREAMS, add_star, bury, empty, neighbour_of, rich, saved, settle  # noqa: E402
-from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, textkeys, web_api  # noqa: E402
+from src import civ_timeline, content, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, textkeys, web_api  # noqa: E402
 from src import legacy_of_stars_v3 as engine  # noqa: E402
 from src.attack_warning import ATTACK_TYPE_LABELS  # noqa: E402
 from src.content import ContentBank  # noqa: E402
@@ -1009,6 +1009,7 @@ def fingerprint() -> str:
 def record(name: str, out: Path) -> Dict[str, Any]:
     logging.disable(logging.CRITICAL)
     with Stream() as stream:
+        content._person_keys = None        # as in a fresh process: with one process a table has filled it
         paths().start()
         game = games()[name](stream)
         game.write(out / f"{name}.jsonl.gz")

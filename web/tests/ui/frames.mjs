@@ -93,11 +93,19 @@ function frames(views) {
         await page.click(testid("action-wow_reply"));
       },
     },
+    "opening-letter": {
+      run: async (page, base, lang) => {
+        await open(page, base, `seed=7&lang=${lang}`);
+        await page.click(testid("action-wow_reply"));
+        await page.click(`${testid("opening-option")}[data-option="standard"]`);
+      },
+    },
     "opening-result": {
       run: async (page, base, lang) => {
         await open(page, base, `seed=7&lang=${lang}`);
         await page.click(testid("action-wow_reply"));
         await page.click(`${testid("opening-option")}[data-option="standard"]`);
+        await page.click(testid("opening-send"));
         await page.waitForSelector(testid("opening-begin"));
       },
     },

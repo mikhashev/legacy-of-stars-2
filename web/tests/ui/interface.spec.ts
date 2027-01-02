@@ -231,6 +231,10 @@ test("a glossary term explains itself on hover, on keyboard focus and on tap", a
   await expect(tip).toHaveCount(0);
   await term.click();
   await expect(tip).toBeVisible();
+  await term.click();
+  await expect(tip, "a second click puts it away").toHaveCount(0);
+  await term.click();
+  await expect(tip).toBeVisible();
   const box = (await tip.boundingBox())!;
   const view = page.viewportSize()!;
   expect(box.x).toBeGreaterThanOrEqual(0);

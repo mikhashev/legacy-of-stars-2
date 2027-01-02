@@ -12,10 +12,12 @@ import { PRINTOUT } from "./StartScreen";
 import { EngineText, Rich } from "./text";
 import { Toast } from "./Toast";
 
-type ComposerStep = "choices" | "custom" | "draft";
+type ComposerStep = "choices" | "standard" | "custom" | "draft";
 
 /** The engine truncates a custom reply here (`web_api.WOW_MESSAGE_LIMIT`). */
 const MESSAGE_LIMIT = 500;
+/** What the engine sends when it is given no text (`DEFAULT_REPLY_MESSAGE`). */
+const STANDARD_REPLY_KEY = "wow.standard_reply";
 /** What the engine grants at once for each choice (`_do_wow_reply`, `_do_wow_silent`). */
 const REPLY_RESEARCH_POINTS = 100;
 const REPLY_SUPPORT_POINTS = 10;
@@ -222,7 +224,7 @@ export function OpeningScene({ view, store }: { view: ViewState; store: Store })
             {step === "choices" && (
               <ul class="choice-list">
                 <li>
-                  <button type="button" class="choice" data-testid="opening-option" data-option="standard" onClick={() => send("")}>
+                  <button type="button" class="choice" data-testid="opening-option" data-option="standard" onClick={() => setStep("standard")}>
                     <span class="choice-head">
                       <span class="choice-name">{t("opening.standard")}</span>
                     </span>
@@ -247,6 +249,11 @@ export function OpeningScene({ view, store }: { view: ViewState; store: Store })
                 </li>
               </ul>
             )}
+            {step === "standard" && (
+              <blockquote class="scene-quote" data-testid="opening-text">
+                {t(STANDARD_REPLY_KEY)}
+              </blockquote>
+            )}
             {step === "custom" && (
               <>
                 <textarea
@@ -262,7 +269,7 @@ export function OpeningScene({ view, store }: { view: ViewState; store: Store })
               </>
             )}
             {step === "draft" && (
-              <blockquote class="scene-quote" {...(draftKnown ? {} : { "data-i18n-fallback": true })}>
+              <blockquote class="scene-quote" data-testid="opening-text" {...(draftKnown ? {} : { "data-i18n-fallback": true })}>
                 {draft}
               </blockquote>
             )}
@@ -271,7 +278,14 @@ export function OpeningScene({ view, store }: { view: ViewState; store: Store })
                 <span class="act-label">{t(step === "choices" ? "dialog.cancel" : "handover.back")}</span>
               </button>
               {step !== "choices" && (
-                <button type="button" class="act is-recommended" data-testid="opening-send" onClick={() => send(step === "custom" ? customText : draft)}>
+                <button
+                  type="button"
+                  class="act is-recommended"
+                  data-testid="opening-send"
+                  // An empty letter would go as the standard text, which the player has not been shown here.
+                  disabled={step === "custom" && !customText.trim()}
+                  onClick={() => send(step === "standard" ? "" : step === "custom" ? customText : draft)}
+                >
                   <span class="act-label">{t("dialog.send")}</span>
                 </button>
               )}
