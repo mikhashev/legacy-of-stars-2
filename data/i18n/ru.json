@@ -595,6 +595,7 @@
   "effect.crisis_research": "Кризис интеграции: приток очков исследований −15 %",
   "effect.integrated": "Высокая интеграция: риск самоуничтожения −30 %",
   "effect.leakage_reduced": "[[leakage|Радиоутечка]] снижена на {percent} %",
+  "effect.leakage_heard": "{reach, select, 0 {Последнюю перемену там ещё никто не услышал} other {Последнюю перемену слышно до {reach} [[light_year|световых лет]]; дальше Земля звучит по-прежнему}}",
   "effect.doctrine": "Доктрина: {doctrine, key, doctrine.}",
   "effect.doctrine_unlisted": "Доктрина: {name}",
   "log.focus_research": "Наблюдение: {system, star}",

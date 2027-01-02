@@ -9,7 +9,9 @@ Based on scientific research:
 
 Model (v1.1): Earth's transmissions have been expanding as a sphere since the first
 high-power broadcasts of the 1930s, one light-year per year. Technology no longer
-changes how far the front has travelled - it only changes how loud we are inside it.
+changes how far the front has travelled - it only changes how loud we are inside it, and
+that change travels at the same speed: a listener d light-years away hears the Earth of
+d years ago, loud or quiet as it was then.
 """
 
 import math
@@ -89,12 +91,12 @@ class PassiveLeakageSystem:
         """
         Chance that one listening civilization notices Earth this generation.
 
-            p = BASE_DETECTION * loudness(year) * leakage_multiplier * min(1, (10 / d)^2)
+            p = BASE_DETECTION * loudness(year - d) * leakage_multiplier * min(1, (10 / d)^2)
 
         Args:
             distance: Distance to the system in light-years
             year: Current in-game year
-            leakage_multiplier: Leakage mitigation multiplier (0.0 to 1.0)
+            leakage_multiplier: Leakage mitigation multiplier (0.0 to 1.0) of the year they hear
 
         Returns:
             Probability 0.0-1.0
@@ -103,7 +105,7 @@ class PassiveLeakageSystem:
             falloff = 1.0
         else:
             falloff = min(1.0, (REFERENCE_LY / float(distance)) ** 2)
-        return self.base_detection_chance * self.loudness(year) * leakage_multiplier * falloff
+        return self.base_detection_chance * self.loudness(float(year) - float(distance)) * leakage_multiplier * falloff
 
     def get_leakage_multiplier(self, researched_techs: Dict) -> float:
         """

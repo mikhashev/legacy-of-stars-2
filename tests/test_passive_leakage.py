@@ -164,6 +164,56 @@ class DelayedInformationAttackTest(unittest.TestCase):
         self.assertEqual(ContactProgram.from_dict({}, offline=True).pending_info_attacks, [])
 
 
+class SilenceTravelsTest(unittest.TestCase):
+    def setUp(self):
+        self.program = ContactProgram(seed=4, offline=True)
+        self.program.generation = 7                                                       # 2127
+
+    def _heard(self, distance, generation):
+        self.program.generation = generation
+        return self.program.leakage_heard_from(distance)
+
+    def test_each_change_reaches_a_listener_in_its_own_year(self):
+        p = self.program
+        p._apply_tech_special_effect(p.technologies["radio_silence_protocol"])
+        p.generation = 8
+        p._apply_tech_special_effect(p.technologies["dark_forest_protocol"])
+        self.assertEqual([self._heard(40.0, g) for g in range(7, 12)], [1.0, 1.0, 0.5, 0.0, 0.0])
+        self.assertEqual([self._heard(50.0, g) for g in range(7, 12)], [1.0, 1.0, 0.5, 0.0, 0.0])
+        self.assertEqual([self._heard(50.1, g) for g in range(7, 12)], [1.0, 1.0, 1.0, 0.5, 0.0])
+
+    def test_loudness_is_that_of_the_year_the_radio_left(self):
+        leakage = self.program.leakage_system
+        self.assertEqual(leakage.calculate_detection_probability(10.0, 2010, 1.0), BASE_DETECTION)
+        self.assertLess(leakage.calculate_detection_probability(10.0, 2011, 1.0), BASE_DETECTION)
+
+    def test_the_programme_says_how_far_it_is_heard(self):
+        p = self.program
+        self.assertNotIn("light-years", " ".join(p.active_effects()))
+        p._apply_tech_special_effect(p.technologies["radio_silence_protocol"])
+        p.generation = 9
+        self.assertIn("The latest change in our leakage is heard out to 50 light-years", p.active_effects())
+
+    def test_the_history_survives_a_save(self):
+        p = self.program
+        p._apply_tech_special_effect(p.technologies["radio_silence_protocol"])
+        loaded = ContactProgram.from_dict(p.to_dict(), offline=True)
+        self.assertEqual(loaded.leakage_history, [[1935, 1.0], [2127, 0.5]])
+        self.assertEqual(loaded.leakage_heard_from(40.0), 1.0)
+
+    def test_a_save_without_a_history_keeps_its_silence_for_everybody(self):
+        p = self.program
+        p.leakage_multiplier = 0.5
+        data = p.to_dict()
+        del data["leakage_history"]
+        loaded = ContactProgram.from_dict(data, offline=True)
+        self.assertEqual(loaded.leakage_heard_from(80.0), 0.5)
+        loaded._apply_tech_special_effect(loaded.technologies["dark_forest_protocol"])
+        self.assertEqual(loaded.leakage_heard_from(80.0), 0.5)
+        loaded.generation += 4
+        self.assertEqual(loaded.leakage_heard_from(80.0), 0.0)
+
+
 class FrontGatesDetectionTest(unittest.TestCase):
     def test_a_system_beyond_the_front_is_never_detected(self):
         p, target = hostile_program(100.0)  # front in 1977 is only 42 LY

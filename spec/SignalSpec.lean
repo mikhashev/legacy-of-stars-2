@@ -36,6 +36,31 @@ theorem twice_as_far_four_times_fainter (d : Nat) (h : 10 ≤ d) : faint (2 * d)
   have h2 : 2 * d * (2 * d) = 4 * (d * d) := by rw [Nat.mul_mul_mul_comm]
   simp only [faint, h2]; omega
 
+/-! ## Going quiet
+
+`emitted y` is how loud Earth is in year `y`. Distances are whole light-years, or any unit light
+crosses in one unit of time. -/
+
+/-- What a listener at distance `d` hears in year `y` is what was sent in year `y - d`. -/
+def received (emitted : Int → Nat) (d y : Int) : Nat := emitted (y - d)
+
+/-- Going quiet takes `d` years to be noticed: two histories that agree before year `s` are the
+same from distance `d` until year `s + d`. -/
+theorem silence_takes_d_years (e₁ e₂ : Int → Nat) (s d : Int)
+    (same_past : ∀ y, y < s → e₁ y = e₂ y) :
+    ∀ y, y < s + d → received e₁ d y = received e₂ d y := by
+  intro y hy
+  exact same_past (y - d) (by omega)
+/-- And no longer: an Earth quiet since year `s` is heard so from year `s + d` on. -/
+theorem silence_is_heard_after_d_years (e : Int → Nat) (q : Nat) (s d : Int)
+    (quiet : ∀ y, s ≤ y → e y = q) : ∀ y, s + d ≤ y → received e d y = q := by
+  intro y hy
+  exact quiet (y - d) (by omega)
+/-- In generations, for a distance of `c` hundredths of a light-year: `g` generations after the
+change it has been heard exactly when `g` is at least the light-time rounded up. -/
+theorem change_heard_by_its_generation (c g : Nat) : c ≤ 2500 * g ↔ (c + 2499) / 2500 ≤ g := by
+  omega
+
 /-! ## Light inside the Solar System -/
 
 /-- Speed of light, metres per second: exact, it defines the metre. -/

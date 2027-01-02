@@ -159,7 +159,6 @@ legacy_of_stars_v3.py | ContactProgram.advance_generation | never true: self.fun
 summary.py | build_summary | never false: program.generation < wow.wow_response_gen || cannot be
 
 # cannot be: leakage is first counted in generation 2, in 2002
-passive_leakage.py | PassiveLeakageSystem.loudness | never true: year <= LOUDNESS_PEAK_YEAR || cannot be
 
 # cannot be: no two stages lie within one century
 civ_timeline.py | generate_timeline | never true: stage_events[next_stage_index].year <= century_start || cannot be

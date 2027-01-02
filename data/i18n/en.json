@@ -595,6 +595,7 @@
   "effect.crisis_research": "Integration crisis: research income −15%",
   "effect.integrated": "High integration: self-destruction risk −30%",
   "effect.leakage_reduced": "[[leakage|Radio leakage]] reduced by {percent}%",
+  "effect.leakage_heard": "{reach, select, 0 {Nobody out there has heard the latest change yet} other {The latest change is heard out to {reach} [[light_year|light-years]]; farther away Earth still sounds as it did}}",
   "effect.doctrine": "Doctrine: {doctrine, key, doctrine.}",
   "effect.doctrine_unlisted": "Doctrine: {name}",
   "log.focus_research": "Observed {system, star}",

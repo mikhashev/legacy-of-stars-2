@@ -3,8 +3,8 @@
 - [TimeSpec.lean](TimeSpec.lean) states the travel-time rules, proves that none of them beats
   light, and prints the answer table. It needs only Lean itself, no Mathlib.
 - [time_table.csv](time_table.csv) is that table, generated. Each line holds until the next one.
-- [SignalSpec.lean](SignalSpec.lean) does the same for who can hear Earth (the leakage front and
-  how a signal fades with distance) and for the time light takes to the planets;
+- [SignalSpec.lean](SignalSpec.lean) does the same for who can hear Earth (the leakage front,
+  how a signal fades with distance, when a change in it is noticed) and for the time light takes to the planets;
   [signal_table.csv](signal_table.csv) is its table.
 - [rules.json](rules.json) lists every rule with its engine function, its theorems and its test.
 

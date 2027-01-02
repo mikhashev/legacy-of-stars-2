@@ -5,7 +5,7 @@
 import { addEvidence, announceEvidence, atMost100, emit, endGame, techLevel, unlockAchievement, upper, yearNow, type Game } from "./game";
 import { deliverColonyNews } from "./genesis";
 import { noteNews } from "./interest";
-import { listenToEarth } from "./leakage";
+import { leakageHeardFrom, listenToEarth } from "./leakage";
 import type { Star } from "./star";
 import { text, type Words } from "./textkeys";
 import { blow, defenseIds, generationsLeft, typeLabel, type Threat } from "./threats";
@@ -111,7 +111,8 @@ export function beOverheard(game: Game): void {
   const { state, stream } = game;
   state.broadcast_radius = leakageFront(yearNow(game));
   for (const star of game.stars.values()) {
-    const heard = listenToEarth(star, state.generation, state.leakage_multiplier, stream);
+    const leaking = leakageHeardFrom(star.distance, yearNow(game), game.leakage_history, state.leakage_multiplier);
+    const heard = listenToEarth(star, state.generation, leaking, stream);
     if (!heard) continue;
     game.stats.passive_detections += 1;
     if (heard.answer === "information") game.info_attacks.push([star.name, heard.light_gen]);

@@ -288,7 +288,7 @@ const strings: Record<string, string> = {
   "key.escape": "Esc",
   "help.assumed": "What is assumed and what is simplified",
   "assumption.line": "This game rests on an [[assumption|assumption]]: its universe is far more crowded than the published estimates we found. Nobody knows the real number.",
-  "help.assumed.quiet": "Going quiet lowers the [[leakage|radio leakage]] only, and nobody can hide completely. In the game the change takes effect at once; in reality a listener ten light-years away would notice it ten years later.",
+  "help.assumed.quiet": "Going quiet lowers the [[leakage|radio leakage]] only, and nobody can hide completely. The change travels at the speed of light: a listener ten light-years away notices it ten years later.",
   "help.assumed.speeds": "[[fleet|Fleets]] and [[ark|arks]] fly at about a tenth of the [[speed_of_light|speed of light]] and stop on arrival. No published design we found does both, so these speeds are an assumption.",
   "help.assumed.forest": "The [[dark_forest|dark forest]] is a hypothesis from a novel and a few models, not an established result.",
   "help.assumed.lean": "The rules of travel time, in whole years and never faster than light, are written as a formal specification, and a test compares the game with it.",

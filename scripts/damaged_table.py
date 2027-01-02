@@ -69,6 +69,7 @@ GAME: Dict[str, Any] = {
     "technologies": {"genetic_pacification": {"researched": True, "chosen_doctrine": "Gentle Guidance"},
                      "quantum_radio": {"researched": False, "chosen_doctrine": None}},
     "active_doctrines": ["Gentle Guidance"], "pending_attack_warnings": [THREAT], "pending_info_attacks": [["Tau Ceti", 15]],
+    "leakage_history": [[1935, 1.0], [2102, 0.5]],
     "pending_launches": [{"system": "Tau Ceti", "detect_gen": 14, "arrival_gen": 18, "source_stage": "DIGITAL", "attack_type": "fleet",
                           "note": " It left.", "launch_year": 2270, "news": "They left.", "news_ref": REFERENCE}],
     "wow_signal": {"decided": True, "wow_replied": True, "wow_reply_message": "Hello", "attack_damage_reduction": 0.5,

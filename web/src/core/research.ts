@@ -1,8 +1,9 @@
 /** Research: what a technology costs now, what stands in its way, and what it changes for good. */
 import { effectiveSkill } from "./director";
-import { NO_AP, addEvidence, allResearched, director, logAction, noteAction, percent100, researched, type Game } from "./game";
+import { NO_AP, addEvidence, allResearched, director, logAction, noteAction, percent100, researched, yearNow, type Game } from "./game";
 import { integrate, integrationLines, researchEfficiency, tier5Lock } from "./integration";
 import { fixed, int, sum } from "./python";
+import { changeLeakage } from "./leakage";
 import { takeDiscount } from "./swanSongs";
 import { wholePercent, type Tech } from "./techTree";
 import { join, text, type Text, type Words } from "./textkeys";
@@ -95,6 +96,12 @@ function transition(amount: number, icon: string, game: Game, tech: Tech): Text[
   return [text(`message.effect.integration_${percent}`, `${icon} ${tech.name}: +${percent}% integration progress (+2 Fermi evidence)`, { tech: tech.id })];
 }
 
+/** From this year on our technology lets out only this much. */
+function quieten(game: Game, leaking: number): void {
+  changeLeakage(game.leakage_history, yearNow(game), game.state.leakage_multiplier, leaking);
+  game.state.leakage_multiplier = leaking;
+}
+
 /** What each `special` of the tree does, and the lines it adds to the message. */
 const EFFECTS: Record<string, (game: Game, tech: Tech) => Text[]> = {
   passive_defense_40: ({ flags }) => {
@@ -128,21 +135,22 @@ const EFFECTS: Record<string, (game: Game, tech: Tech) => Text[]> = {
   passive_eco_scrubbing: () => [text("message.effect.scrubbing", "🍃 Atmospheric Scrubbing: Passive ecological repair initiated")],
   unlocks_nano_ecology: () => [text("message.effect.nano_swarm", "🌫️ Nano-Ecological Swarm: Active ecological purge capability unlocked")],
 
-  reduces_leakage_30: ({ state }) => {
-    state.leakage_multiplier *= 0.7;
+  reduces_leakage_30: (game) => {
+    quieten(game, game.state.leakage_multiplier * 0.7);
     return [text("message.effect.leakage_30", "📡 Directional Transmission: Broadcast leakage reduced by 30%")];
   },
-  reduces_leakage_50: ({ state }) => {
-    state.leakage_multiplier *= 0.5;
+  reduces_leakage_50: (game) => {
+    quieten(game, game.state.leakage_multiplier * 0.5);
     return [text("message.effect.leakage_50", "🔇 Radio Silence Protocol: Broadcast leakage reduced by 50%")];
   },
-  reduces_leakage_80: ({ state, flags }) => {
-    state.leakage_multiplier *= 0.2;
-    flags.cloaking_active = true;
+  reduces_leakage_80: (game) => {
+    quieten(game, game.state.leakage_multiplier * 0.2);
+    game.flags.cloaking_active = true;
     return [text("message.effect.leakage_80", "👻 Civilization Cloaking: Broadcast leakage reduced by 80%")];
   },
-  dark_forest_protocol: ({ state }) => {
-    state.leakage_multiplier = 0;
+  dark_forest_protocol: (game) => {
+    const { state } = game;
+    quieten(game, 0);
     state.public_support = Math.max(0, state.public_support - 50);
     return [text("message.effect.total_silence", "🌑 Dark Forest Protocol: Complete electromagnetic silence (-50% public support)")];
   },

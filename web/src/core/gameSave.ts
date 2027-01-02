@@ -8,7 +8,7 @@ import { readIntegration, writeIntegration } from "./integration";
 import { noteOf, type Launch } from "./launches";
 import { emptyGame } from "./newGame";
 import type { PyRandom } from "./random";
-import { Saved, SaveError, isObject, pair, whole, words } from "./saved";
+import { Saved, SaveError, float, isObject, pair, whole, words } from "./saved";
 import { observe } from "./sky";
 import { readStar, writeStar } from "./starSave";
 import { readSwanSongs, writeSwanSongs } from "./swanSongs";
@@ -32,6 +32,7 @@ export const writeGame = (game: Game): Record<string, unknown> => ({
   technologies: writeTechnologies(game.technologies),
   active_doctrines: [...game.active_doctrines],
   pending_attack_warnings: game.threats.map(writeThreat),
+  leakage_history: game.leakage_history.map((change) => [...change]),
   pending_info_attacks: game.info_attacks.map((sent) => [...sent]),
   pending_launches: game.launches.map(({ news, ...sent }) => (news === undefined ? sent : { ...sent, news: english(news), news_ref: ref(news) })),
   wow_signal: writeWow(game.wow),
@@ -128,6 +129,11 @@ export function readGame(data: GameData, stream: PyRandom, program: unknown, ent
   game.active_doctrines = saved.list("active_doctrines", text);
 
   game.threats = saved.list("pending_attack_warnings", (item, at) => readThreat(item, game.stars, at)).filter((threat) => threat !== null);
+  // A save without it: whoever can hear us hears Earth as quiet as it was when saved.
+  game.leakage_history = saved.list("leakage_history", (item, at) => {
+    const [year, leaking] = pair(item, at);
+    return [whole(at, year), float(at, leaking)];
+  });
   game.info_attacks = saved.list("pending_info_attacks", (item, at) => {
     const [star, arrival] = pair(item, at);
     return [text(star, at), whole(at, arrival)];

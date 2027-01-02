@@ -8,6 +8,7 @@ import type { Scenario } from "./demo";
 import type { Director } from "./director";
 import type { DiscoveryEntry, Probe } from "./discoveries";
 import type { Genesis } from "./genesis";
+import type { LeakageChange } from "./leakage";
 import type { Integration } from "./integration";
 import type { Launch } from "./launches";
 import type { TextProvider } from "./provider";
@@ -134,6 +135,8 @@ export interface Game {
   threats: Threat[];
   /** Weapons made of words on their way: the star, and the generation they arrive in. */
   info_attacks: [star: string, arrival: number][];
+  /** Every change of `leakage_multiplier`; empty until the first. */
+  leakage_history: LeakageChange[];
   /** Fleets whose launch nobody on Earth has seen yet. */
   launches: Launch[];
   wow: Wow;

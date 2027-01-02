@@ -15,7 +15,7 @@ from .wow_signal_event import WOWSignalEvent
 from .attack_warning import FLEET_SPEED_C, AttackWarning
 from .ai_strategic_advisor import AIStrategicAdvisor
 from .swan_song_messages import SwanSongManager
-from .passive_leakage import PassiveLeakageSystem
+from .passive_leakage import LEAKAGE_START_YEAR, PassiveLeakageSystem
 from .integration_progress import IntegrationProgress
 from .philosophical_events import PhilosophicalEvents
 from .genesis_project import GENESIS_KNOWLEDGE_REQUIRED, GenesisProject
@@ -1114,6 +1114,8 @@ class ContactProgram:
         self.leakage_system = PassiveLeakageSystem()
         self.broadcast_radius = 0.0  # leakage front, recalculated each generation
         self.leakage_multiplier = 1.0  # 1.0 = full leakage, 0.0 = complete silence
+        # Every change of it and the year it was made: [year, multiplier]. Empty until the first.
+        self.leakage_history: List[List] = []
         # Information attacks in flight: [system_name, arrival_generation]
         self.pending_info_attacks: List[List] = []
         # Fleets under way whose launch light has not reached Earth: {"system", "detect_gen",
@@ -1249,6 +1251,7 @@ class ContactProgram:
             },
             "active_doctrines": list(self.active_doctrines),
             "pending_attack_warnings": [warning.to_dict() for warning in self.pending_attack_warnings],
+            "leakage_history": [[year, multiplier] for year, multiplier in self.leakage_history],
             "pending_info_attacks": [[name, arrival] for name, arrival in self.pending_info_attacks],
             "pending_launches": [{**entry, **({"news_ref": textkeys.ref(entry["news"])} if "news" in entry else {})}
                                  for entry in self.pending_launches],
@@ -1317,6 +1320,8 @@ class ContactProgram:
             if warning is not None:
                 program.pending_attack_warnings.append(warning)
 
+        # A save without it: whoever can hear us hears Earth as quiet as it was when saved.
+        program.leakage_history = [[int(entry[0]), float(entry[1])] for entry in data.get("leakage_history", [])]
         program.pending_info_attacks = [[entry[0], int(entry[1])]
                                         for entry in data.get("pending_info_attacks", [])]
         # A save written before launches were deferred has no key: its fleets are already warnings.
@@ -2001,23 +2006,23 @@ class ContactProgram:
         
         # === PASSIVE LEAKAGE MITIGATION TECHS ===
         elif tech.special == "reduces_leakage_30":
-            self.leakage_multiplier *= 0.7
+            self._change_leakage(self.leakage_multiplier * 0.7)
             logging.info(f"LEAKAGE REDUCTION: {tech.name} - 30%")
             lines.append(textkeys.text("message.effect.leakage_30", "📡 Directional Transmission: Broadcast leakage reduced by 30%"))
         
         elif tech.special == "reduces_leakage_50":
-            self.leakage_multiplier *= 0.5
+            self._change_leakage(self.leakage_multiplier * 0.5)
             logging.info(f"LEAKAGE REDUCTION: {tech.name} - 50%")
             lines.append(textkeys.text("message.effect.leakage_50", "🔇 Radio Silence Protocol: Broadcast leakage reduced by 50%"))
         
         elif tech.special == "reduces_leakage_80":
-            self.leakage_multiplier *= 0.2
+            self._change_leakage(self.leakage_multiplier * 0.2)
             self.cloaking_active = True
             logging.info(f"LEAKAGE REDUCTION: {tech.name} - 80%")
             lines.append(textkeys.text("message.effect.leakage_80", "👻 Civilization Cloaking: Broadcast leakage reduced by 80%"))
         
         elif tech.special == "dark_forest_protocol":
-            self.leakage_multiplier = 0.0
+            self._change_leakage(0.0)
             self.public_support = max(0, self.public_support - 50)
             logging.info(f"DARK FOREST PROTOCOL ACTIVATED: {tech.name}")
             lines.append(textkeys.text("message.effect.total_silence", "🌑 Dark Forest Protocol: Complete electromagnetic silence (-50% public support)"))
@@ -2609,6 +2614,22 @@ or seek the answer to the ultimate question.
                 self.stats["messages_replied"] += 1
                 return
 
+    def _change_leakage(self, multiplier: float) -> None:
+        """Earth is quieter from this year on; the years before it stay as loud as they were."""
+        if not self.leakage_history:      # the first change, or the first since a save without dates
+            self.leakage_history.append([LEAKAGE_START_YEAR, self.leakage_multiplier])
+        self.leakage_multiplier = multiplier
+        self.leakage_history.append([self.current_year, multiplier])
+
+    def leakage_heard_from(self, distance: float) -> float:
+        """The leakage multiplier a listener `distance` light-years away hears this year: that of
+        the year the radio left (`silence_takes_d_years` in `spec/SignalSpec.lean`)."""
+        heard = self.leakage_history[0][1] if self.leakage_history else self.leakage_multiplier
+        for year, multiplier in self.leakage_history:
+            if year + distance <= self.current_year:
+                heard = multiplier
+        return heard
+
     def _process_passive_leakage(self) -> None:
         """Hostile civilizations inside our leakage front may detect Earth's electromagnetic leakage.
 
@@ -2628,7 +2649,7 @@ or seek the answer to the ultimate question.
             if system.distance > self.broadcast_radius or system.has_detected_earth:
                 continue
             detection_chance = self.leakage_system.calculate_detection_probability(
-                system.distance, year, self.leakage_multiplier)
+                system.distance, year, self.leakage_heard_from(system.distance))
             if random.random() >= detection_chance:
                 continue
 
@@ -2963,6 +2984,10 @@ You have answered one of humanity's greatest questions.
         elif self.leakage_multiplier < 1.0:
             shown, number = percent(1 - self.leakage_multiplier)
             lines.append(textkeys.text("effect.leakage_reduced", f"Leakage reduced by {shown}", percent=number))
+        if self.leakage_history:
+            reach = self.current_year - self.leakage_history[-1][0]
+            lines.append(textkeys.text("effect.leakage_heard", f"The latest change in our leakage is heard out to {reach} light-years",
+                                       reach=reach))
 
         if self.has_laser_sails:
             lines.append(textkeys.text("effect.laser_sails", "Laser sails: +10% response chance"))

@@ -105,6 +105,20 @@ class SignalTableTest(unittest.TestCase):
             chance = leakage.calculate_detection_probability(distance, 1977, 1.0)
             self.assertAlmostEqual(chance * faint, BASE_DETECTION * 100, places=9, msg=distance)
 
+    def test_silence_is_heard_with_the_light_of_its_year(self):
+        """Both sides of every distance at which the light-time in generations changes."""
+        with TABLE.open(encoding="utf-8", newline="") as handle:
+            rows = [(int(row["from_centi_ly"]), int(row["one_way"])) for row in csv.DictReader(handle)]
+        for (centi, one_way), (end, _) in zip(rows, rows[1:] + [(LAST + 1, 0)]):
+            for at in {centi, end - 1}:
+                program = ContactProgram(seed=1, offline=True)
+                program.generation = 7
+                program._change_leakage(0.25)
+                heard = []
+                for program.generation in (7 + one_way - 1, 7 + one_way):
+                    heard.append(program.leakage_heard_from(at / 100))
+                self.assertEqual(heard, [1.0, 0.25], at)
+
     @unittest.skipUnless(shutil.which("lean"), "Lean is not installed")
     def test_the_signal_table_is_what_the_specification_prints(self):
         run = subprocess.run(["lean", "--run", str(SIGNAL_SPEC)], capture_output=True, text=True, timeout=300)

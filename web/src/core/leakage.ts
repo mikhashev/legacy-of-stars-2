@@ -1,12 +1,12 @@
 /**
  * Who overhears us without being called: `src/passive_leakage.py`, where the rates and their
  * sources are explained. Our radio has spread since 1935 by a light-year a year (`leakageFront`);
- * technology changes only how loud it is.
+ * technology changes only how loud it is, and a listener hears that one light-time later.
  */
 import { stateIn } from "./observed";
 import type { PyRandom } from "./random";
 import type { Star } from "./star";
-import { centiLightYears, fusionGenerations, leakageFront, oneWayGenerations, sailGenerations, yearOfGeneration } from "./time";
+import { LEAKAGE_START_YEAR, centiLightYears, fusionGenerations, leakageFront, oneWayGenerations, sailGenerations, yearOfGeneration } from "./time";
 import type { Stage } from "./timeline";
 
 /** Chance of a generation at ten light-years, at our loudest. */
@@ -24,10 +24,26 @@ export function loudness(year: number): number {
   return 1 - ((year - LOUD_UNTIL) / (QUIET_FROM - LOUD_UNTIL)) * (1 - QUIET);
 }
 
-/** Chance that someone at this distance notices us within a generation. `leaking`: what our technology lets out, from 0 to 1. */
+/** A year in which our technology changed what it lets out, and how much that is since, from 0 to 1. */
+export type LeakageChange = [year: number, leaking: number];
+
+/** Earth is quieter from this year on; the years before it stay as loud as they were. `before`: what was let out until now. */
+export function changeLeakage(history: LeakageChange[], year: number, before: number, leaking: number): void {
+  if (history.length === 0) history.push([LEAKAGE_START_YEAR, before]); // the first, or the first since a save without dates
+  history.push([year, leaking]);
+}
+
+/** What a listener at this distance hears let out: that of the year our radio left. `now`: what is let out today. */
+export function leakageHeardFrom(distance: number, year: number, history: readonly LeakageChange[], now: number): number {
+  let heard = history[0]?.[1] ?? now;
+  for (const [since, leaking] of history) if (since + distance <= year) heard = leaking;
+  return heard;
+}
+
+/** Chance that someone at this distance notices us within a generation. `leaking`: what our technology let out in the year they hear. */
 export function noticeChance(distance: number, year: number, leaking: number): number {
   const closeness = REFERENCE_LY / distance;
-  return BASE_CHANCE * loudness(year) * leaking * Math.min(1, closeness * closeness);
+  return BASE_CHANCE * loudness(year - distance) * leaking * Math.min(1, closeness * closeness);
 }
 
 export type Answer = "information" | "laser_sail_probe" | "fusion_strike";

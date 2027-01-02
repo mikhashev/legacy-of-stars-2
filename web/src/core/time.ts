@@ -49,8 +49,10 @@ export const probeReportGenerations = (centi: number): number => sailGenerations
 export const yearOfGeneration = (generation: number, startYear = START_YEAR): number =>
   startYear + (generation - 1) * YEARS_PER_GENERATION;
 
-/** How far Earth's radio has travelled, in light-years: one a year since 1935. */
-export const leakageFront = (year: number): number => Math.max(0, year - 1935);
+/** When strong broadcasting began. */
+export const LEAKAGE_START_YEAR = 1935;
+/** How far Earth's radio has travelled, in light-years: one a year since then. */
+export const leakageFront = (year: number): number => Math.max(0, year - LEAKAGE_START_YEAR);
 
 /** How many times fainter than at ten light-years a signal is, in hundredths: `faint` of SignalSpec. */
 export const faintness = (lightYears: number): number => Math.max(100, lightYears * lightYears);

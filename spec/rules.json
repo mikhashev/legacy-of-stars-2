@@ -133,6 +133,13 @@
     "test": "tests.test_time_spec:SignalTableTest.test_the_signal_fades_with_distance"
   },
   {
+    "rule": "A change in how loud Earth is reaches a listener with the light of its year, neither sooner nor later",
+    "engine": "src.legacy_of_stars_v3:ContactProgram.leakage_heard_from",
+    "column": null,
+    "theorems": ["silence_takes_d_years", "silence_is_heard_after_d_years", "change_heard_by_its_generation"],
+    "test": "tests.test_time_spec:SignalTableTest.test_silence_is_heard_with_the_light_of_its_year"
+  },
+  {
     "rule": "Light to the planets takes exactly as long as it needs (drawn by web/src/scene/home/scale.ts, compared in web/tests/unit/scene/home/scale.test.ts)",
     "engine": null,
     "column": null,

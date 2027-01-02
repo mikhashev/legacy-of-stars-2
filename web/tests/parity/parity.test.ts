@@ -13,7 +13,7 @@ import { fixed, repr } from "../../src/core/python";
 import { refreshObservation } from "../../src/core/observed";
 import { readStar, writeStar, type SavedStar } from "../../src/core/starSave";
 import { starView } from "../../src/core/starView";
-import { mayOverhear, noticeChance } from "../../src/core/leakage";
+import { leakageHeardFrom, mayOverhear, noticeChance, type LeakageChange } from "../../src/core/leakage";
 import { readThreat, threatView, writeThreat } from "../../src/core/threats";
 import { threatsInTypeScript } from "../unit/core/threatsTable";
 import { fill } from "../../src/core/bank";
@@ -90,6 +90,7 @@ interface SavedFleets {
   state: { generation: number; leakage_multiplier: number; game_over: boolean };
   star_systems: SavedStar[];
   pending_attack_warnings: unknown[];
+  leakage_history: LeakageChange[];
 }
 
 describe("every recorded game", () => {
@@ -199,7 +200,9 @@ describe("every recorded game", () => {
         for (const star of stars.values())
           if (known.has(star.name) && mayOverhear(star, generation)) {
             fleets.held += 1;
-            expect(held, `${star.name}, generation ${generation}`).toContain(noticeChance(star.distance, yearOfGeneration(generation), save.state.leakage_multiplier));
+            const year = yearOfGeneration(generation);
+            const leaking = leakageHeardFrom(star.distance, year, save.leakage_history, save.state.leakage_multiplier);
+            expect(held, `${star.name}, generation ${generation}`).toContain(noticeChance(star.distance, year, leaking));
           }
       }
       before = save;

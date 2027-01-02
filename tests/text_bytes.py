@@ -4,7 +4,8 @@ The engine's English is part of the contract until the port lands (DEMO_PLAN 5.7
 text a key must not move a byte of it. This module plays seeds through the web facade with a
 fixed script and reduces every payload that crosses the boundary - the first `ViewState`, and
 every `PerformResult` with its events and its state - to its strings. The recording in
-`tests/data/text_bytes.json` was made from commit ce63cbf, before the first key existed.
+`tests/data/text_bytes.json` was made from commit ce63cbf, before the first key existed, and made
+again on 2027-01-02, when the list of effects gained a line about how far our silence is heard.
 
     python tests/text_bytes.py --record            # rewrite the recording (only from a tree
                                                    #   whose English is known to be the reference)

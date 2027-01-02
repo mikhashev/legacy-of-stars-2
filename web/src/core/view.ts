@@ -69,6 +69,11 @@ function effects(game: Game): Text[] {
   const leaking = state.leakage_multiplier;
   add(leaking === 0, "total_silence", "Dark Forest Protocol: total silence");
   addShare(leaking !== 0 && leaking < 1, "leakage_reduced", 1 - leaking, (shown) => `Leakage reduced by ${shown}`);
+  const lastChange = game.leakage_history.at(-1);
+  if (lastChange) {
+    const reach = yearNow(game) - lastChange[0];
+    lines.push(text("effect.leakage_heard", `The latest change in our leakage is heard out to ${reach} light-years`, { reach }));
+  }
 
   add(flags.has_laser_sails, "laser_sails", "Laser sails: +10% response chance");
   addShare(flags.von_neumann_defense_bonus < 1, "von_neumann", 1 - flags.von_neumann_defense_bonus, (shown) => `Von Neumann Defense: -${shown} probe attack damage`);

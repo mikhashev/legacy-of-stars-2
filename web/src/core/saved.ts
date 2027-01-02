@@ -29,7 +29,7 @@ export function whole(field: string, value: unknown): number {
 }
 
 /** `float(value)`. */
-function float(field: string, value: unknown): number {
+export function float(field: string, value: unknown): number {
   const number = typeof value === "string" ? toFloat(value) : typeof value === "boolean" ? Number(value) : value;
   if (typeof number !== "number" || !Number.isFinite(number)) throw new SaveError(field, value);
   return number;
