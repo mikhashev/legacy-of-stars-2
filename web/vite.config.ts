@@ -97,7 +97,9 @@ function serviceWorker(): Plugin {
     closeBundle() {
       const outDir = join(import.meta.dirname, config.build.outDir);
       if (!existsSync(outDir)) return;
-      const files = listOutputFiles(outDir).sort();
+      // A build on the TypeScript core does not make every visitor fetch Python for nothing: it comes
+      // from the network when the address asks for it (`core=python`).
+      const files = listOutputFiles(outDir).filter((file) => core === "python" || !/^(pyodide\/|engine\.zip$)/.test(file)).sort();
       const version = precacheVersion(outDir, files);
 
       writeFileSync(
