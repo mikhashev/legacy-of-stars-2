@@ -175,7 +175,7 @@
     "test": "tests.test_time_spec:ScaleTableTest.test_the_energy_of_a_quantum"
   },
   {
-    "rule": "Barrow's rungs stand in order of size, each takes a dearer quantum than the one before, and working smaller never puts one on a higher rung (the rungs are a table, not a law)",
+    "rule": "Barrow's rungs stand in order of size, each takes a dearer quantum than the one before, and working smaller never leaves one fewer rungs down (the rungs are a table, not a law)",
     "engine": "src.scales:barrow_rung",
     "column": null,
     "theorems": ["each_rung_is_smaller", "each_rung_takes_a_dearer_quantum", "smaller_is_never_a_higher_rung", "a_rung_begins_at_its_size"],

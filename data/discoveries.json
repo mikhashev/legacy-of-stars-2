@@ -52,5 +52,13 @@
   "sources": [
    {"cite": "OpenAI 2026, Universal computation and algorithmic randomness in Newtonian gravity (preprint)", "url": "https://github.com/openai/math/blob/main/preprints/Universal-computation-and-algorithmic-randomness-in-Newtonian-gravity-December-29-2026/paper.pdf"}
   ]
+ },
+ "gravity_message": {
+  "year": 2026,
+  "status": "measured",
+  "sources": [
+   {"cite": "Groszek et al. 2026, Science Advances 12, eaee0802", "url": "https://doi.org/10.1126/sciadv.aee0802"},
+   {"cite": "Wang, Akan 2026, IEEE Commun. Surv. Tutor. 28, 3564", "url": "https://arxiv.org/abs/2501.03251"}
+  ]
  }
 }

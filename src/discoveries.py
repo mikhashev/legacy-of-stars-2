@@ -3,7 +3,7 @@
 An entry says where a result was published, in which year, how well it is established, and what
 it does in the game. A new one is an entry and its texts: nothing in the engine names one.
 
-    status    measured   observed, many times over
+    status    measured   observed, or done in an experiment that passed review
               proved     a theorem that passed review
               claimed    published, not reviewed yet
               refuted    found wrong; kept, so that old games still load

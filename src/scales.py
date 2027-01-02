@@ -1,8 +1,9 @@
 """Two scales for a civilization: how much power it commands, and how small it can build.
 
 Kardashev's scale counts power; Sagan put a number on it. Barrow's scale (Impossibility, 1998,
-p. 133) runs the other way, from things of our own size down to space and time themselves. The
-rungs here are round figures from retellings of that page, still to be checked against it.
+p. 133) runs the other way, from things of our own size down to space and time themselves. He
+names what is handled and gives no lengths: the sizes here are round figures of ours, close to
+those of Gurses 2026 (arXiv:2609.35237).
 
 Under the second scale lie two laws. Light of a shorter wave comes in dearer pieces, E = h c / size,
 so looking deeper costs more for every quantum. And forgetting one bit at the temperature T gives

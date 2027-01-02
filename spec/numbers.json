@@ -946,9 +946,9 @@
     15,
     18
    ],
-   "kind": "model",
+   "kind": "invented",
    "what": "Barrow's rungs as powers of ten below a metre: genes, molecules, single atoms, the nucleus, quarks and leptons",
-   "source": "Barrow, Impossibility, Oxford University Press 1998, p. 133, as retold by others: the book was not opened, the figures are still to be checked against the page"
+   "source": "The names of the rungs: Barrow, Impossibility, Oxford University Press 1998, pp. 133-135, as quoted by others; he gives no lengths, these are round figures of ours, close to those of Gurses 2026, arXiv:2609.35237"
   },
   {
    "values": [
@@ -956,7 +956,7 @@
    ],
    "kind": "measured",
    "what": "the Planck length in units of 10^-36 m, to two digits: the last rung, space and time",
-   "source": "CODATA 2018: 1.616255(18)e-35 m. That Barrow ends his scale there: Barrow, Impossibility, Oxford University Press 1998, p. 133, as retold by others: the book was not opened, the figures are still to be checked against the page"
+   "source": "CODATA 2018: 1.616255(18)e-35 m. That Barrow ends his scale there: Barrow, Impossibility, 1998, as quoted by others: the structure of space and time"
   }
  ],
  "scales.ts quantumEnergy": [

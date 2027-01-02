@@ -41,8 +41,9 @@ theorem quantum_is_tight (size : Nat) (real : 0 < size) : h * c * 10 ^ 24 < (qua
 
 /-! ## Barrow's rungs
 
-A table, not a law: what a civilization handles, and about how small that is. The sizes are round
-figures from retellings of Barrow 1998, p. 133, still to be checked against the page. All that is
+A table, not a law: what a civilization handles, and about how small that is. The names are
+Barrow's (Impossibility, 1998, pp. 133-135, as quoted by others). He gives no lengths: the sizes are
+round figures of ours, close to those of Gurses 2026 (arXiv:2609.35237). All that is
 proved is that the table stands in order and what follows from the law above. -/
 
 def rungs : List (String × Nat) := [
