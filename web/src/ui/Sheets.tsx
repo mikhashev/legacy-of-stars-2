@@ -17,6 +17,7 @@ import type { Store } from "../store";
 import type { GameEvent, ViewState, WorldName } from "../types";
 import { Part, Sheet } from "./Sheet";
 import { Sources, TechnologySheet } from "./Technology";
+import { useCompact } from "./compact";
 import { KEY_ROWS } from "./keys";
 import { yearOfGeneration } from "./ribbonModel";
 import { TwoScales } from "./TwoScales";
@@ -713,6 +714,7 @@ export const assumptionOf = (world: WorldName): string => (world === "crowded" ?
 
 function HelpSheet({ view, store, world }: { view: ViewState | null; store: Store; world: WorldName }) {
   const { lifetime, birth_every } = WORLDS[view?.world ?? world];
+  const compact = useCompact();
   return (
     <Sheet name="help" store={store}>
       <Part title={t("help.idea")}>
@@ -723,13 +725,13 @@ function HelpSheet({ view, store, world }: { view: ViewState | null; store: Stor
       <Part title={t("help.screen")}>
         <ul class="plain-list">
           <li>
-            <Rich k="help.screen_status" />
+            <Rich k={compact ? "help.touch_status" : "help.screen_status"} />
           </li>
           <li>
-            <Rich k="help.screen_dossier" />
+            <Rich k={compact ? "help.touch_dossier" : "help.screen_dossier"} />
           </li>
           <li>
-            <Rich k="help.screen_ribbon" />
+            <Rich k={compact ? "help.touch_ribbon" : "help.screen_ribbon"} />
           </li>
           <li>
             <Rich k="help.screen_sky" />
@@ -745,24 +747,26 @@ function HelpSheet({ view, store, world }: { view: ViewState | null; store: Stor
           ))}
         </ul>
       </Part>
-      <Part title={t("help.keys")}>
-        <dl class="keys">
-          {KEY_ROWS.map((row) => (
-            <div key={row.id}>
-              <dt>
-                {row.keys.map((key, index) => (
-                  <span key={key}>
-                    {index > 0 && " "}
-                    <kbd>{key.startsWith("key.") ? t(key) : <Verbatim>{key}</Verbatim>}</kbd>
-                  </span>
-                ))}
-              </dt>
-              <dd>{t(`keys.${row.id}`)}</dd>
-            </div>
-          ))}
-        </dl>
-        <p class="sheet-note">{t("help.keys_note")}</p>
-      </Part>
+      {!compact && (
+        <Part title={t("help.keys")}>
+          <dl class="keys">
+            {KEY_ROWS.map((row) => (
+              <div key={row.id}>
+                <dt>
+                  {row.keys.map((key, index) => (
+                    <span key={key}>
+                      {index > 0 && " "}
+                      <kbd>{key.startsWith("key.") ? t(key) : <Verbatim>{key}</Verbatim>}</kbd>
+                    </span>
+                  ))}
+                </dt>
+                <dd>{t(`keys.${row.id}`)}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="sheet-note">{t("help.keys_note")}</p>
+        </Part>
+      )}
       <Part title={t("help.assumed")}>
         <p class="sheet-text">
           <Rich k={assumptionOf(view?.world ?? world)} />

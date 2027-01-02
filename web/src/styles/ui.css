@@ -593,7 +593,7 @@ kbd { display: inline-block; padding: 0 calc(5 * var(--u)); border: 1px solid va
   align-items: center;
   justify-content: center;
   padding: calc(44 * var(--u));
-  background: radial-gradient(ellipse 70% 80% at 50% 48%, rgba(var(--sky-rgb), 0.95) 0, rgba(var(--sky-rgb), 0.93) 45%, rgba(var(--sky-rgb), 0.74) 100%);
+  background: radial-gradient(ellipse 70% 80% at 50% 48%, rgba(var(--sky-rgb), 0.95) 0, rgba(var(--sky-rgb), 0.94) 45%, rgba(var(--sky-rgb), 0.92) 100%);
 }
 .scene { width: min(calc(600 * var(--u)), 100%); max-height: 100%; overflow-y: auto; padding: calc(6 * var(--u)) calc(18 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u)); }
 .scene-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(16 * var(--u)); min-height: calc(18 * var(--u)); }
@@ -823,6 +823,10 @@ kbd { display: inline-block; padding: 0 calc(5 * var(--u)); border: 1px solid va
   .ribbon-row[data-kind="wow"] b { color: var(--ours); }
   .ribbon-row[data-kind="fleet"] b,
   .ribbon-row[data-kind="launch-light"] b { color: var(--threat); }
+
+  /* The word is one line high; a finger is not. */
+  .gauge-actions .term { position: relative; }
+  .gauge-actions .term::after { content: ""; position: absolute; inset: -12px -8px -24px; }
 
   .hint { grid-area: hint; position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; width: auto; margin: 0; padding: 8px var(--status-left) 8px 18px; background: var(--sky); box-shadow: none; }
   .hint-text { font-size: 16px; }

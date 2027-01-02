@@ -114,6 +114,8 @@ test("gameover.json: a finished run opens its report and offers no way forward",
   const report = byId(page, "summary");
   await expect(report).toBeVisible();
   await expect(report).not.toBeEmpty();
+  expect(await report.evaluate((node) => node.scrollTop), "the report opens at its first line").toBe(0);
+  await expect(byId(page, "dialog-close")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("gameover-report.png"), fullPage: true });
   await page.keyboard.press("Escape");
   await expect(report).toBeHidden();

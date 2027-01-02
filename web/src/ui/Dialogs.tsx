@@ -531,6 +531,7 @@ function scoreLabel(label: string): ComponentChildren {
 /**
  * The final report. The engine puts only the score and its breakdown in `data`; the rest is
  * its own long text, shown as written (allow-listed: the demo ends on the end card instead).
+ * It is longer than the window, so no button takes the focus: that would open it at the bottom.
  */
 export function SummaryModal({ store, result }: { store: Store; result: PerformResult }) {
   const data = result.data as { score: number; score_breakdown: Record<string, number> } | undefined;
@@ -567,7 +568,7 @@ export function SummaryModal({ store, result }: { store: Store; result: PerformR
         <button type="button" class="act" onClick={() => void download()}>
           <span class="act-label">{t("saves.export")}</span>
         </button>
-        <button type="button" class="act" data-autofocus onClick={() => store.backToStart()}>
+        <button type="button" class="act" onClick={() => store.backToStart()}>
           <span class="act-label">{t("over.new_game")}</span>
         </button>
       </div>
