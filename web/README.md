@@ -55,7 +55,7 @@ Python 3.12 must be on `PATH` as `python` (or set `PYTHON`): the build takes a n
 | Path | What is there |
 |---|---|
 | `src/store.ts` | the one application state; only the store calls the engine |
-| `src/core/` | the rules of the game in TypeScript, moved from `src/` of the folder above; the game does not use them yet |
+| `src/core/` | the rules of the game in TypeScript, copied from `src/` of the folder above; the game plays by them |
 | `src/types.ts` | the contract with the engine, typed by hand |
 | `src/bus.ts` | engine events for the scene and the sound |
 | `src/saves.ts` | saves in `localStorage`, export and import |
