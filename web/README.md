@@ -6,6 +6,11 @@ and `src/worker.ts`, by the contract in `docs/reference/web_contract.md`. The in
 Preact and plain CSS, the star map is three.js. Everything is self-hosted and works offline
 after the first visit.
 
+There are two engines with the same answers: Python, and its copy in TypeScript (`src/core/`, run by
+`src/coreWorker.ts`). `defaultCore.ts` names the one a build plays on; `LOS_CORE=ts` or
+`LOS_CORE=python` builds and tests the other into a folder of its own, and `core=ts` or
+`core=python` in the address takes either one in any build.
+
 Comments that cite `DEMO_PLAN` or `GDD` mean the author's working notes, which are not published.
 
 Under 1000 pixels of width (a phone, a tablet held upright) the interface is four tabs instead
@@ -30,6 +35,7 @@ Pyodide needs a server.
 | `npm run typecheck` | `tsc --noEmit`, strict |
 | `npm run unit` | Vitest: `tests/unit/**`, pure modules, no browser |
 | `npm run parity` | The TypeScript core (`src/core/`) against games the Python engine plays and records; about a minute, needs Python. Fails on any way through the engine no game takes, unless `scripts/parity_gaps.txt` says why |
+| `npm run parity:many` | The big comparison: 2,500 games from seeds used nowhere else, a hundred of them 200 generations long; about four minutes. Fails on any difference, and when a thing the game can do was met too seldom |
 | `npm test` | Playwright: builds, serves on port 4173, runs `tests/**/*.spec.ts` |
 | `npm run shot -- --params "demo=1&gen=3&lang=ru" --out a.png` | one frame of the game |
 | `npm run shot:store` | the store frames in every language, into `store-frames/` |

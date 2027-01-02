@@ -21,7 +21,7 @@ const wholeFloat = (value: unknown): number | null =>
  * to play on the same from saves without that difference (`tests/test_save_load.py`).
  */
 export function differs(want: unknown, got: unknown, path = ""): Pick<Difference, "where" | "want" | "got"> | null {
-  if (Object.is(want, got) || (typeof got === "number" && wholeFloat(want) === got)) return null;
+  if (Object.is(want, got) || (typeof got === "number" && Object.is(wholeFloat(want), got))) return null;
   const objects = typeof want === "object" && typeof got === "object" && want !== null && got !== null;
   if (!objects || Array.isArray(want) !== Array.isArray(got)) return { where: path, want, got };
   if (Array.isArray(want)) {

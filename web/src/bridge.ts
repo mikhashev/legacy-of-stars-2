@@ -1,5 +1,5 @@
 /**
- * `EngineBridge` - the main thread's view of the Pyodide worker.
+ * `EngineBridge` - the main thread's view of the engine's worker, whichever of the two it is.
  *
  * Every call is a promise; nothing here blocks the UI. The worker answers with the raw
  * JSON string the Python facade produced and this file is the only place that parses it,
@@ -9,6 +9,7 @@
 import type {
   ActionId,
   ActionParams,
+  CoreName,
   EngineMethod,
   PerformResult,
   PerformResultOf,
@@ -37,7 +38,15 @@ export class SaveRefused extends Error {
 
 export interface BridgeOptions {
   onProgress?: (progress: ProgressMessage) => void;
+  /** Which engine answers; the calls and the answers are the same. */
+  core: CoreName;
 }
+
+/** Vite finds a worker's file only when its address is written out where the worker is made. */
+const startWorker = (core: CoreName): Worker =>
+  core === "ts"
+    ? new Worker(new URL("./coreWorker.ts", import.meta.url), { type: "module", name: "los-core" })
+    : new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "los-engine" });
 
 /**
  * How long one engine call may take before the bridge stops waiting for it. Nothing in the
@@ -71,12 +80,9 @@ export class EngineBridge {
   /** Set by `terminate()`: the worker is gone, so no new call can ever be answered. */
   private disposed = false;
 
-  constructor(options: BridgeOptions = {}) {
+  constructor(options: BridgeOptions) {
     this.onProgress = options.onProgress;
-    this.worker = new Worker(new URL("./worker.ts", import.meta.url), {
-      type: "module",
-      name: "los-engine",
-    });
+    this.worker = startWorker(options.core);
 
     this.ready = new Promise<ReadyMessage>((resolve, reject) => {
       this.worker.addEventListener("message", (event: MessageEvent<WorkerMessage>) => {

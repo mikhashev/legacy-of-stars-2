@@ -6,6 +6,7 @@
  * the debug hooks) and as a player does (a bare address, the browser's own language).
  */
 import { byId, open, booted } from "../scripts/e2e/driver";
+import { chosenCore } from "../defaultCore";
 import { expect, test } from "../scripts/e2e/fixtures";
 
 test("the engine boots and the start screen is ready", async ({ page, lang }, testInfo) => {
@@ -18,6 +19,9 @@ test("the engine boots and the start screen is ready", async ({ page, lang }, te
   await expect(byId(page, "start-seed")).toBeVisible();
   await expect(byId(page, "start-new")).toBeEnabled();
   await expect(byId(page, "sheet-open-help")).toBeVisible();
+
+  // `LOS_CORE` names the engine this run is about: a run of the wrong one would prove nothing.
+  expect((await page.evaluate(() => window.__los!.info())).core).toBe(chosenCore(process.env["LOS_CORE"]));
 
   // The cold start, as the worker measured it: reported on every run (DEMO_PLAN 5.5, 8.7).
   const info = await page.evaluate(() => window.__los!.info());
@@ -46,4 +50,14 @@ test("a bare address: the browser's language, and no debug hook published", asyn
   await page.goto("/?debug=1");
   await booted(page);
   expect(await page.evaluate(() => typeof window.__los?.info)).toBe("function");
+});
+
+test("the address takes either engine, and only that one is started", async ({ page, lang }) => {
+  for (const core of ["ts", "python"] as const) {
+    await open(page, `core=${core}&seed=7`, lang);
+    await expect(page.locator("#app")).toHaveAttribute("data-generation", "1");
+    expect((await page.evaluate(() => window.__los!.info())).core).toBe(core);
+    const workers = page.workers().map((worker) => new URL(worker.url()).pathname.split("/").pop()!);
+    expect(workers).toEqual([expect.stringMatching(core === "ts" ? /^coreWorker-/ : /^worker-/)]);
+  }
 });

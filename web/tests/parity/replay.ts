@@ -1,25 +1,12 @@
 /** A recorded game played again by the TypeScript core, through the calls an interface makes. */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import type { GameData } from "../../src/core/game";
+import { expect } from "vitest";
 import { PyRandom, type RandomState } from "../../src/core/random";
 import { Refusal, Session } from "../../src/core/session";
 import { english, ref } from "../../src/core/textkeys";
-import { TABLES } from "../unit/core/wordsTable";
+import { GAME_DATA } from "../../src/gameData";
 import { plain } from "./compare";
 import type { Draw, Game, Json, Start, Step } from "./games";
-
-const DATA = resolve(import.meta.dirname, "../../../data");
-const json = <T>(file: string): T => JSON.parse(readFileSync(join(DATA, file), "utf8")) as T;
-
-export const DATA_FILES: GameData = {
-  catalog: [...json<{ stars: GameData["catalog"] }>("star_catalog.json").stars].sort((a, b) => a.distance - b.distance),
-  technologies: json<{ technologies: GameData["technologies"] }>("tech_tree.json").technologies,
-  discoveries: json("discoveries.json"),
-  bank: TABLES,
-  scenarios: { first_300_years: json("scenarios/first_300_years.json") },
-};
 
 export const digest = ({ words, index }: RandomState): string =>
   createHash("sha512").update(new Uint8Array(Uint32Array.from([...words, index]).buffer)).digest("hex").slice(0, 16);
@@ -101,14 +88,27 @@ function otherCall(session: Session, action: string, params: Json): Record<strin
  */
 const isRefusedLoad = (action: Step["action"], result: unknown): boolean => action?.[0] === "@load" && (result as { ok: boolean }).ok === false;
 
+interface SeenView {
+  generation: number;
+  year: number;
+  director: { name: string };
+  game_over: boolean;
+}
+/** What a save file says about itself, beside the game in it (`save_manager.serialize`). */
+const envelopeOf = ({ generation, year, director, game_over }: SeenView): object => ({
+  format_version: 1, saved_at: "1977-08-15T23:16:01", label: "", generation, year, director: director.name, game_over,
+});
+
 /** The steps the core answers with, asked for the same actions. */
 export function* replay(game: Game): Generator<Step> {
   const stream = new WatchedStream(0);
-  const session = new Session(DATA_FILES, stream, { entropy: () => 0, now: () => new Date(1977, 7, 15, 23, 16, 1) });
+  const session = new Session(GAME_DATA, stream, { entropy: () => 0, now: () => new Date(1977, 7, 15, 23, 16, 1) });
   const seen = (): { view: Json; save: Json } => {
     try {
-      const file = JSON.parse(session.save()) as { program: Json };
-      return { view: JSON.parse(session.state()) as Json, save: file.program };
+      const { program, ...envelope } = JSON.parse(session.save()) as { program: Json };
+      const view = JSON.parse(session.state()) as SeenView;
+      expect(envelope).toEqual(envelopeOf(view));
+      return { view: view as unknown as Json, save: program };
     } catch (error) {
       if (error instanceof Refusal) return { view: null, save: null };
       throw error;
@@ -116,18 +116,22 @@ export function* replay(game: Game): Generator<Step> {
   };
   for (const { action } of game.steps) {
     let result: Record<string, unknown> | null = null;
-    let first: string | null = null;
-    if (action === null) first = begin(session, stream, game.start);
+    let answered: Json = null;
+    if (action === null) {
+      const first = begin(session, stream, game.start);
+      answered = first && (JSON.parse(first) as Json);
+    }
     else if (action[0].startsWith("@")) result = otherCall(session, ...action);
     else {
       result = JSON.parse(session.perform(action[0], parameters(action[1]))) as Record<string, unknown>;
       if (String(result.message).startsWith("internal error")) throw new Error(`${game.name}, ${JSON.stringify(action)}: ${String(result.message)}`);
       result.message = withoutParser(result.message);
-      result.state = result.state !== null;
+      answered = result.state as Json;
+      result.state = answered !== null;
     }
     const draws = stream.take();
     if (isRefusedLoad(action, result)) draws.splice(0, draws.length - 1);
-    yield { action, result: result as Json, ...seen(), ...(first !== null && { view: JSON.parse(first) as Json }), draws, rng: digest(stream.getState()) };
+    yield { action, result: result as Json, ...seen(), ...(answered !== null && { view: answered }), draws, rng: digest(stream.getState()) };
   }
 }
 

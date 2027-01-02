@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
+import { DEFAULT_CORE, chosenCore } from "./defaultCore";
 import { defineConfig, type Plugin, type ResolvedConfig } from "vite";
 
 const require = createRequire(import.meta.url);
@@ -191,7 +192,7 @@ self.addEventListener("fetch", (event) => {
 });
 `;
       writeFileSync(join(outDir, "sw.js"), swSource);
-      console.log(`dist/sw.js: cache "los-cache-${version}", ${files.length} files precached`);
+      console.log(`${config.build.outDir}/sw.js: cache "los-cache-${version}", ${files.length} files precached`);
     },
   };
 }
@@ -215,11 +216,15 @@ function buildId(): string {
   }
 }
 
+/** A build on the engine that is not the default one goes to a folder of its own, so both can be served and tested. */
+const core = chosenCore(process.env["LOS_CORE"]);
+
 export default defineConfig({
   base,
   plugins: [pyodideAssets(), serviceWorker()],
-  define: { __LOS_BUILD__: JSON.stringify(buildId()) },
+  define: { __LOS_BUILD__: JSON.stringify(buildId()), __LOS_CORE__: JSON.stringify(core) },
   build: {
+    outDir: core === DEFAULT_CORE ? "dist" : `dist-${core}`,
     target: "es2022",
     // engine.zip and the Pyodide runtime are served as-is from public/, never inlined.
     assetsInlineLimit: 0,

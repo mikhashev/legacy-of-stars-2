@@ -14,6 +14,7 @@ import type { LosOptions } from "./scripts/e2e/fixtures";
  *   static files. Lower it on a machine that is busy with something else.
  * - `LOS_NO_BUILD=1`: serve the `dist/` that is already there. For repeated runs of one spec
  *   while writing it; the default always builds, so a result is never about a stale bundle.
+ * - `LOS_CORE=ts` or `python`: build, serve and test the game on that engine (`defaultCore.ts`).
  */
 const PORT = Number(process.env["LOS_PORT"] ?? 4173);
 const WORKERS = Number(process.env["LOS_WORKERS"] ?? 6);

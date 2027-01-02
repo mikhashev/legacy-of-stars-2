@@ -12,7 +12,7 @@ import { PyRandom } from "../../src/core/random";
 import { Refusal, Session } from "../../src/core/session";
 import { differs } from "./compare";
 import { readDamaged, type DamagedRow, type Json } from "./games";
-import { DATA_FILES } from "./replay";
+import { GAME_DATA } from "../../src/gameData";
 
 const GENERATIONS = [1, 3, 4, 5, 6, 9, 10, 40];
 
@@ -30,7 +30,7 @@ function read({ what, saved }: DamagedRow, whole: Json): unknown {
     return { written: listed.map(writeThreat), seen: GENERATIONS.map((generation) => listed.map((one) => threatView(one, 1, generation))) };
   }
   if (what === "game") {
-    const session = new Session(DATA_FILES, new PyRandom(5), { entropy: () => 0, now: () => new Date() });
+    const session = new Session(GAME_DATA, new PyRandom(5), { entropy: () => 0, now: () => new Date() });
     const seen = readOrNull(() => session.load(JSON.stringify({ format_version: 1, program: saved })));
     return seen && { seen: JSON.parse(seen) as unknown, written: (JSON.parse(session.save()) as { program: unknown }).program };
   }

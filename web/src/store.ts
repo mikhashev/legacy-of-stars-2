@@ -244,7 +244,7 @@ export class Store {
   private gameOverReportSeen = false;
 
   constructor() {
-    this.bridge = new EngineBridge({ onProgress: (bootProgress) => this.patch({ bootProgress }) });
+    this.bridge = new EngineBridge({ core: debugParams.core, onProgress: (bootProgress) => this.patch({ bootProgress }) });
     setAudioVolume(this.state.volume);
     this.bridge.ready
       .then(() => this.startFromParams(debugParams))

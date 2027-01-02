@@ -179,10 +179,14 @@ function fingerprint(): string {
   return digest.digest("hex");
 }
 
+/** The games of `scripts/record_many.py`. */
+export const readOneOfMany = (name: string): Game => read(name, join(RECORDED, "many", `${name}.jsonl.gz`));
+export const manyManifest = (): Manifest & { seldom: string[] } => manifest("many/", "parity:many") as Manifest & { seldom: string[] };
+
 /** What was recorded. Throws when that is not what the engine here would play. */
-export function manifest(): Manifest {
-  const file = join(RECORDED, "manifest.json");
-  const again = "run `npm run parity`, which records the games first";
+export function manifest(folder = "", command = "parity"): Manifest {
+  const file = join(RECORDED, folder, "manifest.json");
+  const again = `run \`npm run ${command}\`, which records the games first`;
   if (!existsSync(file)) throw new Error(`no recorded games: ${again}`);
   const found = JSON.parse(readFileSync(file, "utf8")) as Manifest;
   if (found.fingerprint !== fingerprint()) throw new Error(`the recorded games are of another engine: ${again}`);

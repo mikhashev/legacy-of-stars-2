@@ -34,6 +34,8 @@ audit/
 # Web front-end (web/)
 web/node_modules/
 web/dist/
+web/dist-ts/
+web/dist-python/
 web/public/engine.zip
 web/public/pyodide/
 web/test-results/

@@ -5,7 +5,8 @@ import { KNOWN_EFFECTS } from "../../../src/core/research";
 import { Refusal, Session } from "../../../src/core/session";
 import { firstDifference } from "../../parity/compare";
 import { readSmallGame } from "../../parity/games";
-import { DATA_FILES, recorded, replay } from "../../parity/replay";
+import { GAME_DATA } from "../../../src/gameData";
+import { recorded, replay } from "../../parity/replay";
 
 interface Answer {
   ok: boolean;
@@ -15,7 +16,7 @@ interface Answer {
 }
 
 const begin = (seed: number | null = 7): { session: Session; perform: (action: string, params?: unknown) => Answer } => {
-  const session = new Session(DATA_FILES, new PyRandom(0), { entropy: () => 1977, now: () => new Date(2027, 0, 2, 3, 4, 5) });
+  const session = new Session(GAME_DATA, new PyRandom(0), { entropy: () => 1977, now: () => new Date(2027, 0, 2, 3, 4, 5) });
   if (seed !== null) session.newGame({ seed });
   return { session, perform: (action, params = {}) => JSON.parse(session.perform(action, JSON.stringify(params))) as Answer };
 };
@@ -29,10 +30,10 @@ describe("the game", () => {
   });
 
   it("has a rule for every effect the technologies name", () => {
-    const asked = new Set(DATA_FILES.technologies.flatMap(({ special }) => special ?? []));
+    const asked = new Set(GAME_DATA.technologies.flatMap(({ special }) => special ?? []));
     expect([...asked].filter((name) => !KNOWN_EFFECTS.includes(name))).toEqual([]);
     expect(asked.size).toBeGreaterThan(10);
-    const ofDoctrines = DATA_FILES.technologies.flatMap(({ doctrine_choice }) => doctrine_choice?.options ?? []).flatMap(({ effects = {} }) => Object.keys(effects));
+    const ofDoctrines = GAME_DATA.technologies.flatMap(({ doctrine_choice }) => doctrine_choice?.options ?? []).flatMap(({ effects = {} }) => Object.keys(effects));
     expect([...new Set(ofDoctrines)].filter((name) => !["integration", "public_support", "funding", "self_destruct_modifier", "self_destruct_risk"].includes(name))).toEqual([]);
   });
 });

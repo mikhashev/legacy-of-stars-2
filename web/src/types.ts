@@ -683,6 +683,9 @@ export type PerformResultOf<A extends ActionId> = A extends keyof PerformData
 
 /* -------------------------------------------------------------- worker protocol */
 
+/** Which engine plays: Python in Pyodide, or the core of `src/core/` (docs: web/README.md). */
+export type CoreName = "python" | "ts";
+
 export type EngineMethod = "new_game" | "load" | "save" | "state" | "perform";
 
 export interface WorkerRequest {
@@ -716,11 +719,10 @@ export interface AssetSize {
 
 export interface ReadyMessage {
   type: "ready";
+  core: CoreName;
   startupMs: number;
-  pythonVersion: string;
-  pyodideVersion: string;
-  engineZipBytes: number;
-  assets: AssetSize[];
+  /** What the Python engine came with; the TypeScript core has nothing to add. */
+  python?: { version: string; pyodideVersion: string; engineZipBytes: number; assets: AssetSize[] };
 }
 
 export interface FailedMessage {

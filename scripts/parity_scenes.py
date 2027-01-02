@@ -419,6 +419,15 @@ def many_steps_back(program: Program) -> List[Call]:
     return [("focus_research", {"system": neighbour_of(program).name})] * 24 + [("undo", {})] * 22 + [ON, ("undo", {})]
 
 
+def demo_refused_before_a_doctrine(program: Program) -> List[Call]:
+    """A demo that cannot be replayed clears what the research said, so the doctrine speaks alone (Zcode #151)."""
+    rich(program)
+    tech = next(tech for tech in program.technologies.values() if tech.doctrine_choice)
+    for other in program.technologies.values():
+        other.researched = other is not tech
+    return [("research_tech", {"tech": tech.id}), ("demo_replay", {"generation": 99}), ("choose_doctrine", {"tech": tech.id, "choice": 0})]
+
+
 def both_victories(program: Program) -> List[Call]:
     """Won twice, and then lost."""
     near = hostile_neighbour(program)
@@ -454,7 +463,8 @@ SCENES: Dict[str, Arrange] = {
     "grown-colony": grown_colony, "ark-in-the-demo": ark_in_the_demo, "mirror-without-a-star": mirror_without_a_star,
     "hostile-mirror": mirror_without_a_star,
     "mirror-behind-a-giant": mirror_behind_a_giant, "unregistered": unregistered,
-    "nobody-decides": nobody_decides, "crisis-waits": crisis_waits, "many-steps-back": many_steps_back, "won-twice": both_victories,
+    "nobody-decides": nobody_decides, "crisis-waits": crisis_waits, "many-steps-back": many_steps_back,
+    "demo-refused-before-a-doctrine": demo_refused_before_a_doctrine, "won-twice": both_victories,
     "won-contact": one_victory("victory"), "won-fermi": one_victory("philosophical_victory"),
     "overheard-laser_sail_probe": overheard, "overheard-fusion_strike": overheard,
 }

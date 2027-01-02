@@ -119,11 +119,9 @@ async function boot(baseUrl: string): Promise<void> {
 
   const ready: ReadyMessage = {
     type: "ready",
+    core: "python",
     startupMs: Math.round(performance.now() - started),
-    pythonVersion,
-    pyodideVersion: pyodide.version,
-    engineZipBytes: archive.byteLength,
-    assets: assetSizes(),
+    python: { version: pythonVersion, pyodideVersion: pyodide.version, engineZipBytes: archive.byteLength, assets: assetSizes() },
   };
   progress("ready", 100);
   self.postMessage(ready);

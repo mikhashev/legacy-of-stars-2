@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "unit": "vitest run",
     "parity": "node scripts/engine.mjs record_parity.py && vitest run --config vitest.parity.config.ts",
+    "parity:many": "node scripts/engine.mjs record_many.py && vitest run --config vitest.many.config.ts",
     "test": "playwright test",
     "test:all": "npm run unit && npm test",
     "shot": "node scripts/shot.mjs",

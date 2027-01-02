@@ -7,7 +7,7 @@
  * everything else only reads `debugParams`. With no parameter in the URL a production build
  * publishes nothing and wraps nothing.
  */
-import type { ViewState } from "./types";
+import type { CoreName, ViewState } from "./types";
 
 /* ---------------------------------------------------------------- URL parameters */
 
@@ -34,10 +34,15 @@ export interface DebugParams {
   debug: boolean;
   /** True when at least one of the parameters above is present. */
   any: boolean;
+  /** `core=python|ts`: the engine that plays, in place of the one this build starts by itself. */
+  core: CoreName;
 }
 
 /** The scenario `demo=1` asks the engine for. */
 export const DEMO_SCENARIO = "first_300_years";
+
+/** The engine a build starts when the address names none: `LOS_CORE` at build time (vite.config.ts). */
+const BUILT_FOR: CoreName = typeof __LOS_CORE__ === "undefined" ? "python" : __LOS_CORE__;
 
 const LANGS: readonly DebugLang[] = ["en", "ru", "xx"];
 
@@ -51,6 +56,7 @@ export function parseDebugParams(search: string): DebugParams {
   const query = new URLSearchParams(search);
   const lang = query.get("lang");
   const select = query.get("select");
+  const core = query.get("core");
   const params: DebugParams = {
     seed: wholeNumber(query.get("seed")),
     demo: query.get("demo") === "1",
@@ -62,6 +68,7 @@ export function parseDebugParams(search: string): DebugParams {
     reduce: query.get("reduce") === "1",
     debug: query.get("debug") === "1",
     any: false,
+    core: core === "ts" || core === "python" ? core : BUILT_FOR,
   };
   params.any =
     params.seed !== null || params.demo || params.gen !== null || params.select !== null ||
@@ -114,6 +121,8 @@ export interface LosInfo {
   /** Engine cold start as the worker measured it; `null` until the engine is up. */
   engineReadyMs: number | null;
   build: string;
+  /** The engine that plays. */
+  core: CoreName;
   providers: Record<string, Record<string, unknown>>;
 }
 
@@ -151,6 +160,7 @@ declare global {
   }
   /** Set by vite.config.ts; absent under Vitest. */
   const __LOS_BUILD__: string | undefined;
+  const __LOS_CORE__: CoreName | undefined;
 }
 
 const SCENE_COUNTERS = ["drawCalls", "triangles", "programs", "textures", "frameMs"] as const;
@@ -225,6 +235,7 @@ function collectInfo(): LosInfo {
     gpu: typeof scene["gpu"] === "string" ? scene["gpu"] : null,
     engineReadyMs: app ? app.engineReadyMs() : null,
     build: buildId(),
+    core: debugParams.core,
     providers: collected,
   };
   for (const counter of SCENE_COUNTERS) {

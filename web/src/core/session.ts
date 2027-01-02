@@ -365,7 +365,10 @@ export class Session {
     if (!ACTION_IDS.includes(action)) return refuse(`unknown action '${action}'. Known actions: ${ACTION_IDS.join(", ")}.`);
     try {
       const params = parse(given);
-      if (action === "demo_replay") return this.replayDemo(params);
+      if (action === "demo_replay") {
+        if (this.game) this.game.message = "";
+        return this.replayDemo(params);
+      }
       const game = this.current();
       return this.closed(game, action) ?? this.act(game, action, params);
     } catch (error) {
