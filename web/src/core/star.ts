@@ -125,7 +125,7 @@ export function newStar(entry: CatalogEntry, rng: PyRandom, seedBase: number): S
 
 /** Rolls whether anyone lives there, and who. */
 export function rollProfile(star: Star, rng: PyRandom, seedBase: number): void {
-  star.has_civilization = rng.random() < BASE_CIV_CHANCE * habitability(star.spectral_type) * distancePrior(star.distance);
+  star.has_civilization = rng.chance(BASE_CIV_CHANCE * habitability(star.spectral_type) * distancePrior(star.distance));
   if (star.has_civilization) rollCivilization(star, rng, seedBase);
   else clearCivilization(star);
 }
@@ -138,20 +138,20 @@ const TYPE_WEIGHTS = [20, 15, 10];
 
 /** Rolls the people themselves. The order of the draws is part of the game: a seed means this order. */
 export function rollCivilization(star: Star, rng: PyRandom, seedBase: number): void {
-  let age = HUMAN_AGE * (rng.random() < 0.75 ? rng.uniform(1.5, 50) : rng.uniform(0.1, 0.9));
-  if (rng.random() < 0.1) age = HUMAN_AGE * rng.uniform(10, 1000);
+  let age = HUMAN_AGE * (rng.chance(0.75) ? rng.uniform(1.5, 50) : rng.uniform(0.1, 0.9));
+  if (rng.chance(0.1)) age = HUMAN_AGE * rng.uniform(10, 1000);
   const stage = stageForAge(age);
 
   star.civilization_age = age;
-  star.is_extinct = rng.random() < EXTINCT_AT_CREATION_CHANCE;
+  star.is_extinct = rng.chance(EXTINCT_AT_CREATION_CHANCE);
   if (star.is_extinct) {
     // We cannot know of a death whose light has not reached us.
     star.extinct_years_ago = rng.randint(Math.min(Math.max(50, int(star.distance)), 5000), 5000);
-    star.has_swan_song = rng.random() < SWAN_SONG_CHANCE;
+    star.has_swan_song = rng.chance(SWAN_SONG_CHANCE);
     star.civilization_stage = null;
     star.true_strategy = null;
     star.deception_level = 0;
-    star.civilization_type = rng.random() < 0.7 ? "failed_transition" : rng.choice(TYPES);
+    star.civilization_type = rng.chance(0.7) ? "failed_transition" : rng.choice(TYPES);
   } else {
     star.civilization_stage = stage;
     star.true_strategy = rng.choices(STRATEGIES, STRATEGY_WEIGHTS)[0]!;
@@ -195,4 +195,16 @@ export function stateOfFields(star: Star): CivState {
 /** For those the engine writes by hand, such as our own colonies: from now on they never change. */
 export function setStaticTimeline(star: Star, originYear: number): void {
   star.timeline = timeline(originYear, stateOfFields(star));
+}
+
+/**
+ * For those who have just made up their mind about us: undecided until `decidedYear`. Their mood can
+ * be read by telescopes, so it changes when its light is here in `seenYear`, with the news itself.
+ */
+export function setDecidingTimeline(star: Star, originYear: number, decidedYear: number, seenYear: number): void {
+  const decided = stateOfFields(star);
+  star.timeline = timeline(originYear, { ...decided, strategy: "L", attitude: 0.5 }, [
+    { year: decidedYear, kind: "strategy", value: decided.strategy! },
+    { year: seenYear - round(star.distance), kind: "attitude", value: decided.attitude },
+  ]);
 }

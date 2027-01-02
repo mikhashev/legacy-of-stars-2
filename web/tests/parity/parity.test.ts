@@ -1,13 +1,13 @@
 /**
  * The TypeScript core against the games Python recorded (BACKLOG 2). Each part of the core is
- * compared as soon as it exists; the whole game is compared from step 7 on, by `firstDifference`.
+ * compared here by itself, in more states than games come to; `play.test.ts` plays the whole games.
  *
  * `npm run parity` records the games and runs this file. The unit tests do not include it: the
  * recordings are made from the Python engine and are not in git.
  */
-import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { PyRandom, type RandomState } from "../../src/core/random";
+import { CONTACT_GOAL } from "../../src/core/game";
 import { helpText } from "../../src/core/help";
 import { fixed, repr } from "../../src/core/python";
 import { refreshObservation } from "../../src/core/observed";
@@ -24,11 +24,10 @@ import { TABLES, wordsInTypeScript } from "../unit/core/wordsTable";
 import { gameInTypeScript, ratesInTypeScript } from "../unit/core/starTable";
 import { againInTypeScript } from "../unit/core/timelineTable";
 import { differs, firstDifference, plain } from "./compare";
-import { floatsOf, manifest, pythonSource, readGame, readMistake, readStarTable, readThreats, readTimelines, readWords, type Json, type Step } from "./games";
+import { floatsOf, manifest, readGame, readMistake, readStarTable, readThreats, readTimelines, readWords, type Json, type Step } from "./games";
+import { digest } from "./replay";
 
 const { games, mistakes, met } = manifest();
-/** Of `src/legacy_of_stars_v3.py`; the core has it from step 7 on. */
-const CONTACT_VICTORY_GOAL = Number(/^CONTACT_VICTORY_GOAL = (\d+)/m.exec(pythonSource("legacy_of_stars_v3.py"))![1]);
 
 describe("the comparison", () => {
   const first = games[0]!.name;
@@ -55,9 +54,6 @@ describe("the comparison", () => {
     expect(found, `${family} broken on purpose, and ${name} looks the same`).not.toBeNull();
   });
 });
-
-const digest = ({ words, index }: RandomState): string =>
-  createHash("sha512").update(new Uint8Array(Uint32Array.from([...words, index]).buffer)).digest("hex").slice(0, 16);
 
 /** The stream of one game, drawn again. */
 function drawAgain(steps: Iterable<Step>): void {
@@ -261,7 +257,7 @@ describe("every recorded game", () => {
 
   it("gives the same help", () => {
     const help = [...readGame("before-a-game").steps].find((step) => step.action?.[0] === "help")!;
-    expect((help.result as { message: string }).message).toBe(helpText(CONTACT_VICTORY_GOAL));
+    expect((help.result as { message: string }).message).toBe(helpText(CONTACT_GOAL));
   });
 
   it("dates every letter and every ark as the core does", () => {

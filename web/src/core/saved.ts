@@ -89,6 +89,14 @@ export class Saved {
     return this.read(name, missing, (value) => float(this.field(name), value));
   }
 
+  /** One that counts something: it has no fraction, and is not read from words. */
+  count(name: string, missing?: number): number {
+    return this.read(name, missing, (value) => {
+      if (!Number.isInteger(value)) throw this.damaged(name);
+      return value as number;
+    });
+  }
+
   /** By truth, as `bool` does. */
   flag(name: string): boolean {
     return truthy(this.values[name]);

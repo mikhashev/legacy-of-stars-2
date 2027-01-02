@@ -21,6 +21,9 @@ export interface Observation {
 /** The file shows a history, not an archive. */
 const MAX_OBSERVATIONS = 30;
 
+/** A year for display: year 0 is 1 BC. */
+export const formatYear = (year: number): string => (year > 0 ? String(year) : `${1 - year} BC`);
+
 /** The year of the light that reaches Earth in `year`. */
 export const observedYear = (star: Star, year: number): number => year - round(star.distance);
 

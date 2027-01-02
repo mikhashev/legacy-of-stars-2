@@ -4,12 +4,14 @@ What the Python engine makes of a damaged save, for the TypeScript core to agree
 A star with something in every field of a save is damaged in one place at a time: each value there
 is, at any depth, is left out and then replaced by each of `JUNK`. Python is asked to read the star,
 to look at it in every year its light changes, to show it and to write it. A row is the place, the
-junk and what came of it: null when Python stopped anywhere on the way. Last messages likewise.
+junk and what came of it: null when Python stopped anywhere on the way. Last messages and fleets
+likewise, and a whole game around them: it is read, shown and written.
 
 `record_parity.py` writes the table; the comparison is in `web/tests/parity/damaged.test.ts`.
 """
 import copy
 import json
+import random
 import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Tuple
@@ -20,8 +22,10 @@ if str(ROOT) not in sys.path:
 
 from src import legacy_of_stars_v3 as engine  # noqa: E402
 from src import textkeys  # noqa: E402
+from src import web_api  # noqa: E402
 from src.attack_warning import AttackWarning  # noqa: E402
 from src.swan_song_messages import SwanSongManager  # noqa: E402
+from src.wow_signal_event import WOW_SOURCE_NAME  # noqa: E402
 
 MISSING = "(missing)"
 JUNK = (MISSING, None, "", "x", "7", " +7 ", "7.5", 7, -7.9, True, False, [], [1], {}, {"x": 1}, "GOLDEN", 1e-3)
@@ -53,6 +57,37 @@ OLD_STAR = {**STAR, "timeline": None, "observations": [], "messages_sent": [], "
 THREAT = {"source": "Tau Ceti", "arrival_gen": 9, "detected_gen": 4, "attack_type": "fusion_strike", "source_stage_name": "INTERPLANETARY",
           "launch_year": 2030, "defensive_actions_taken": ["Evacuation"], "defense_multiplier": 0.7,
           "peace_offer": {"answer_gen": 6, "accepted": True, "director": "Dr. Ada Young", "skill": 71}}
+STATE = {"generation": 12, "start_year": 1977, "funding": 70, "research_points": 49.5, "public_support": 90, "game_over": False,
+         "game_over_reason": "All is over.", "pledge_due_gen": 14, "leakage_multiplier": 1.25, "max_action_points": 3}
+#: Something in every part, and no more than that. What is inside a star, a song and a warning is damaged above.
+GAME: Dict[str, Any] = {
+    "seed": 71, "civ_seed_base": 72, "scenario": {"id": "first_300_years", "last_generation": 13}, "state": STATE,
+    "flags": {"passive_defense_bonus": 1.5, "warning_time_bonus": 1, "has_solar_sails": True},
+    "undiscovered": ["Vega", "Wolf 359"], "star_systems": [STAR, {"name": "Sirius", "distance": 8.6}, {"name": WOW_SOURCE_NAME, "distance": 1800, "is_wow_source": True}],
+    "directors": [{"name": "Dr. Ada Young", "skills": {"diplomacy": 0.75, "science": 0.5, "administration": 0.25},
+                   "traits": ["Direct"], "generation": 1}],
+    "technologies": {"genetic_pacification": {"researched": True, "chosen_doctrine": "Gentle Guidance"},
+                     "quantum_radio": {"researched": False, "chosen_doctrine": None}},
+    "active_doctrines": ["Gentle Guidance"], "pending_attack_warnings": [THREAT], "pending_info_attacks": [["Tau Ceti", 15]],
+    "pending_launches": [{"system": "Tau Ceti", "detect_gen": 14, "arrival_gen": 18, "source_stage": "DIGITAL", "attack_type": "fleet",
+                          "note": " It left.", "launch_year": 2270, "news": "They left.", "news_ref": REFERENCE}],
+    "wow_signal": {"decided": True, "wow_replied": True, "wow_reply_message": "Hello", "attack_damage_reduction": 0.5,
+                   "outcome": None, "wow_source_name": WOW_SOURCE_NAME},
+    "swan_songs": SONGS, "scanned_for_swan_song": ["Sirius"],
+    "integration": {"integration_level": 0.5, "integration_events": [{"source": "A talk", "amount": 0.25, "new_level": 0.5}]},
+    "discoveries": ["light_speed", "naked_singularity"], "probes": [{"discovery": "six_body_limit", "distance_ly": 5, "report_gen": 14}],
+    "philosophical_events": {"events": {"biology_tech_gap": {"has_triggered": True, "chosen_option": "A choice"}}},
+    "pending_philosophical_event": "expansion_instinct", "fermi_evidence": {"extinction_evidence": 1},
+    "genesis": {"unlocked": True, "seeds_this_gen": 1, "worlds": [
+        {"system_name": "Sirius", "seed_gen": 2, "arrival_gen": 5, "evolution_stage": 1, "is_hostile": False, "is_destroyed": False,
+         "resolved": False, "outcome": None},
+        {"system_name": "Tau Ceti", "seed_gen": 2, "arrival_gen": 5, "evolution_stage": 3, "is_hostile": False, "is_destroyed": False,
+         "resolved": True, "outcome": "friendly", "pending_greeting": "Hello.", "pending_greeting_ref": REFERENCE, "greeting_arrival_gen": 14}]},
+    "stats": {"messages_sent": 1}, "achievements": ["silent_wisdom"],
+    "generation_log": [{"action": "send_message", "summary": "Sent", "summary_key": "log.send_message", "summary_params": {"system": "Vega"},
+                        "cost": "1 AP", "cost_key": "cost.ap", "cost_params": {"n": 1}}],
+    "game_over_reason_ref": {"key": "gameover.unspecified", "params": {}},
+}
 #: Generations in which each change of the star is still on its way, and in which it has come.
 GENERATIONS = (1, 3, 4, 5, 6, 9, 10, 40)
 
@@ -108,8 +143,19 @@ def threat(program: engine.ContactProgram, data: Any) -> Dict[str, Any]:
     return {"written": written, "seen": seen}
 
 
+def game(_: engine.ContactProgram, data: Any) -> Dict[str, Any]:
+    session = web_api.GameSession()
+    random.seed(5)
+    seen = json.loads(session.load(json.dumps({"format_version": 1, "program": data})))
+    return {"written": json.loads(session.save())["program"], "seen": seen}
+
+
+def damaged_elsewhere(path: Tuple) -> bool:
+    return path[0] in ("star_systems", "pending_attack_warnings") and len(path) > 2 or path[0] == "swan_songs" and len(path) > 1
+
+
 WHOLE: Dict[str, Tuple[Any, Callable[[engine.ContactProgram, Any], Dict[str, Any]]]] = {
-    "star": (STAR, star), "old star": (OLD_STAR, star), "songs": (SONGS, songs), "threat": (THREAT, threat)}
+    "star": (STAR, star), "old star": (OLD_STAR, star), "songs": (SONGS, songs), "threat": (THREAT, threat), "game": (GAME, game)}
 
 
 def rows() -> Iterator[Dict[str, Any]]:
@@ -117,6 +163,8 @@ def rows() -> Iterator[Dict[str, Any]]:
     for what, (whole, read) in WHOLE.items():
         yield {"what": what, "path": [], "junk": None, "saved": whole, "read": read(program, copy.deepcopy(whole))}
         for path in places(whole):
+            if what == "game" and damaged_elsewhere(path):
+                continue
             for junk in JUNK:
                 saved = damaged(whole, path, junk)
                 try:

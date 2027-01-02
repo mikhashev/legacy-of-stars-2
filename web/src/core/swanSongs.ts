@@ -101,7 +101,7 @@ export function scan(all: SwanSongs, star: string, knowledge: number, stream: Py
   if (knowledge < 20)
     return { error: text("message.scan.too_little_knowledge", "Insufficient knowledge. Need 20%+ to detect artifacts.", { percent: 20 }) };
   const chance = Math.min(1, ((knowledge - 20) / 40) * 0.5 + 0.5);
-  if (stream.random() > chance) {
+  if (!stream.chance(chance)) {
     const percent = int(chance * 100);
     return { error: text("message.scan.in_progress", `Deep scan in progress... (${percent}% detection probability)`, { percent }) };
   }

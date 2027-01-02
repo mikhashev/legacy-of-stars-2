@@ -122,7 +122,23 @@ export class PyRandom {
     return bits === 0 ? 0 : this.nextWord() >>> (32 - bits);
   }
 
-  private below(n: number): number {
+  /**
+   * Draws a number and holds it against each bound in turn: the place of the first it is below,
+   * or how many there are. Every chance of the game goes through here, so that the chance itself
+   * can be compared with Python's and not only what came of it.
+   */
+  held(...bounds: number[]): number {
+    const roll = this.random();
+    const at = bounds.findIndex((bound) => roll < bound);
+    return at < 0 ? bounds.length : at;
+  }
+
+  /** `random() < probability`. */
+  chance(probability: number): boolean {
+    return this.held(probability) === 0;
+  }
+
+  protected below(n: number): number {
     if (!Number.isInteger(n) || n <= 0 || n > 0xffffffff) throw new RangeError(`empty or too wide range: ${n}`);
     const bits = 32 - Math.clz32(n);
     let r = this.getrandbits(bits);

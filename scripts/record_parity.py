@@ -35,7 +35,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Callable, Dict, Iterator, List, Optional
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +45,7 @@ os.environ.setdefault("LOS_OFFLINE", "1")
 
 from scripts import auto_playtest, damaged_table, star_table, threats_table, timeline_table, words_table  # noqa: E402
 from scripts.parity_paths import GAPS, NOT_MOVED, Paths, gaps  # noqa: E402
-from scripts.parity_scenes import NO_GAME, SAVES, RELEASES, SCENES, STREAMS, bury, neighbour_of, saved  # noqa: E402
+from scripts.parity_scenes import NO_GAME, SAVES, RELEASES, SCENES, STREAMS, add_star, bury, empty, neighbour_of, rich, saved, settle  # noqa: E402
 from src import civ_timeline, demo_scenario, discoveries, genesis_project, passive_leakage, save_manager, textkeys, web_api  # noqa: E402
 from src import legacy_of_stars_v3 as engine  # noqa: E402
 from src.attack_warning import ATTACK_TYPE_LABELS  # noqa: E402
@@ -318,8 +318,9 @@ class Game:
 
     def write(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
+        written = [{**line, "do": encode(line["do"])} if "do" in line else line for line in self.lines]
         text = "".join(json.dumps(line, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
-                       for line in self.lines)
+                       for line in written)
         path.write_bytes(gzip.compress(text.encode("utf-8"), 5, mtime=0))
 
 
@@ -504,6 +505,171 @@ def anything(seed: int, until: int, scenario: bool) -> Play:
     return play
 
 
+#: Where rules turn: percents, and how much is known of a star.
+PERCENTS = (0, 1, 5, 9, 10, 11, 15, 19, 20, 21, 25, 29, 30, 31, 40, 49, 50, 51, 60, 69, 70, 71, 79, 80, 81, 90, 95, 99, 100)
+STRATEGY_NAMES = ("L", "LR", "LB", "LA", "LBA")
+
+
+def shaken(seed: int) -> Play:
+    """
+    Any state at all, and a few years from it. A game comes to some values of a rule only: by
+    itself none had a people of deception 0.45 answer an offer of peace, and a threshold of 0.5 in
+    place of 0.4 went unnoticed (the deliberate mistakes of 02.01.2027).
+    """
+    def play(stream: Stream) -> Game:
+        rng = random.Random(f"shaken:{seed}")
+
+        def arrange(program: engine.ContactProgram) -> None:
+            rich(program, rng.choice((2, 5, 9, 10, 12, 20, 29, 30, 31, 45, 60, 100)))
+            program.public_support, program.funding, program.knowledge_base = (rng.choice(PERCENTS[6:]), rng.choice(PERCENTS[8:]), rng.choice(PERCENTS))
+            program.research_points = rng.choice((0, 99, 100, 199, 200, 499, 500, 1500, 9000, 50000))
+            program.message_quality, program.self_destruct_risk = rng.choice((1.0, 1.25, 1.5, 2.0)), rng.choice((0, 0.01, 0.05, 0.3))
+            program.ecological_risk, program.leakage_multiplier = rng.choice((0, 0.1, 0.3, 0.5)), rng.choice((0, 0.2, 0.7, 1, 1.5))
+            program.integration.integration_level = rng.choice((0, 0.1, 0.25, 0.3, 0.35, 0.5, 0.65, 0.7, 0.75, 1.0))
+            program.idle_generations, program.quiet_generations = rng.randrange(6), rng.randrange(6)
+            program.talks_in_a_row = rng.randrange(6)
+            program.genesis.unlocked = program.ai_advisor_unlocked = True
+            program.can_contact_post_biological = rng.random() < 0.5
+            program.has_laser_sails, program.ultimate_survival = rng.random() < 0.3, rng.random() < 0.2
+            program.has_backup_colonies, program.warning_time_bonus = rng.random() < 0.3, rng.choice((0, 2))
+            program.passive_defense_bonus, program.von_neumann_defense_bonus = rng.choice((1.0, 0.6)), rng.choice((1.0, 0.7))
+            for kind in rng.sample("GKMF", 3):
+                add_star(program, kind)
+            ids = list(program.technologies)
+            for tech in rng.sample(ids, rng.randrange(len(ids) // 2)):
+                program.technologies[tech].researched = True
+            for name in program.fermi_evidence:
+                program.fermi_evidence[name] = rng.randrange(8)
+            for star in program.star_systems.values():
+                _shake_star(program, star, rng)
+            for star in rng.sample(list(program.star_systems.values()), 2):
+                if star.has_civilization and not star.is_extinct and star.civilization_stage.value >= civ_timeline.CivilizationStage.DIGITAL.value:
+                    program._schedule_attack(star, program.generation + rng.randrange(1, 12), attack_type=rng.choice(sorted(ATTACK_TYPE_LABELS)), note=engine.MESSAGE_NOTE)
+
+        game = staged(stream, arrange, rng=seed)
+        for _ in range(6):
+            for _ in range(rng.randrange(1, 5)):
+                if not game.over:
+                    play_offered(game, rng)
+            pass_generation(game, rng)
+        game.do("summary")
+        return game
+    return play
+
+
+def _shake_star(program: engine.ContactProgram, star: engine.StarSystem, rng: random.Random) -> None:
+    known, roll = rng.choice(PERCENTS), rng.random()
+    if roll < 0.2:
+        empty(star, known)
+    elif roll < 0.35:
+        archive, lived = rng.random() < 0.6, rng.choice((80, 3000, 200000))
+        bury(star, archive, known, lived)
+        if archive:
+            program.swan_song_manager.swan_songs[star.name] = SwanSong(star.name, rng.choice(list(SwanSongCategory)), 400, lived)
+    else:
+        stage = rng.choice(list(civ_timeline.CivilizationStage))
+        settle(star, rng.choice(STRATEGY_NAMES), stage, round(rng.random(), 2), known)
+        star.has_detected_earth = rng.random() < 0.2
+    star.received_messages = ["hello"] * rng.choice((0, 0, 1, 2))
+
+
+Case = Tuple[Callable[[engine.ContactProgram], Any], List[Tuple[str, Any]]]
+
+
+def edges(cases: Callable[[], Iterator[Case]]) -> Play:
+    """One rule on both sides of its threshold and exactly on it: a situation for each, loaded one after another."""
+    def play(stream: Stream) -> Game:
+        files = []
+        for arrange, calls in cases():
+            session = web_api.GameSession()
+            session.new_game(seed=71)
+            session.perform("wow_silent")
+            rich(session.program, 12)
+            arrange(session.program)
+            files.append((json.dumps({"format_version": 1, "program": session.program.to_dict()}), calls))
+        game = Game(stream, {})
+        for file, calls in files:
+            game.do(LOAD, file)
+            for call in calls:
+                game.do(*call)
+        return game
+    return play
+
+
+NEXT = ("advance_generation", {})
+
+
+def _money() -> Iterator[Case]:
+    """The cheapest way to hold exactly the price, and one point less."""
+    program = engine.ContactProgram(seed=71, offline=True)
+    for discount in (0, 0.25):
+        for points in range(40, 130):
+            def arrange(program: engine.ContactProgram, points: int = points, discount: float = discount) -> None:
+                program.research_points, program.swan_song_manager.next_tech_discount = points, discount
+            yield arrange, [("research_tech", {"tech": min(program.technologies.values(), key=lambda tech: tech.cost or 10 ** 6).id})]
+    for funding in range(60):
+        def ready(program: engine.ContactProgram, funding: int = funding) -> None:
+            program.funding, program.genesis.unlocked = funding, True
+            empty(neighbour_of(program), 60)
+        yield ready, [("genesis_seed", {"system": neighbour_of(program).name})]
+
+
+def _last_tier() -> Iterator[Case]:
+    for level in (0.39, 0.4, 0.41, 0.45, 0.5):
+        def arrange(program: engine.ContactProgram, level: float = level) -> None:
+            program.generation, program.integration.integration_level = 60, level
+            for tech in program.technologies.values():
+                tech.researched = tech.tier < 5
+        yield arrange, [("research_tech", {"tech": tech.id}) for tech in engine.ContactProgram(seed=71, offline=True).technologies.values() if tech.tier >= 5]
+
+
+def _warfare() -> Iterator[Case]:
+    """What is left of support and funding after an information attack, down to the last percent."""
+    for left in range(8, 60):
+        for other in ("public_support", "funding", *["funding"] * (4 if 30 <= left < 46 else 0)):
+            def arrange(program: engine.ContactProgram, left: int = left, other: str = other) -> None:
+                setattr(program, other, left)
+                program.pending_info_attacks = [[neighbour_of(program).name, 13]]
+            yield arrange, [NEXT]
+
+
+def _peace() -> Iterator[Case]:
+    for deception in (0.1, 0.39, 0.4, 0.41, 0.45, 0.5, 0.69, 0.7) * 3:
+        def arrange(program: engine.ContactProgram, deception: float = deception) -> None:
+            source = neighbour_of(program)
+            settle(source, "LBA", deception=deception)
+            program._schedule_attack(source, 20, attack_type="fleet", note=engine.MESSAGE_NOTE)
+        yield arrange, [("defend", {"threat": 0, "defense": "diplomacy"}), NEXT, NEXT, NEXT]
+
+
+def _fleets() -> Iterator[Case]:
+    """A fleet first seen in the generation it lands, before it and after."""
+    for arrival in (12, 13, 14, 15):
+        for bonus in (0, 2):
+            def arrange(program: engine.ContactProgram, arrival: int = arrival, bonus: int = bonus) -> None:
+                settle(neighbour_of(program), "LA")
+                program.warning_time_bonus = bonus
+                program.pending_launches = [{"system": neighbour_of(program).name, "detect_gen": 13, "arrival_gen": arrival, "source_stage": "DIGITAL",
+                                             "attack_type": "fleet", "note": engine.MESSAGE_NOTE, "launch_year": 2260}]
+            yield arrange, [NEXT, NEXT, NEXT]
+
+
+def _letters() -> Iterator[Case]:
+    """Letters as long as an excerpt may be, one longer and one shorter."""
+    for size in (76, 77, 78, 79, 80, 81, 99, 100, 101, 499, 500, 501):
+        yield (lambda program: settle(neighbour_of(program), "LR")), [
+            ("send_message", {"system": neighbour_of(engine.ContactProgram(seed=71, offline=True)).name, "text": "x" * size}), NEXT, NEXT, NEXT]
+
+
+def _replies_of_1977() -> Iterator[Case]:
+    for size in (99, 100, 101, 499, 500, 501):
+        yield (lambda program: None), [(NEW_GAME, {"seed": 71}), ("wow_reply", {"text": "x" * size})]
+
+
+EDGES = {"money": _money, "last-tier": _last_tier, "warfare": _warfare, "peace": _peace, "fleets": _fleets, "letters": _letters,
+         "replies-of-1977": _replies_of_1977}
+
+
 def reference_line(stream: Stream) -> Game:
     """The demo's own line of play, then the jump to every generation of it."""
     spec = demo_scenario.load(demo_scenario.SCENARIO_ID, demo_scenario.default_data_dir())
@@ -511,7 +677,7 @@ def reference_line(stream: Stream) -> Game:
     for row in demo_scenario.reference_actions(spec, spec["last_generation"]):
         game.do(row["action"], row.get("params"))
     wait(game, 2)
-    for generation in (*range(1, spec["last_generation"] + 1), 99):
+    for generation in (*range(0, spec["last_generation"] + 3), 99):
         game.do("demo_replay", {"generation": generation})
     game.do("focus_research", {"system": "Alpha Centauri"})
     game.do("undo")
@@ -713,6 +879,9 @@ def games() -> Dict[str, Play]:
         found[f"long-{name}-{seed}"] = style(name, "reply" if seed % 2 else "silent", seed, 200)
     for seed in range(12):
         found[f"anything-{seed}"] = anything(seed, 13 if seed < 4 else 60, scenario=seed < 4)
+    found.update({f"edge-{name}": edges(cases) for name, cases in EDGES.items()})
+    for seed in range(100):
+        found[f"shaken-{seed}"] = shaken(seed)
     from tests.test_two_worlds import DISTANCES, NEIGHBOURS
 
     for distance in DISTANCES:
@@ -734,6 +903,8 @@ def games() -> Dict[str, Play]:
     for strategy in (None, "L", "LB", "LA"):
         for letter in ("", LETTERS[12]):
             found[f"wow-{strategy or 'nobody'}-{'own' if letter else 'standard'}"] = wow_answer(strategy, letter)
+    for size in (100, 101):
+        found[f"wow-LR-{size}"] = wow_answer("LR", "x" * size)
     found["wow-dead"], found["wow-LA-fatal"] = wow_answer("dead", ""), wow_answer("LA", "", support=12)
     for category in SwanSongCategory:
         for lived in (80, 5000):
@@ -854,6 +1025,10 @@ def record(name: str, out: Path) -> Dict[str, Any]:
             "end": str(end.game_over_reason) if end.game_over else "", "met": dict(game.met), "paths": taken}
 
 
+#: The one game kept in git, for the unit tests: `python scripts/record_parity.py --small` writes it.
+SMALL_GAME = "demo-talker-reply"
+SMALL = ROOT / "web" / "tests" / "fixtures" / "core"
+
 #: What is compared apart from games, for many more seeds than the small tables in git have.
 TABLES: Dict[str, Callable[[], str]] = {
     "timelines": lambda: timeline_table.text(range(1000)), "stars": lambda: star_table.text(range(1, 151)), "damaged": damaged_table.text,
@@ -917,7 +1092,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--only", default="", help="only the games whose names begin so; writes no manifest")
     parser.add_argument("--jobs", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 6)))
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--small", action="store_true", help="only the game kept in git")
     args = parser.parse_args(argv)
+    if args.small:
+        record(SMALL_GAME, SMALL)
+        return 0
     names = [name for name in games() if name.startswith(args.only)]
     if args.list:
         sys.stdout.write("\n".join(names) + "\n")

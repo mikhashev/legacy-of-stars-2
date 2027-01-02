@@ -36,9 +36,7 @@ const LASER_SAIL = 0.25;
 
 /** What they send: words are cheap, a heavy fleet is not. */
 export function chooseAnswer(stream: PyRandom): Answer {
-  const roll = stream.random();
-  if (roll < INFORMATION) return "information";
-  return roll < INFORMATION + LASER_SAIL ? "laser_sail_probe" : "fusion_strike";
+  return (["information", "laser_sail_probe", "fusion_strike"] as const)[stream.held(INFORMATION, INFORMATION + LASER_SAIL)]!;
 }
 
 export interface Overheard {
@@ -64,7 +62,7 @@ export function mayOverhear(star: Star, generation: number): boolean {
 export function listenToEarth(star: Star, generation: number, leaking: number, stream: PyRandom): Overheard | null {
   if (!mayOverhear(star, generation)) return null;
   const year = yearOfGeneration(generation);
-  if (stream.random() >= noticeChance(star.distance, year, leaking)) return null;
+  if (!stream.chance(noticeChance(star.distance, year, leaking))) return null;
   star.has_detected_earth = true;
   const answer = chooseAnswer(stream);
   const centi = centiLightYears(star.distance);

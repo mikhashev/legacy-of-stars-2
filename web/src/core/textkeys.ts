@@ -67,6 +67,9 @@ export function fields(name: string, words: Words | null): Record<string, unknow
   return reference && said ? { [name]: said, [`${name}_key`]: reference.key, [`${name}_params`]: reference.params } : { [name]: said };
 }
 
+/** As `fields`, but what is missing stays null. */
+export const keyed = (name: string, words: Words | null): Record<string, unknown> => (words === null ? { [name]: null } : fields(name, words));
+
 /** `template_id` and `params` of a bank text, nothing for a plain string. */
 export function templateFields(words: Words): { template_id?: string; params?: Record<string, Param> } {
   const reference = ref(words);

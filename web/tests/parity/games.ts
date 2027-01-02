@@ -111,6 +111,9 @@ function read(name: string, file: string): Game {
   };
 }
 
+/** The game kept in git (`scripts/record_parity.py --small`): the unit tests have no other. */
+export const readSmallGame = (): Game => read("demo-talker-reply", resolve(import.meta.dirname, "../fixtures/core/demo-talker-reply.jsonl.gz"));
+
 /** Every float in the file of a game, as Python wrote it. */
 export function floatsOf(name: string): Set<string> {
   const text = gunzipSync(readFileSync(join(RECORDED, `${name}.jsonl.gz`))).toString("utf8");
@@ -122,8 +125,6 @@ export function floatsOf(name: string): Set<string> {
   }
   return found;
 }
-
-export const pythonSource = (file: string): string => readFileSync(join(ROOT, "src", file), "utf8");
 
 const readTable = (file: string): unknown => JSON.parse(gunzipSync(readFileSync(join(RECORDED, file))).toString("utf8"));
 
@@ -140,7 +141,7 @@ export const readWords = (): WordsTable => readTable("words.json.gz") as WordsTa
 export const readThreats = (): ThreatsTable => readTable("threats.json.gz") as ThreatsTable;
 
 export interface DamagedRow {
-  what: "star" | "old star" | "songs" | "threat";
+  what: "star" | "old star" | "songs" | "threat" | "game";
   path: (string | number)[];
   junk: Json;
   saved: Json;

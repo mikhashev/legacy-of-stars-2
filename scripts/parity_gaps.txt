@@ -27,7 +27,6 @@ web_api.py | GameSession._do_respond_event | never None: event is None || asked 
 
 # asked before: the facade refuses such a call before the engine sees it
 ai_strategic_advisor.py | AIStrategicAdvisor.get_system_risk_assessment | never true: system_name not in program.star_systems || asked before
-demo_scenario.py | reference_actions | never false: 1 <= generation <= last + 1 || asked before
 genesis_project.py | GenesisProject.seed_world | never true: system.name not in game.star_systems || asked before
 legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never None: tech is None || asked before
 legacy_of_stars_v3.py | ContactProgram.choose_doctrine | never false: 0 <= option_index < len(options) || asked before
@@ -96,7 +95,6 @@ legacy_of_stars_v3.py | ContactProgram._reply_context | never None: them is not 
 legacy_of_stars_v3.py | ContactProgram._reply_context | never false: their_stage || cannot be
 legacy_of_stars_v3.py | ContactProgram._reveal_launches | never None: source is None || cannot be
 legacy_of_stars_v3.py | ContactProgram._schedule_attack | never None: system.civilization_stage is not None || cannot be
-legacy_of_stars_v3.py | ContactProgram._schedule_attack | never false: arrival_gen > self.generation || cannot be
 legacy_of_stars_v3.py | ContactProgram._sky_change_text | never false: after.stage || cannot be
 legacy_of_stars_v3.py | ContactProgram.listen_for_swan_song | never false: "research_points" in rewards || cannot be
 legacy_of_stars_v3.py | ContactProgram.note_player_action | never false: action || cannot be
