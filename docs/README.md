@@ -4,7 +4,7 @@ Legacy of Stars is a turn-based strategy game about humanity's multi-generationa
 contact with alien civilizations: each turn is one generation (~25 years), messages and fleets
 travel at light speed or slower, and the answers may be friendship, silence or a fleet. The engine
 lives in [`src/`](../src) (no I/O, testable in isolation), the browser build in [`web/`](../web)
-(Pyodide + Three.js + Preact on top of the same engine), and the test suites in
+(a TypeScript copy of that engine, Three.js and Preact), and the test suites in
 [`tests/`](../tests) (Python `unittest`) and `web/tests/` (Vitest + Playwright).
 
 This directory holds four kinds of document: **design** (why the game is the way it is, revised

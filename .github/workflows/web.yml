@@ -61,6 +61,11 @@ jobs:
       - name: Engine tests (the engine against that table, and everything else)
         run: python -m unittest discover -s tests -t .
 
+      # The site plays on the TypeScript core: it has to be the engine the tests above are about.
+      - name: The TypeScript core repeats the Python engine
+        run: npm run parity
+        working-directory: web
+
   build:
     runs-on: ubuntu-latest
     defaults:

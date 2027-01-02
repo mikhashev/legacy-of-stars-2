@@ -1,13 +1,13 @@
 # Legacy of Stars 2: web front end
 
-The game in a browser. The Python engine (`src/` in the folder above) runs unchanged inside a
-[Pyodide](https://pyodide.org) worker; the main thread talks JSON to it through `src/bridge.ts`
-and `src/worker.ts`, by the contract in `docs/reference/web_contract.md`. The interface is
+The game in a browser. The rules run in a worker, the main thread talks JSON to it through `src/bridge.ts`,
+by the contract in `docs/reference/web_contract.md`. The interface is
 Preact and plain CSS, the star map is three.js. Everything is self-hosted and works offline
 after the first visit.
 
-There are two engines with the same answers: Python, and its copy in TypeScript (`src/core/`, run by
-`src/coreWorker.ts`). `defaultCore.ts` names the one a build plays on; `LOS_CORE=ts` or
+There are two engines with the same answers: the TypeScript core (`src/core/`, run by
+`src/coreWorker.ts`), and the Python engine it was copied from (`src/` in the folder above, run
+unchanged in [Pyodide](https://pyodide.org) by `src/worker.ts`). `defaultCore.ts` names the one a build plays on; `LOS_CORE=ts` or
 `LOS_CORE=python` builds and tests the other into a folder of its own, and `core=ts` or
 `core=python` in the address takes either one in any build.
 
@@ -27,7 +27,7 @@ npm run preview                      # http://localhost:4173
 ```
 
 Python 3.12+ must be on `PATH` as `python` (or set `PYTHON`). A `file://` page will not do:
-Pyodide needs a server.
+a worker needs a server.
 
 | Command | What it does |
 |---|---|

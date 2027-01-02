@@ -30,11 +30,11 @@ August 15, 1977 - the night of the WOW! signal - and asks whether Earth should r
 - **Science you can check.** Every technology says what is known today, what the game assumes, and
   which papers that comes from. New discoveries have a register of their own, with what each means
   for the game.
-- The first visit downloads the engine and can take some seconds; after it the game also works offline.
+- After the first visit the game also works offline.
 
-The web version is the same game and the same Python engine (`src/`), run in the browser
-through [Pyodide](https://pyodide.org) (Python-in-WebAssembly, in a Web Worker) instead of a
-console; the interface is Preact and the star map is a real 3D scene (Three.js) with the messages,
+The web version is the same game as the console's. Its rules are a TypeScript copy (`web/src/core/`)
+of the Python engine (`src/`) that answers the same to every action, and the older way, Python itself
+through [Pyodide](https://pyodide.org), is still there with `?core=python` in the address. The interface is Preact and the star map is a real 3D scene (Three.js) with the messages,
 fleets, Genesis arks and the leakage front animated off the engine's own event stream. Saves
 live in the browser (`localStorage`) with JSON export/import compatible with the console's
 `saves/*.json`. See [web/README.md](web/README.md) for the full architecture.
@@ -45,7 +45,7 @@ Build and run it locally:
 cd web
 npm ci
 npm run build      # scripts/build_web_engine.py packs src/ + data/ into public/engine.zip first
-npm run preview    # http://localhost:4173 - Pyodide needs a real server, file:// will not do
+npm run preview    # http://localhost:4173 - a file:// page will not do
 ```
 
 ```bash
@@ -127,10 +127,11 @@ cd web && npm run parity                              # the TypeScript core agai
 Every push to `main` runs the engine's tests, the Lean proofs and the front end's unit tests
 ([web.yml](.github/workflows/web.yml)); the site is updated only if all of them pass.
 
-**The rules are being moved to TypeScript** (`web/src/core/`), so that the browser version will not
-have to download Python. The move goes module by module, and each one has to repeat what the Python
-engine does exactly: the same random numbers, texts and saves. Until the move is finished the game
-runs on the Python engine, and a change of a rule starts there.
+**The rules are written twice for now.** The browser plays on the TypeScript core (`web/src/core/`), so
+it does not have to download Python. The core repeats exactly what the Python engine does: the same
+random numbers, texts and saves, compared after every action of thousands of games (`npm run parity`,
+`npm run parity:many`). Python stays for one more release and is then archived; until then a change of
+a rule is made in both.
 
 ```
 legacy-of-stars-2/
@@ -174,8 +175,8 @@ legacy-of-stars-2/
 ├── spec/                        # travel-time and signal rules proved in Lean, and the tables they print
 ├── tools/                       # text checks (i18n), the exoplanet download
 ├── tests/                       # unittest suites
-├── web/                         # browser front-end: Pyodide + Three.js + Preact (web/README.md);
-│                                #   src/core/ is the TypeScript core being written
+├── web/                         # browser front-end: TypeScript, Three.js, Preact (web/README.md);
+│                                #   src/core/ is the TypeScript core, the rules the browser plays by
 ├── docs/                        # design notes, plans, reference and history (docs/README.md)
 ```
 
