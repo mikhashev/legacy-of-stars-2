@@ -89,6 +89,7 @@ describe("a call that cannot be made", () => {
     expect(perform("send_message", { system: "Sirius" })).toMatchObject({ ok: false, state: null });
     expect(() => session.state()).toThrow(Refusal);
     expect(() => session.newGame({ scenario: "constructor" })).toThrow(Refusal);
+    for (const seed of [0.5, NaN, 2 ** 60]) expect(() => session.newGame({ seed }), String(seed)).toThrow(Refusal);
     session.newGame();
     expect(perform("constructor").message).toMatch(/^unknown action 'constructor'/);
     expect((JSON.parse(session.perform("help", "{")) as Answer).message).toMatch(/^params is not valid JSON/);

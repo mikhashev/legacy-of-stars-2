@@ -286,6 +286,7 @@ export class Session {
   newGame({ seed = null, scenario = null }: { seed?: number | null; scenario?: string | null } = {}): string {
     const spec = scenario === null ? undefined : Object.hasOwn(this.data.scenarios, scenario) ? this.data.scenarios[scenario] : null;
     if (spec === null) throw new Refusal(`unknown scenario '${scenario}'; known: ${Object.keys(this.data.scenarios).join(", ")}`);
+    if (seed !== null && !Number.isSafeInteger(seed)) throw new Refusal("the seed must be a whole number");
     const from = seed ?? spec?.seed ?? null;
     this.game = newGame(this.data, this.stream, from, from ?? this.around.entropy(), spec);
     this.past = [];

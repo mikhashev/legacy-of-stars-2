@@ -77,7 +77,7 @@ describe("a damaged save", () => {
         continue;
       }
       if (found === null && row.read !== null) {
-        if (kind(at(whole, row.path)) === kind(row.junk)) stricter.push(name);
+        if (row.junk === "(missing)" || kind(at(whole, row.path)) === kind(row.junk)) stricter.push(name);
         continue;
       }
       // Python keeps the value of a change, and the year of a launch, as it found them and converts
@@ -96,7 +96,7 @@ describe("a damaged save", () => {
     expect(rows.length).toBeGreaterThan(1500);
   });
 
-  it("is refused more strictly than by Python only for a value of the wrong kind, and for these", () => {
+  it("is refused more strictly than by Python only for a value of the wrong kind, and for these; a field left out is never passed over", () => {
     // No star is that near, a change of strategy says to which, and words are not a number.
     const ofAny = (star: string, ...more: string[]): string[] => [`${star}.distance = -7.9`, `${star}.distance = 0.001`, ...more, `${star}.received_messages = [1]`];
     // A seed, a generation and a stage are what they are or the game has no end; every game began in
@@ -104,9 +104,9 @@ describe("a damaged save", () => {
     const ofTheGame = [
       ...["seed = -7.9", "seed = 0.001", "state.generation = -7.9", "state.generation = 0.001"],
       ...[7, -7.9, 0.001].map((year) => `state.start_year = ${year}`),
-      ...["undiscovered = [1]", "star_systems = []", "directors.0.traits = [1]", "active_doctrines = [1]"],
+      ...["undiscovered = [1]", 'star_systems = "(missing)"', "star_systems = []", "directors.0.traits = [1]", "active_doctrines = [1]"],
       ...["", "x", "7", " +7 ", "7.5", "GOLDEN"].map((stage) => `pending_launches.0.source_stage = ${JSON.stringify(stage)}`),
-      ...["scanned_for_swan_song", "integration.integration_events", "discoveries", "achievements"].map((name) => `${name} = [1]`),
+      ...["scanned_for_swan_song = [1]", "integration.integration_events = [1]", "discoveries = [1]", 'probes.0.distance_ly = "(missing)"', "achievements = [1]"],
     ].map((name) => `game.${name}`);
     expect(stricter).toEqual([...ofAny("star", 'star.timeline.events.1.value = "(missing)"'), ...ofAny("old star"), "threat.defensive_actions_taken = [1]", ...ofTheGame]);
   });

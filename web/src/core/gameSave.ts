@@ -153,7 +153,7 @@ export function readGame(data: GameData, stream: PyRandom, program: unknown, ent
   const stats = new Saved(part("stats"), "stats");
   for (const name of STATS) game.stats[name] = stats.number(name, 0);
   game.achievements = saved.list("achievements", text);
-  game.log = saved.list("generation_log", (item) => item).filter((row): row is LogRow => isObject(row));
+  game.log = saved.list("generation_log", (item) => item).filter((row): row is LogRow => isObject(row)).map((row) => ({ ...row }));
   game.events = [];
   return game;
 }
