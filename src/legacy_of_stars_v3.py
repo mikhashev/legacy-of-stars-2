@@ -467,13 +467,13 @@ class StarSystem:
     """
 
     def __init__(self, name: str, distance: float, spectral_type: Optional[str] = None,
-                 ra: Optional[float] = None, dec: Optional[float] = None):
+                 ra: Optional[float] = None, dec: Optional[float] = None, rng=random):
         self.name = name
         self.distance = distance
         self.spectral_type = spectral_type
         self.ra = ra    # J2000 right ascension, degrees (for star maps)
         self.dec = dec  # J2000 declination, degrees
-        self._roll_profile(random)
+        self._roll_profile(rng)
 
         self.knowledge = 0
         self.messages_sent = []
@@ -1090,6 +1090,7 @@ class ContactProgram:
         # --- galaxy
         self.catalog = load_star_catalog(self.data_dir / "star_catalog.json")
         self.undiscovered: List[str] = []  # catalogued stars we have not resolved yet, nearest first
+        self._unlisted: Dict[str, StarSystem] = {}  # who lives there all the same; `unlisted_system`
         self.star_systems: Dict[str, StarSystem] = {}
 
         # --- people
@@ -1361,7 +1362,7 @@ class ContactProgram:
              **({} if entry.get("news") is None
                 else {"news": textkeys.restore(entry["news"], entry.get("news_ref"))})}
             for entry in data.get("pending_launches", data.get("pending_trap_attacks", []))
-            if entry.get("system") in program.star_systems]
+            if entry.get("system") in program.star_systems or entry.get("system") in program.undiscovered]
 
         program.wow_signal = WOWSignalEvent.from_dict(data.get("wow_signal", {}), program)
         program.swan_song_manager = SwanSongManager.from_dict(data.get("swan_songs", {}), program.ai, program.content)
@@ -1416,9 +1417,39 @@ class ContactProgram:
         return systems
 
     @staticmethod
-    def _make_system(entry: Dict[str, Any]) -> StarSystem:
+    def _make_system(entry: Dict[str, Any], rng=random) -> StarSystem:
         return StarSystem(entry["name"], float(entry["distance"]), entry.get("spectral_type"),
-                          entry.get("ra"), entry.get("dec"))
+                          entry.get("ra"), entry.get("dec"), rng)
+
+    def unlisted_system(self, entry: Dict[str, Any]) -> StarSystem:
+        """A catalogue star not on our list yet, and whoever has lived there all along.
+
+        Its people come from a stream of their own, so they are the same whenever the star is
+        found, and a save needs to hold nothing of them: whether they have noticed us shows in
+        what they have sent.
+        """
+        name = entry["name"]
+        system = self._unlisted.get(name)
+        if system is None:
+            system = self._make_system(entry, random.Random(f"unlisted:{self.civ_seed_base}:{name}"))
+            system.has_detected_earth = (any(sent["system"] == name for sent in self.pending_launches)
+                                         or any(sent[0] == name for sent in self.pending_info_attacks))
+            self._unlisted[name] = system
+        return system
+
+    def _list_sender(self, name: str) -> None:
+        """Something has come from a star we had not listed: now we have."""
+        entry = self._catalog_entry(name)
+        if name in self.star_systems or name not in self.undiscovered or entry is None:
+            return
+        self.undiscovered.remove(name)
+        system = self.add_star_system(entry, announce=False)
+        shown = float(f"{system.distance:.1f}")
+        self.emit("system_discovered",
+                  textkeys.text("event.system_revealed",
+                                f"🔭 {name} ({system.distance:.1f} LY) was not on our target list. It is now: "
+                                "something from there has reached us.", system=name, distance=shown),
+                  system=name, distance=system.distance)
 
     def _catalog_entry(self, name: str) -> Optional[Dict[str, Any]]:
         for entry in self.catalog:
@@ -2628,6 +2659,7 @@ or seek the answer to the ultimate question.
             if entry["detect_gen"] > self.generation:
                 continue
             self.pending_launches.remove(entry)
+            self._list_sender(entry["system"])
             source = self.star_systems.get(entry["system"])
             if source is None:
                 continue
@@ -2672,7 +2704,11 @@ or seek the answer to the ultimate question.
         """
         year = self.start_year + (self.generation - 1) * 25
         self.broadcast_radius = self.leakage_system.leakage_front(year)
-        for system_name, system in list(self.star_systems.items()):
+        # Radio does not ask whether a star is on our list.
+        listeners = list(self.star_systems.values()) + [
+            self.unlisted_system(entry) for entry in self._pending_catalog_entries()]
+        for system in listeners:
+            system_name = system.name
             if not system.has_civilization:
                 continue
             now = system.timeline_state(year)
@@ -2727,6 +2763,7 @@ or seek the answer to the ultimate question.
             if arrival_gen > self.generation:
                 continue
             self.pending_info_attacks.remove(entry)
+            self._list_sender(system_name)
             # Whatever has become of its senders since, a signal on its way cannot be called back.
             if system_name not in self.star_systems:
                 continue
@@ -2926,7 +2963,8 @@ You have answered one of humanity's greatest questions.
         for candidate in self._pending_catalog_entries():
             if float(candidate["distance"]) > reach:
                 continue
-            if habitability_weight(candidate.get("spectral_type")) > 0:
+            if habitability_weight(candidate.get("spectral_type")) > 0 \
+                    and not self.unlisted_system(candidate).has_detected_earth:   # those have sent something already
                 self.undiscovered.remove(candidate["name"])
                 entry = candidate
                 break
@@ -3329,8 +3367,8 @@ You have answered one of humanity's greatest questions.
                    if float(entry["distance"]) <= reach)
 
     def add_star_system(self, entry: Dict[str, Any], announce: bool = True) -> StarSystem:
-        """Add a catalogued star to the known systems (its civilization, if any, is rolled on creation)."""
-        system = self._make_system(entry)
+        """Add a catalogued star to the known systems, with whoever has lived there all along."""
+        system = self.unlisted_system(entry)
         self.star_systems[system.name] = system
         self._observe_system(system)
         self._log_system_profile(system)

@@ -38,7 +38,7 @@ FAR_LY = 25.0                      # "a star beyond 25 light-years"
 WATCHED = 20                       # knowledge at which the engine starts noticing sky changes
 # The far transmissions, by generation: the first is still crossing when the next directors
 # take over, the last two are what the end card finds in flight.
-FAR_LETTERS = {5: "Pollux", 10: "Arcturus", 11: "Vega", 12: "Pollux"}
+FAR_LETTERS = {5: "Pollux", 9: "Arcturus", 11: "Vega", 12: "Pollux"}
 DETECTION_FIRST = ("optical_seti", "deep_space_network", "breakthrough_listen", "ska_telescope")
 
 
@@ -85,7 +85,7 @@ class Guide:
         flight to it. Otherwise the nearest star whose dossier shows somebody, and to which
         nothing was ever sent, gets a first one.
         """
-        if self.state["generation"] % 2 == 1:
+        if self.state["generation"] % 2 == 0:
             for system in self.near_first():
                 if system["contacted"] and not self.awaiting(system):
                     return system["name"]
@@ -129,7 +129,7 @@ class Guide:
         far = FAR_LETTERS.get(generation)
         if far and self.system(far) and self.ap() >= 1:
             self.do("send_message", system=far, text="")
-        if self.ap() >= 1 and self.state["status"]["public_support"] < 55:
+        if self.ap() >= 1 and self.state["status"]["public_support"] < 65:
             self.do("public_outreach")
         letter = self.next_letter()
         if letter and self.ap() >= 3:

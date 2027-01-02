@@ -85,6 +85,7 @@ genesis_project.py | SeededWorld.__init__ | never None: arrival_gen is None || c
 legacy_of_stars_v3.py | ContactProgram._apply_tech_special_effect | never false: hasattr(self, 'integration') || cannot be
 legacy_of_stars_v3.py | ContactProgram._compose_alien_reply | never None: them is not None || cannot be
 legacy_of_stars_v3.py | ContactProgram._launch_fleet | never None: launch_year is None || cannot be
+legacy_of_stars_v3.py | ContactProgram._list_sender | never None: entry is None || cannot be
 legacy_of_stars_v3.py | ContactProgram._log_system_profile | never None: system.civilization_stage is None || cannot be
 legacy_of_stars_v3.py | ContactProgram._mark_message_replied | never false: isinstance(entry, dict) || cannot be
 legacy_of_stars_v3.py | ContactProgram._next_reply_window.<locals>.<genexpr> | never false: g > self.generation || cannot be
@@ -197,7 +198,6 @@ save_manager.py | slugify | never called || console
 # tests: nothing in the game calls it, only the tests and the tools; not moved
 civ_timeline.py | CivTimeline.died_year | never called || tests
 integration_progress.py | IntegrationProgress.get_display_message | never called || tests
-legacy_of_stars_v3.py | ContactProgram.add_star_system | never false: announce || tests
 legacy_of_stars_v3.py | ContactProgram.undiscovered_swan_songs | never called || tests
 passive_leakage.py | PassiveLeakageSystem.get_leakage_multiplier | never called || tests
 swan_song_messages.py | SwanSongManager.get_all_swan_songs_status | never called || tests

@@ -4,7 +4,7 @@
  * offered, and the end card lists what outlives it.
  */
 import { demoEnded, type Game } from "./game";
-import { addStar } from "./sky";
+import { addStartingStar } from "./sky";
 import { yearOfGeneration } from "./time";
 import { WOW_ARRIVAL_GENERATION } from "./wow";
 
@@ -28,7 +28,7 @@ export function beginScenario(game: Game, spec: Scenario): void {
   for (const name of spec.starting_stars) {
     const entry = game.data.catalog.find((row) => row.name === name);
     if (!entry || game.stars.has(name)) continue;
-    addStar(game, entry);
+    addStartingStar(game, entry);
     game.undiscovered = game.undiscovered.filter((other) => other !== name);
   }
   game.scenario = { id: spec.scenario, last_generation: spec.last_generation };

@@ -705,7 +705,7 @@ function DiscoveriesSheet({ view, store }: { view: ViewState; store: Store }) {
 
 /* ---------------------------------------------------------------- help */
 
-const HELP_HINTS = ["observed", "reply_window", "handover", "silence"] as const;
+const HELP_HINTS = ["observed", "reply_window", "handover", "silence", "meti"] as const;
 const HELP_SIMPLIFIED = ["quiet", "hunters", "speeds", "forest", "risk", "lean"] as const;
 
 /** What the universe of this game assumes about our neighbours: one line for each world. */

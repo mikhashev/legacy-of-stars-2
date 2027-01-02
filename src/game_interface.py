@@ -578,7 +578,7 @@ class GameInterface:
         if not sterile:
             p.message = "No habitable sterile worlds available for an ark."
             return
-        print("Habitable sterile worlds within reach (arrival at 0.12c):")
+        print("Habitable sterile worlds within reach (arrival at 0.05c):")
         for i, system in enumerate(sterile, 1):
             arrival = ark_arrival_generation(p.generation, system.distance)
             print(f"{i}. {system.name} ({system.distance:.1f} LY, {system.spectral_type or 'unknown'}) "

@@ -144,6 +144,7 @@ class AttackTest(unittest.TestCase):
             system.timeline = None    # hand-written systems are static: the fields are the truth
             system.has_civilization = False
             system.true_strategy = None
+        p.undiscovered = []               # nobody off the list listens either
         target = next(iter(p.star_systems.values()))
         target.has_civilization = True
         target.is_extinct = False

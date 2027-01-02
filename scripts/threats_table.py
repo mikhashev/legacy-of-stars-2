@@ -42,7 +42,7 @@ def inhabited(rng: random.Random, program: engine.ContactProgram, strategy: str)
     star.has_civilization, star.civilization_stage, star.true_strategy = True, rng.choice(list(Stage)), strategy
     star.civilization_type, star.knowledge = "biological_pure", 50
     star.set_static_timeline(1000)
-    program.star_systems = {star.name: star}
+    program.star_systems, program.undiscovered = {star.name: star}, []   # nobody else listens
     return star
 
 

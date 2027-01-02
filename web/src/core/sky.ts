@@ -79,12 +79,42 @@ export function takeNearest(game: Game, wanted: (entry: CatalogEntry) => boolean
 
 const make = (game: Game, entry: CatalogEntry): Star => newStar(entry, game.stream, game.civ_seed_base, WORLDS[game.world]);
 
-/** A star joins the list. Who lives there is rolled now. */
-export function addStar(game: Game, entry: CatalogEntry): Star {
-  const star = make(game, entry);
+/**
+ * A star not on our list yet, and whoever has lived there all along. Its people come from a stream
+ * of their own, so they are the same whenever the star is found, and a save needs to hold nothing
+ * of them: whether they have noticed us shows in what they have sent.
+ */
+export function unlistedStar(game: Game, entry: CatalogEntry): Star {
+  const { name } = entry;
+  let star = game.unlisted.get(name);
+  if (!star) {
+    star = newStar(entry, new PyRandom(`unlisted:${game.civ_seed_base}:${name}`), game.civ_seed_base, WORLDS[game.world]);
+    star.has_detected_earth = game.launches.some((sent) => sent.system === name) || game.info_attacks.some(([sender]) => sender === name);
+    game.unlisted.set(name, star);
+  }
+  return star;
+}
+
+function join(game: Game, star: Star): Star {
   game.stars.set(star.name, star);
   observe(game, star);
   return star;
+}
+const addStar = (game: Game, entry: CatalogEntry): Star => join(game, unlistedStar(game, entry));
+/** One the game begins with: its people are rolled from the game's own stream, like those of the first five. */
+export const addStartingStar = (game: Game, entry: CatalogEntry): Star => join(game, make(game, entry));
+
+/** Something has come from a star we had not listed: now we have. */
+export function listSender(game: Game, name: string): void {
+  if (!game.undiscovered.includes(name)) return;
+  const entry = pendingStars(game).find((candidate) => candidate.name === name);
+  if (!entry) return;
+  game.undiscovered = game.undiscovered.filter((other) => other !== name);
+  const { distance } = addStar(game, entry);
+  game.stats.systems_discovered += 1;
+  const shown = fixed(distance, 1);
+  const words = `🔭 ${name} (${shown} LY) was not on our target list. It is now: something from there has reached us.`;
+  emit(game, "system_discovered", text("event.system_revealed", words, { system: name, distance: Number(shown) }), { system: name, distance });
 }
 
 /** Telescopes look for new stars, twice when they are good enough. */

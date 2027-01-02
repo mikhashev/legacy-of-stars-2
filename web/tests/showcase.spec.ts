@@ -61,7 +61,7 @@ test("look.json: launch light, and the fleet keeps both captions when its star i
   page,
   lang,
 }, testInfo) => {
-  // The reference moment of the look (DEMO_PLAN 8.3): generation 11 of the demo's own line
+  // The reference moment of the look (DEMO_PLAN 8.3): generation 10 of the demo's own line
   // of play, a letter in flight to a star beyond 25 light-years, and one fleet whose launch
   // light arrived within the last generation.
   await open(page, "", lang);

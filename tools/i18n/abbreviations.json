@@ -8,7 +8,7 @@
       "AU": "astronomical_unit",
       "MHz": "hertz",
       "GHz": "hertz",
-      "SETI": "seti",
+      "SETI": "seti", "METI": "meti",
       "BC": "bc"
     },
     "ru": {
@@ -21,7 +21,7 @@
       "а. е.": "astronomical_unit",
       "МГц": "hertz",
       "ГГц": "hertz",
-      "SETI": "seti",
+      "SETI": "seti", "METI": "meti",
       "до н. э.": "bc",
       "св. год": "light_year",
       "св. годе": "light_year",

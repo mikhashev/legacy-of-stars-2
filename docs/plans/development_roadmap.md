@@ -38,7 +38,8 @@ the seven-phase plan live in `../design/science_accuracy_audit.md` and `science_
 All phases are implemented: no FTL anywhere, technology unlock years derived from the 1977 start,
 the WOW! source is a real star 1,800 LY away whose hostile answer is a signal rather than a
 light-speed fleet, civilization odds depend on spectral class, extinct systems respect light-time,
-the leakage front grows one light-year per year, and the Genesis Project sends embryo arks at 0.12c.
+the leakage front grows one light-year per year, and the Genesis Project sends embryo arks at 0.12c (0.05c since 2027-01-02:
+an ark has to stop at its star).
 
 ### Deferred from the code review (not in the plan, worth doing next)
 

@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "saved_at": "2027-01-01T06:25:06",
+  "saved_at": "2027-01-02T22:50:02",
   "label": "",
   "generation": 1,
   "year": 1977,
@@ -9,6 +9,7 @@
   "program": {
     "seed": 1,
     "civ_seed_base": 1,
+    "world": "crowded",
     "scenario": null,
     "state": {
       "generation": 1,
@@ -31,7 +32,13 @@
       "broadcast_radius": 0.0,
       "leakage_multiplier": 1.0,
       "actions_this_generation": 1,
-      "idle_generations": 0
+      "idle_generations": 0,
+      "news_this_generation": 0,
+      "quiet_generations": 0,
+      "talks_this_generation": 0,
+      "talks_in_a_row": 0,
+      "pledge_due_gen": null,
+      "pledge_found": 0
     },
     "flags": {
       "passive_defense_bonus": 1.0,
@@ -180,7 +187,12 @@
         ],
         "received_messages": [],
         "pending_response_refs": [
-          null
+          {
+            "key": "bank.bf2993",
+            "params": {
+              "distance": 4.2
+            }
+          }
         ],
         "received_refs": []
       },
@@ -358,8 +370,8 @@
         "name": "Wow! source (Chi Sagittarii)",
         "distance": 1800.0,
         "spectral_type": "G2V? (candidate 2MASS 19281982-2640123)",
-        "ra": 293.7,
-        "dec": -27.0,
+        "ra": 292.08,
+        "dec": -26.67,
         "has_civilization": false,
         "civilization_age": 0,
         "is_extinct": false,
@@ -427,6 +439,7 @@
     },
     "active_doctrines": [],
     "pending_attack_warnings": [],
+    "leakage_history": [],
     "pending_info_attacks": [],
     "pending_launches": [],
     "wow_signal": {
@@ -446,6 +459,17 @@
       "integration_level": 0.0,
       "integration_events": []
     },
+    "discoveries": [
+      "light_speed",
+      "naked_singularity",
+      "six_body_limit",
+      "gravity_message",
+      "radio_search",
+      "laser_search",
+      "waste_heat_search",
+      "k2_18b_gases"
+    ],
+    "probes": [],
     "philosophical_events": {
       "events": {
         "biology_tech_gap": {
@@ -465,6 +489,10 @@
           "chosen_option": null
         },
         "mirror_civilization": {
+          "has_triggered": false,
+          "chosen_option": null
+        },
+        "naked_singularity": {
           "has_triggered": false,
           "chosen_option": null
         }

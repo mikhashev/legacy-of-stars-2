@@ -5,7 +5,7 @@ and watch what grows there over the generations. Unlocked by the Genesis Ark Pro
 
 Mechanics:
 - Launching an ark costs research points, funding and one action point; one launch per generation.
-- The ark crosses at fusion speed (0.12c), so it is in transit for decades or centuries.
+- The ark crosses at 0.05c, because it has to stop: it is in transit for centuries.
 - After landing the colony develops: founded -> self-sustaining -> industrial -> spaceflight.
   Earth hears of each step when its light is here.
 - A spacefaring creation becomes a real civilization: an ally that greets its makers
@@ -17,7 +17,6 @@ import random
 from typing import Dict, Optional, Tuple
 
 from . import textkeys
-from .passive_leakage import FUSION_SPEED_C  # Project Daedalus fusion drive: what carries an ark
 
 STAGE_NAMES = ["In transit", "Colony founded", "Self-sustaining", "Industrial", "Spaceflight"]
 #: Knowledge a system must be studied to before an ark may be aimed at it - the same threshold
@@ -27,12 +26,14 @@ GENESIS_KNOWLEDGE_REQUIRED = 20
 SELF_SUSTAINING_AGE = 10   # generations after the ark lands
 INDUSTRIAL_AGE = 25
 SPACEFLIGHT_AGE = 40
+ARK_SPEED_C = 0.05         # what carries an ark has to stop there; spec/TimeSpec.lean
 FLEET_SPEED_C = 0.10       # a young civilization's warships, fraction of light speed
 
 
 def ark_arrival_generation(seed_gen: int, distance: float) -> int:
-    """Generation the ark reaches a system `distance` light-years away at 0.12c."""
-    return seed_gen + math.ceil((float(distance) / FUSION_SPEED_C) / 25)
+    """Generation the ark reaches a system `distance` light-years away at 0.05c."""
+    # In hundredths of a light-year, 125 a generation: 12.5 / 0.05 is not a whole number in floats.
+    return seed_gen + math.ceil(round(float(distance) * 100) / 125)
 
 
 def fleet_travel_generations(distance: float) -> int:
@@ -193,12 +194,12 @@ class GenesisProject:
         return True, text(
             "message.genesis.launched",
             f"🚀 Genesis ark launched toward {system.name} ({system.distance:.1f} LY). "
-            f"At 0.12c it lands in Generation {arrival_gen}; the colony is self-sustaining "
+            f"At 0.05c it lands in Generation {arrival_gen}; the colony is self-sustaining "
             f"~{SELF_SUSTAINING_AGE} generations after that, industrial at ~{INDUSTRIAL_AGE}, "
             f"spacefaring at ~{SPACEFLIGHT_AGE} (Generation {arrival_gen + SPACEFLIGHT_AGE}). "
             f"News of each step takes {news_takes} generation(s) to reach us. "
             "What they think of their makers is up to them.",
-            system=system.name, distance=float(f"{system.distance:.1f}"), speed=FUSION_SPEED_C,
+            system=system.name, distance=float(f"{system.distance:.1f}"), speed=ARK_SPEED_C,
             generation=arrival_gen, self_sustaining=SELF_SUSTAINING_AGE, industrial=INDUSTRIAL_AGE,
             spaceflight=SPACEFLIGHT_AGE, spaceflight_generation=arrival_gen + SPACEFLIGHT_AGE,
             news_takes=news_takes)

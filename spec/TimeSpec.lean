@@ -13,8 +13,8 @@ def roundTrip (c : Nat) : Nat := max 1 (ceilDiv (2 * c) lightGen)
 def oneWay (c : Nat) : Nat := max 1 (ceilDiv c lightGen)
 /-- Generations until a fleet answering our message arrives: light out, 0.1c back. -/
 def fleet (c : Nat) : Nat := max 2 (ceilDiv (11 * c) lightGen)
-/-- Generations an ark needs at 0.12c: three light-years each. -/
-def ark (c : Nat) : Nat := ceilDiv c 300
+/-- Generations an ark needs at 0.05c: one and a quarter light-years each. -/
+def ark (c : Nat) : Nat := ceilDiv c 125
 /-- Generations a light-sail probe needs at 0.175c, from its launch: 4.375 light-years each. -/
 def sailProbe (c : Nat) : Nat := max 1 (ceilDiv (2 * c) 875)
 /-- Generations a fusion-driven strike needs at 0.12c, from its launch. -/
@@ -35,6 +35,8 @@ theorem fleet_not_before_launch_light (c : Nat) : roundTrip c ≤ fleet c := by
   simp only [roundTrip, fleet, ceilDiv, lightGen]; omega
 theorem ark_not_before_light (c : Nat) : c ≤ lightGen * ark c := by
   simp only [ark, ceilDiv, lightGen]; omega
+theorem ark_not_before_its_speed (c : Nat) : c ≤ 125 * ark c := by
+  simp only [ark, ceilDiv]; omega
 theorem launch_light_not_before_light (c : Nat) : c ≤ 100 * launchSeenYears c := by
   simp only [launchSeenYears, ceilDiv]; omega
 /-- The all-clear is never earlier than light out plus a fleet at a tenth of light speed back. -/

@@ -12,7 +12,7 @@ import { formatYear, observed, observedYear, recordObservation, stateIn } from "
 import { first, fixed, int, length, round, strip } from "./python";
 import { habitability, newStar, setDecidingTimeline, type Star } from "./star";
 import { WATCHED_FROM } from "./starView";
-import { takeNearest } from "./sky";
+import { takeNearest, unlistedStar } from "./sky";
 import { join, templateFields, text, type Text, type Words } from "./textkeys";
 import { centiLightYears, launchSeenYears, oneWayGenerations, roundTripGenerations, yearOfGeneration } from "./time";
 import { STAGES, type CivState } from "./timeline";
@@ -228,7 +228,8 @@ const HUMAN_AGE = 100;
 /** Equals of ours, at the nearest star in reach where they could live, or at one no catalogue has. */
 function findEquals(game: Game): Star {
   const { stream } = game;
-  let entry = takeNearest(game, ({ spectral_type }) => habitability(spectral_type ?? null) > 0);
+  // Whoever has sent us something already is no news.
+  let entry = takeNearest(game, (found) => habitability(found.spectral_type ?? null) > 0 && !unlistedStar(game, found).has_detected_earth);
   if (!entry) {
     let n = 1;
     while (game.stars.has(`Technosignature TS-${n}`)) n += 1;

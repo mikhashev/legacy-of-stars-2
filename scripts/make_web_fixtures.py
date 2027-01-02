@@ -277,7 +277,7 @@ def make_skychange() -> None:
 
 
 # --------------------------------------------------------------------------- look.json
-LOOK_GENERATION = 11
+LOOK_GENERATION = 10
 LOOK_TARGET = "Arcturus"
 
 
@@ -285,12 +285,11 @@ def make_look() -> None:
     """The look frame's moment, taken from the demo itself rather than built by hand.
 
     `demo_replay` runs the scenario's recorded reference line of play (DEMO_PLAN 5.3) to the
-    start of generation 11 (2227): the letter sent to Arcturus a generation ago is 25
-    light-years out of 36.7, and the light of a launch at Luyten 726-8 has just arrived, its
-    fleet due after the demo ends. Nothing is set here; the three things the frame needs are
+    start of generation 10 (2202): the letter sent to Arcturus a generation ago is 25
+    light-years out of 36.7, and the light of a launch at Ross 248 has just arrived, its
+    sail due in 2252. Nothing is set here; the three things the frame needs are
     checked, so a change to the scenario that loses one of them fails this script instead of
-    quietly changing the picture. (Generation 4 of the same line is the other such moment:
-    a letter to Pollux and a launch at Proxima Centauri.)
+    quietly changing the picture.
     """
     session = GameSession(data_dir=ROOT / "data")
     result = json.loads(session.perform("demo_replay", json.dumps({"generation": LOOK_GENERATION})))

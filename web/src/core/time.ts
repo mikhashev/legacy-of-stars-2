@@ -12,6 +12,8 @@ export const START_YEAR = 1977;
 /** Speeds in thousandths of the speed of light. */
 export const SAIL_SPEED = 175;
 export const FUSION_SPEED = 120;
+/** An ark has to stop at its star, and no fly-by design does. */
+export const ARK_SPEED = 50;
 export const FLEET_SPEED = 100;
 
 /** A distance in hundredths of a light-year; the catalogue gives at most two decimals. */
@@ -35,7 +37,7 @@ export const roundTripGenerations = (centi: number): number => Math.max(1, ceilD
 export const oneWayGenerations = (centi: number): number => ceilDiv(roundTripGenerations(centi), 2);
 /** From our transmission to the landing of a fleet sent on reading it: light out, 0.1c back. */
 export const fleetGenerations = (centi: number): number => Math.max(2, ceilDiv(11 * centi, 2500));
-export const arkGenerations = (centi: number): number => travel(centi, FUSION_SPEED);
+export const arkGenerations = (centi: number): number => travel(centi, ARK_SPEED);
 export const launchSeenYears = (centi: number): number => ceilDiv(centi, 100);
 export const allClearYears = (centi: number): number => YEARS_PER_GENERATION * fleetGenerations(centi);
 export const sailGenerations = (centi: number): number => Math.max(1, travel(centi, SAIL_SPEED));

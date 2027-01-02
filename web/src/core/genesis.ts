@@ -9,7 +9,7 @@ import { Saved, words } from "./saved";
 import { habitability, setDecidingTimeline, type Star } from "./star";
 import { WATCHED_FROM } from "./starView";
 import { english, join, ref, text, type Text, type Words } from "./textkeys";
-import { FUSION_SPEED, YEARS_PER_GENERATION, arkGenerations, centiLightYears, launchSeenYears, oneWayGenerations, slowFleetGenerations, yearOfGeneration } from "./time";
+import { ARK_SPEED, YEARS_PER_GENERATION, arkGenerations, centiLightYears, launchSeenYears, oneWayGenerations, slowFleetGenerations, yearOfGeneration } from "./time";
 
 const STAGE_NAMES = ["In transit", "Colony founded", "Self-sustaining", "Industrial", "Spaceflight"] as const;
 /** Generations after the landing. */
@@ -94,7 +94,7 @@ export function sendArk(game: Game, star: Star): boolean {
   const spaceflight = generation + SPACEFLIGHT_AGE;
   const words =
     `🚀 Genesis ark launched toward ${system} (${shown} LY). ` +
-    `At 0.12c it lands in Generation ${generation}; the colony is self-sustaining ` +
+    `At 0.05c it lands in Generation ${generation}; the colony is self-sustaining ` +
     `~${SELF_SUSTAINING_AGE} generations after that, industrial at ~${INDUSTRIAL_AGE}, ` +
     `spacefaring at ~${SPACEFLIGHT_AGE} (Generation ${spaceflight}). ` +
     `News of each step takes ${news_takes} generation(s) to reach us. ` +
@@ -102,7 +102,7 @@ export function sendArk(game: Game, star: Star): boolean {
   game.message = text("message.genesis.launched", words, {
     system,
     distance: Number(shown),
-    speed: FUSION_SPEED / 1000,
+    speed: ARK_SPEED / 1000,
     generation,
     self_sustaining: SELF_SUSTAINING_AGE,
     industrial: INDUSTRIAL_AGE,

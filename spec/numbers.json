@@ -1515,8 +1515,18 @@
     120
    ],
    "kind": "model",
-   "what": "speed of arks and heavy fusion ships",
-   "source": "Project Daedalus, 0.12c, a fly-by without stopping (Long et al. 2010, arXiv:1005.3833). No work we have read supports an ark that stops at this speed"
+   "what": "speed of heavy fusion ships",
+   "source": "Project Daedalus, 0.12c, a fly-by without stopping (Long et al. 2010, arXiv:1005.3833)"
+  }
+ ],
+ "time.ts ARK_SPEED": [
+  {
+   "values": [
+    50
+   ],
+   "kind": "model",
+   "what": "speed of arks, which have to stop",
+   "source": "ours, of the size the published ways to stop allow: light sails brake by starlight from 0.046-0.057c, with grams aboard (Heller & Hippke 2017, arXiv:1701.08803; Heller et al. 2017, arXiv:1704.03871); magnetic and electric sails stop 8 tonnes from 0.05c in 29 years (Perakis & Hein 2016, arXiv:1603.03015)"
   }
  ],
  "time.ts FLEET_SPEED": [

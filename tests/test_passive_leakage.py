@@ -232,5 +232,68 @@ class FrontGatesDetectionTest(unittest.TestCase):
         self.assertEqual(p.pending_info_attacks, [])
 
 
+class UnlistedListenersTest(unittest.TestCase):
+    """Radio does not ask whether a star is on our list."""
+    NAME = "Tau Ceti"
+
+    def _program(self, **more):
+        p, target = hostile_program(5.0)
+        target.true_strategy = "L"
+        p.star_systems.pop(self.NAME, None)
+        p.undiscovered = [self.NAME]
+        for entry in p._pending_catalog_entries():
+            system = p.unlisted_system(entry)
+            system.timeline = None
+            system.has_civilization = False
+        hunter = p.unlisted_system(p._catalog_entry(self.NAME))
+        for field, value in {"has_civilization": True, "is_extinct": False, "true_strategy": "LA",
+                             "civilization_stage": CivilizationStage.DIGITAL, **more}.items():
+            setattr(hunter, field, value)
+        return p, hunter
+
+    def _overheard(self, p, answer="information"):
+        p.leakage_system.determine_attack_type = lambda *a: answer
+        with mock.patch(RANDOM, return_value=0.0):
+            p._process_passive_leakage()
+
+    def test_a_star_not_on_our_list_overhears_us(self):
+        p, hunter = self._program()
+        self._overheard(p)
+        self.assertEqual(p.stats["passive_detections"], 1)
+        self.assertTrue(hunter.has_detected_earth)
+        self.assertNotIn(self.NAME, p.star_systems)      # nothing on Earth can know of it yet
+        self._overheard(p)
+        self.assertEqual(p.stats["passive_detections"], 1)
+
+    def test_the_star_is_listed_when_what_it_sent_arrives(self):
+        for answer, arrive in (("information", "_deliver_pending_info_attacks"), ("laser_sail", "_reveal_launches")):
+            p, hunter = self._program()
+            self._overheard(p, answer)
+            getattr(p, arrive)()
+            self.assertNotIn(self.NAME, p.star_systems, answer)
+            p.generation += 1                            # 11.9 light-years: the light needs one generation
+            getattr(p, arrive)()
+            self.assertIs(p.star_systems[self.NAME], hunter)
+            self.assertNotIn(self.NAME, p.undiscovered)
+
+    def test_found_before_its_weapon_arrives_it_does_not_strike_twice_even_after_a_load(self):
+        for answer in ("information", "laser_sail"):
+            p, _ = self._program()
+            self._overheard(p, answer)
+            again = ContactProgram.from_dict(p.to_dict(), offline=True)
+            self.assertTrue(again.add_star_system(again._catalog_entry(self.NAME)).has_detected_earth, answer)
+
+    def test_who_lives_there_does_not_depend_on_when_the_star_is_found(self):
+        p = ContactProgram(seed=4, offline=True)
+        now = [p.unlisted_system(entry).to_dict() for entry in p._pending_catalog_entries()]
+        for _ in range(3):
+            p.advance_generation()
+        later = ContactProgram.from_dict(p.to_dict(), offline=True)
+        for before in now:
+            if before["name"] in later.undiscovered:
+                same = later.unlisted_system(later._catalog_entry(before["name"])).to_dict()
+                self.assertEqual({**same, "has_detected_earth": False}, before)
+
+
 if __name__ == "__main__":
     unittest.main()

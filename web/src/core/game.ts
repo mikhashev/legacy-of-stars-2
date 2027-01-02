@@ -126,6 +126,8 @@ export interface Game {
   flags: GameFlags;
   /** Names of the catalogue, nearest first. */
   undiscovered: string[];
+  /** Who lives at those, as far as it has been asked; never saved (`unlistedStar`). */
+  unlisted: Map<string, Star>;
   stars: Map<string, Star>;
   /** The last one is in office. */
   directors: Director[];

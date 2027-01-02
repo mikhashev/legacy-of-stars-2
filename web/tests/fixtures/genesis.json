@@ -1,37 +1,44 @@
 {
   "format_version": 1,
-  "saved_at": "2027-01-01T06:25:06",
+  "saved_at": "2027-01-02T22:50:02",
   "label": "",
-  "generation": 3,
-  "year": 2027,
-  "director": "Dr. Benjamin Johnson",
+  "generation": 6,
+  "year": 2102,
+  "director": "Dr. Mason Young",
   "game_over": false,
   "program": {
     "seed": 1,
     "civ_seed_base": 1,
+    "world": "crowded",
     "scenario": null,
     "state": {
-      "generation": 3,
+      "generation": 6,
       "start_year": 1977,
-      "funding": 90.73414232021173,
-      "research_points": 9598.970706236396,
+      "funding": 96.70248958027598,
+      "research_points": 9753.116325769579,
       "message_quality": 1.2000000000000002,
-      "public_support": 60,
+      "public_support": 19.5,
       "knowledge_base": 10,
       "game_over": false,
       "game_over_reason": "",
       "victory": false,
       "philosophical_victory": false,
-      "self_destruct_risk": 0.001,
-      "ecological_risk": 0.008,
+      "self_destruct_risk": 0.0025,
+      "ecological_risk": 0.02,
       "action_points": 4,
       "max_action_points": 4,
       "ap_modifier": 0,
       "advisor_consulted_this_gen": false,
-      "broadcast_radius": 92.0,
+      "broadcast_radius": 167.0,
       "leakage_multiplier": 1.0,
       "actions_this_generation": 0,
-      "idle_generations": 1
+      "idle_generations": 4,
+      "news_this_generation": 0,
+      "quiet_generations": 5,
+      "talks_this_generation": 0,
+      "talks_in_a_row": 0,
+      "pledge_due_gen": null,
+      "pledge_found": 0
     },
     "flags": {
       "passive_defense_bonus": 1.0,
@@ -49,8 +56,6 @@
       "can_send_heavy_probes": false
     },
     "undiscovered": [
-      "Alpha Centauri",
-      "Wolf 359",
       "Luyten 726-8",
       "Ross 248",
       "Epsilon Eridani",
@@ -342,8 +347,8 @@
         "name": "Wow! source (Chi Sagittarii)",
         "distance": 1800.0,
         "spectral_type": "G2V? (candidate 2MASS 19281982-2640123)",
-        "ra": 293.7,
-        "dec": -27.0,
+        "ra": 292.08,
+        "dec": -26.67,
         "has_civilization": false,
         "civilization_age": 0,
         "is_extinct": false,
@@ -356,6 +361,90 @@
         "is_seeded": false,
         "has_detected_earth": false,
         "is_wow_source": true,
+        "civilization_stage": null,
+        "extinct_years_ago": null,
+        "timeline": null,
+        "observations": [],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Alpha Centauri",
+        "distance": 4.37,
+        "spectral_type": "G2V",
+        "ra": 219.9,
+        "dec": -60.83,
+        "has_civilization": true,
+        "civilization_age": 44.72586678281639,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": "LA",
+        "deception_level": 0.2972850632287514,
+        "civilization_type": "hybrid_integrated",
+        "civilization_attitude": 0.4315968847914042,
+        "knowledge": 0,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
+        "civilization_stage": "PRE_RADIO",
+        "extinct_years_ago": null,
+        "timeline": {
+          "origin_year": 1932,
+          "initial": {
+            "alive": true,
+            "stage": "PRE_RADIO",
+            "strategy": "LA",
+            "attitude": 0.4315968847914042,
+            "civ_type": "hybrid_integrated",
+            "deception": 0.2972850632287514,
+            "died_year": null
+          },
+          "events": [
+            {
+              "year": 1982,
+              "kind": "stage",
+              "value": "EARLY_RADIO"
+            },
+            {
+              "year": 2132,
+              "kind": "stage",
+              "value": "DIGITAL"
+            },
+            {
+              "year": 2932,
+              "kind": "stage",
+              "value": "INTERPLANETARY"
+            }
+          ]
+        },
+        "observations": [],
+        "messages_sent": [],
+        "pending_responses": [],
+        "received_messages": [],
+        "pending_response_refs": [],
+        "received_refs": []
+      },
+      {
+        "name": "Wolf 359",
+        "distance": 7.86,
+        "spectral_type": "M6V",
+        "ra": 164.12,
+        "dec": 7.01,
+        "has_civilization": false,
+        "civilization_age": 0,
+        "is_extinct": false,
+        "has_swan_song": false,
+        "true_strategy": null,
+        "deception_level": 0,
+        "civilization_type": null,
+        "civilization_attitude": 0,
+        "knowledge": 0,
+        "is_seeded": false,
+        "has_detected_earth": false,
+        "is_wow_source": false,
         "civilization_stage": null,
         "extinct_years_ago": null,
         "timeline": null,
@@ -382,28 +471,67 @@
         "generation": 1
       },
       {
-        "name": "Dr. Sophia Jones",
+        "name": "Dr. Elijah Taylor",
         "skills": {
-          "diplomacy": 0.8384242699249872,
-          "science": 0.8804738687709103,
-          "administration": 0.9761222276455969
+          "diplomacy": 0.9610942812349437,
+          "science": 0.5500001355480636,
+          "administration": 0.8146764524003245
         },
         "traits": [
-          "Patient"
+          "Diplomatic",
+          "Bold",
+          "Direct"
         ],
         "generation": 2
       },
       {
-        "name": "Dr. Benjamin Johnson",
+        "name": "Dr. Harper Wilson",
         "skills": {
-          "diplomacy": 0.5929531329473589,
-          "science": 0.9962717060880326,
-          "administration": 0.9299732643976449
+          "diplomacy": 0.9230987092141564,
+          "science": 0.7526419102898002,
+          "administration": 0.7945011289912758
         },
         "traits": [
-          "Direct"
+          "Efficient"
         ],
         "generation": 3
+      },
+      {
+        "name": "Dr. James Lee",
+        "skills": {
+          "diplomacy": 0.7542132441249909,
+          "science": 0.8892213075000729,
+          "administration": 0.7604692088065725
+        },
+        "traits": [
+          "Direct",
+          "Efficient"
+        ],
+        "generation": 4
+      },
+      {
+        "name": "Dr. Noah Smith",
+        "skills": {
+          "diplomacy": 0.8852615699154003,
+          "science": 0.7698087242248894,
+          "administration": 0.9301448894602748
+        },
+        "traits": [
+          "Patient"
+        ],
+        "generation": 5
+      },
+      {
+        "name": "Dr. Mason Young",
+        "skills": {
+          "diplomacy": 0.910242955962741,
+          "science": 0.9430897904130041,
+          "administration": 0.8702517059165982
+        },
+        "traits": [
+          "Visionary"
+        ],
+        "generation": 6
       }
     ],
     "technologies": {
@@ -435,6 +563,7 @@
     },
     "active_doctrines": [],
     "pending_attack_warnings": [],
+    "leakage_history": [],
     "pending_info_attacks": [],
     "pending_launches": [],
     "wow_signal": {
@@ -454,6 +583,17 @@
       "integration_level": 0.0,
       "integration_events": []
     },
+    "discoveries": [
+      "light_speed",
+      "naked_singularity",
+      "six_body_limit",
+      "gravity_message",
+      "radio_search",
+      "laser_search",
+      "waste_heat_search",
+      "k2_18b_gases"
+    ],
+    "probes": [],
     "philosophical_events": {
       "events": {
         "biology_tech_gap": {
@@ -475,6 +615,10 @@
         "mirror_civilization": {
           "has_triggered": false,
           "chosen_option": null
+        },
+        "naked_singularity": {
+          "has_triggered": false,
+          "chosen_option": null
         }
       }
     },
@@ -492,7 +636,7 @@
         {
           "system_name": "Proxima Centauri",
           "seed_gen": 1,
-          "arrival_gen": 3,
+          "arrival_gen": 5,
           "evolution_stage": 1,
           "is_hostile": false,
           "is_destroyed": false,
@@ -509,7 +653,7 @@
       "attacks_landed": 0,
       "info_attacks": 0,
       "swan_songs_found": 0,
-      "systems_discovered": 0,
+      "systems_discovered": 2,
       "events_resolved": 0,
       "techs_researched": 0,
       "worlds_seeded": 1,

@@ -73,7 +73,8 @@ class DiscoveryTest(unittest.TestCase):
     def test_one_system_per_generation_when_rolls_succeed_nearest_first(self):
         p = make_program(seed=3)
         known = len(p.star_systems)
-        with mock.patch(RANDOM, return_value=0.0):
+        # Nobody overhears us here: what strangers send would put them on the list as well.
+        with mock.patch(RANDOM, return_value=0.0), mock.patch.object(p, "_process_passive_leakage"):
             for _ in range(3):
                 nearest_remaining = min(p._catalog_entry(n)["distance"] for n in p.undiscovered)
                 p.advance_generation()

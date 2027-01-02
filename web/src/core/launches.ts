@@ -6,6 +6,7 @@ import { addEvidence, announceEvidence, atMost100, emit, endGame, techLevel, unl
 import { deliverColonyNews } from "./genesis";
 import { noteNews } from "./interest";
 import { leakageHeardFrom, listenToEarth } from "./leakage";
+import { listSender, pendingStars, unlistedStar } from "./sky";
 import type { Star } from "./star";
 import { text, type Words } from "./textkeys";
 import { blow, defenseIds, generationsLeft, typeLabel, type Threat } from "./threats";
@@ -64,6 +65,7 @@ export function revealLaunches(game: Game): void {
   for (const sent of [...game.launches]) {
     if (sent.detect_gen > game.state.generation) continue;
     game.launches.splice(game.launches.indexOf(sent), 1);
+    listSender(game, sent.system);
     const star = game.stars.get(sent.system);
     if (!star) continue;
     // The same light brings both: why they come, then that they do.
@@ -110,7 +112,9 @@ function warn(game: Game, source: Star, sent: Launch): void {
 export function beOverheard(game: Game): void {
   const { state, stream } = game;
   state.broadcast_radius = leakageFront(yearNow(game));
-  for (const star of game.stars.values()) {
+  // Radio does not ask whether a star is on our list.
+  const unlisted = pendingStars(game).map((entry) => unlistedStar(game, entry));
+  for (const star of [...game.stars.values(), ...unlisted]) {
     const leaking = leakageHeardFrom(star.distance, yearNow(game), game.leakage_history, state.leakage_multiplier);
     const heard = listenToEarth(star, state.generation, leaking, stream);
     if (!heard) continue;
@@ -126,6 +130,7 @@ export function deliverInformationAttacks(game: Game): void {
     const [name, arrival] = sent;
     if (arrival > game.state.generation) continue;
     game.info_attacks.splice(game.info_attacks.indexOf(sent), 1);
+    listSender(game, name);
     if (!game.stars.has(name)) continue;
     sufferInformationAttack(game, name);
     if (game.state.game_over) return;

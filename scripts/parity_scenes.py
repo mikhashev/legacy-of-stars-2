@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from src import civ_timeline, demo_scenario, discoveries, web_api
 from src import legacy_of_stars_v3 as engine
-from src.genesis_project import SPACEFLIGHT_AGE, SeededWorld
+from src.genesis_project import SPACEFLIGHT_AGE, SeededWorld, ark_arrival_generation
 from src.wow_signal_event import create_wow_source_system
 
 Call = Tuple[str, Any]
@@ -187,10 +187,20 @@ def scans(program: Program) -> List[Call]:
     bury(far[0], archive=False)
     bury(far[1], archive=True, knowledge=20)
     settle(far[2], "L", knowledge=40)
-    empty(far[3], 10)
+    empty(far[3], 15)
     program.action_points = 5
     scan = [("listen_swan_song", {"system": star.name}) for star in (far[3], far[2], near, near, far[0], far[1], far[1], far[1], far[1])]
-    return [*scan, ("summary", {}), ON, *scan, ("summary", {})]
+    nobody = {"system": far[3].name}
+    return [scan[0], ("focus_research", nobody), *scan, ("summary", {}), ON, *scan, ("summary", {})]   # one look more, and it is known well enough
+
+
+def silent_this_year(program: Program) -> List[Call]:
+    """The light of a death that is not a year old yet."""
+    rich(program)
+    near = neighbour_of(program)
+    settle(near, "L", knowledge=70)
+    near.timeline.events = [civ_timeline.CivEvent(program.current_year + 25 - round(near.distance), "extinct", {"has_swan_song": False})]
+    return [ON, ("focus_research", {"system": near.name}), ON]
 
 
 def no_catalogue_left(program: Program) -> List[Call]:
@@ -271,7 +281,18 @@ def overheard(program: Program) -> List[Call]:
     far = max(program.catalog, key=lambda row: row["distance"])
     settle(program.add_star_system(far, announce=False), "LBA", knowledge=0)
     near = neighbour_of(program)
-    return [*([ON] * (int(near.distance / 0.12 / 25) + 4))]
+    return [*([ON] * (int(near.distance / 0.05 / 25) + 4))]
+
+
+def sent(star: str, seen: int) -> Dict[str, Any]:
+    return {"system": star, "detect_gen": seen, "arrival_gen": seen + 3, "source_stage": "DIGITAL", "attack_type": "fleet", "note": "", "launch_year": None}
+
+
+def sent_by_strangers(program: Program) -> List[Call]:
+    """What stars we never listed have sent us, on its way when the game was saved."""
+    rich(program)
+    program.pending_launches, program.pending_info_attacks = [sent(program.undiscovered[0], 17)], [[program.undiscovered[1], 16]]
+    return [ON, ("@reload", {}), *[ON] * 6, ("summary", {})]
 
 
 def chosen_weapon(kind: str) -> Callable[[Dict[str, Any]], int]:
@@ -341,10 +362,12 @@ def friendly_colony(save: Dict[str, Any]) -> int:
 
 
 def ark_in_the_demo(program: Program) -> List[Call]:
-    rich(program, 11)
+    """It lands in the last generation, so the list of what is still on the way holds it and then does not."""
+    flight = ark_arrival_generation(0, neighbour_of(program).distance)
+    rich(program, 12 - flight)
     program.scenario, program.scenario_last_generation, program.genesis.unlocked = demo_scenario.SCENARIO_ID, 12, True
     empty(neighbour_of(program))
-    return [("genesis_seed", {"system": neighbour_of(program).name}), ON, ON, ON, ("summary", {})]
+    return [("genesis_seed", {"system": neighbour_of(program).name}), *[ON] * (flight + 1), ("summary", {})]
 
 
 # ------------------------------------------------------------------ crises and the end
@@ -363,6 +386,16 @@ def mirror_behind_a_giant(program: Program) -> List[Call]:
     calls = mirror_without_a_star(program)
     names = [next(row["name"] for row in program.catalog if str(row["spectral_type"]).startswith(kind)) for kind in ("K0III", "G0V")]
     program.undiscovered = names
+    for tech in program.technologies.values():
+        tech.researched = True
+    return calls
+
+
+def mirror_beside_a_sender(program: Program) -> List[Call]:
+    """The nearest star still to be found has already sent a fleet: nobody like us calls from there."""
+    calls = mirror_without_a_star(program)
+    program.undiscovered = [next(row["name"] for row in program.catalog if str(row["spectral_type"]).startswith(kind)) for kind in ("K2V", "G0V")]
+    program.pending_launches = [sent(program.undiscovered[0], program.generation + 3)]
     for tech in program.technologies.values():
         tech.researched = True
     return calls
@@ -452,7 +485,7 @@ SCENES: Dict[str, Arrange] = {
     "research-refused": research_refused, "research-discounted": research_discounted, "every-technology": every_technology,
     "advisor-poor": advisor(25, 25, 15), "advisor-middling": advisor(45, 45, 28), "advisor-content": advisor_content,
     "first-signals": first_signals, "explained-late": explained_late, "dossiers-10": dossiers(10), "dossiers-30": dossiers(30), "dossiers-90": dossiers(90),
-    "post-biological": post_biological, "scans": scans, "no-catalogue-left": no_catalogue_left,
+    "post-biological": post_biological, "scans": scans, "silent-this-year": silent_this_year, "no-catalogue-left": no_catalogue_left,
     **{f"overwhelmed-{saved_by}": overwhelmed(saved_by) for saved_by in ("nothing", "defenses", "colonies", "evacuation")},
     "shut-down": shut_down, "defences-refused": defences_refused, "diplomacy": diplomacy,
     "information-attack": information_attack("hostile"), "information-attack-fatal": information_attack("hostile", support=24),
@@ -462,11 +495,11 @@ SCENES: Dict[str, Arrange] = {
     "ark-without-actions": ark_too_dear(action_points=0),
     "grown-colony": grown_colony, "ark-in-the-demo": ark_in_the_demo, "mirror-without-a-star": mirror_without_a_star,
     "hostile-mirror": mirror_without_a_star,
-    "mirror-behind-a-giant": mirror_behind_a_giant, "unregistered": unregistered,
+    "mirror-behind-a-giant": mirror_behind_a_giant, "mirror-beside-a-sender": mirror_beside_a_sender, "unregistered": unregistered,
     "nobody-decides": nobody_decides, "crisis-waits": crisis_waits, "many-steps-back": many_steps_back,
     "demo-refused-before-a-doctrine": demo_refused_before_a_doctrine, "won-twice": both_victories,
     "won-contact": one_victory("victory"), "won-fermi": one_victory("philosophical_victory"),
-    "overheard-laser_sail_probe": overheard, "overheard-fusion_strike": overheard,
+    "sent-by-strangers": sent_by_strangers, "overheard-laser_sail_probe": overheard, "overheard-fusion_strike": overheard,
 }
 #: Scenes whose stream has to be looked for, instead of the number all others begin with.
 STREAMS: Dict[str, Callable[[Dict[str, Any]], int]] = {

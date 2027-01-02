@@ -40,7 +40,7 @@ TRAITS = ("Cautious", "Bold", "Analytical", "Intuitive", "Diplomatic", "Direct",
 DESIGNATION = re.compile(r"^(HD|GJ) \d+$|^TRAPPIST-1$")
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 #: Russian strings that are a proper name kept in Latin script.
-LATIN_IN_RUSSIAN = {"tech.breakthrough_listen", "tech.breakthrough_listen.name", "glossary.seti.title"}
+LATIN_IN_RUSSIAN = {"tech.breakthrough_listen", "tech.breakthrough_listen.name", "glossary.seti.title", "glossary.meti.title"}
 
 
 def _json(*parts: str):

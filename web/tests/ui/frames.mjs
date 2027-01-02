@@ -113,7 +113,7 @@ function frames(views) {
     "main-first-star": main("gen1", { select: "Alpha Centauri", hintsOff: false }),
     "main-dossier": main("look", { select: "Alpha Centauri" }),
     "main-letter": main("look", { select: "Arcturus" }),
-    "main-threat": main("look", { select: "Luyten 726-8" }),
+    "main-threat": main("look", { select: "Ross 248" }),
     "main-programme": main("look", {}),
     "main-launch": main("gen4", { select: "Proxima Centauri" }),
     "sheet-technology": sheet("technology"),

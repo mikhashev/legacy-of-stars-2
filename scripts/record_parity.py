@@ -993,7 +993,7 @@ MISTAKES: Dict[str, tuple] = {
     "a rare text": ("scene-research-refused", lambda: _after(engine.ContactProgram, "tech_lock_reason", lambda x, *_: x and x + ".")),
     "saves of earlier versions": ("save-old", lambda: mock.patch.object(engine, "TRAP_NOTE", engine.MESSAGE_NOTE)),
     "calls before a game": ("before-a-game", lambda: _after(web_api.GameSession, "_undo_info", lambda x, *_: {**x, "depth": 1})),
-    "saves": ("anything-1", lambda: _after(engine.StarSystem, "from_dict", _float_knowledge)),
+    "saves": ("scene-sent-by-strangers", lambda: _after(engine.StarSystem, "from_dict", _float_knowledge)),
 }
 
 

@@ -465,6 +465,19 @@
     "text": "glossary.seti.text"
   },
   {
+    "id": "meti",
+    "forms": {
+      "en": [
+        "METI"
+      ],
+      "ru": [
+        "METI"
+      ]
+    },
+    "title": "glossary.meti.title",
+    "text": "glossary.meti.text"
+  },
+  {
     "id": "wow_signal",
     "forms": {
       "en": [

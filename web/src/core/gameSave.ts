@@ -143,7 +143,7 @@ export function readGame(data: GameData, stream: PyRandom, program: unknown, ent
     return [text(star, at), whole(at, arrival)];
   });
   const queue = saved.raw("pending_launches") === undefined ? "pending_trap_attacks" : "pending_launches";
-  game.launches = saved.list(queue, (item, at) => readLaunch(item, at, (star) => game.stars.has(star))).filter((sent) => sent !== null);
+  game.launches = saved.list(queue, (item, at) => readLaunch(item, at, (star) => game.stars.has(star) || game.undiscovered.includes(star))).filter((sent) => sent !== null);
 
   game.wow = readWow(game, part("wow_signal"));
   game.swan_songs = readSwanSongs(part("swan_songs"));

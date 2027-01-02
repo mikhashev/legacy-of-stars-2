@@ -101,10 +101,10 @@ class GenesisProjectTest(unittest.TestCase):
             self.assertEqual(msg, f"No habitable planet: {spectral_type} star.")
         self.assertEqual(genesis.seeded_worlds, {})
 
-    def test_arrival_generation_uses_fusion_speed(self):
-        # 12 LY at 0.12c is 100 years, four generations of flight.
-        self.assertEqual(ark_arrival_generation(10, 12.0), 14)
-        self.assertEqual(ark_arrival_generation(1, 4.2), 3)
+    def test_arrival_generation_uses_the_speed_of_an_ark_that_stops(self):
+        # 12 light-years at 0.05c are 240 years, ten generations of flight; 4.2 are 84, four.
+        self.assertEqual(ark_arrival_generation(10, 12.0), 20)
+        self.assertEqual(ark_arrival_generation(1, 4.2), 5)
 
     def test_a_hostile_worlds_fleet_keeps_to_a_tenth_of_light_speed(self):
         """4.9 light-years are 49 years at 0.1c, two generations; it used to arrive after one."""

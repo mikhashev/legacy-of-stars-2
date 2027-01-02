@@ -1,22 +1,23 @@
 {
   "format_version": 1,
-  "saved_at": "2027-01-01T06:25:06",
+  "saved_at": "2027-01-02T22:50:02",
   "label": "",
   "generation": 4,
   "year": 2052,
-  "director": "Dr. Isabella Harris",
+  "director": "Dr. James Lee",
   "game_over": false,
   "program": {
     "seed": 1,
     "civ_seed_base": 1,
+    "world": "crowded",
     "scenario": null,
     "state": {
       "generation": 4,
       "start_year": 1977,
-      "funding": 66.33400864219995,
-      "research_points": 232.11753470043908,
+      "funding": 62.44941908894174,
+      "research_points": 231.60608892519383,
       "message_quality": 1.2000000000000002,
-      "public_support": 59.5,
+      "public_support": 38.0,
       "knowledge_base": 10,
       "game_over": false,
       "game_over_reason": "",
@@ -31,7 +32,13 @@
       "broadcast_radius": 117.0,
       "leakage_multiplier": 1.0,
       "actions_this_generation": 0,
-      "idle_generations": 2
+      "idle_generations": 2,
+      "news_this_generation": 0,
+      "quiet_generations": 3,
+      "talks_this_generation": 0,
+      "talks_in_a_row": 0,
+      "pledge_due_gen": null,
+      "pledge_found": 0
     },
     "flags": {
       "passive_defense_bonus": 1.0,
@@ -351,8 +358,8 @@
         "name": "Wow! source (Chi Sagittarii)",
         "distance": 1800.0,
         "spectral_type": "G2V? (candidate 2MASS 19281982-2640123)",
-        "ra": 293.7,
-        "dec": -27.0,
+        "ra": 292.08,
+        "dec": -26.67,
         "has_civilization": false,
         "civilization_age": 0,
         "is_extinct": false,
@@ -391,38 +398,41 @@
         "generation": 1
       },
       {
-        "name": "Dr. Sophia Jones",
+        "name": "Dr. Elijah Taylor",
         "skills": {
-          "diplomacy": 0.8384242699249872,
-          "science": 0.8804738687709103,
-          "administration": 0.9761222276455969
+          "diplomacy": 0.9610942812349437,
+          "science": 0.5500001355480636,
+          "administration": 0.8146764524003245
         },
         "traits": [
-          "Patient"
+          "Diplomatic",
+          "Bold",
+          "Direct"
         ],
         "generation": 2
       },
       {
-        "name": "Dr. Benjamin Johnson",
+        "name": "Dr. Harper Wilson",
         "skills": {
-          "diplomacy": 0.5929531329473589,
-          "science": 0.9962717060880326,
-          "administration": 0.9299732643976449
+          "diplomacy": 0.9230987092141564,
+          "science": 0.7526419102898002,
+          "administration": 0.7945011289912758
         },
         "traits": [
-          "Direct"
+          "Efficient"
         ],
         "generation": 3
       },
       {
-        "name": "Dr. Isabella Harris",
+        "name": "Dr. James Lee",
         "skills": {
-          "diplomacy": 0.9836051368046812,
-          "science": 0.753858625255658,
-          "administration": 0.9550925294693766
+          "diplomacy": 0.7542132441249909,
+          "science": 0.8892213075000729,
+          "administration": 0.7604692088065725
         },
         "traits": [
-          "Diplomatic"
+          "Direct",
+          "Efficient"
         ],
         "generation": 4
       }
@@ -464,9 +474,11 @@
         "source_stage_name": "DIGITAL",
         "launch_year": 2007,
         "defensive_actions_taken": [],
-        "defense_multiplier": 1.0
+        "defense_multiplier": 1.0,
+        "peace_offer": null
       }
     ],
+    "leakage_history": [],
     "pending_info_attacks": [],
     "pending_launches": [],
     "wow_signal": {
@@ -486,6 +498,17 @@
       "integration_level": 0.0,
       "integration_events": []
     },
+    "discoveries": [
+      "light_speed",
+      "naked_singularity",
+      "six_body_limit",
+      "gravity_message",
+      "radio_search",
+      "laser_search",
+      "waste_heat_search",
+      "k2_18b_gases"
+    ],
+    "probes": [],
     "philosophical_events": {
       "events": {
         "biology_tech_gap": {
@@ -505,6 +528,10 @@
           "chosen_option": null
         },
         "mirror_civilization": {
+          "has_triggered": false,
+          "chosen_option": null
+        },
+        "naked_singularity": {
           "has_triggered": false,
           "chosen_option": null
         }
